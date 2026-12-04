@@ -30,7 +30,6 @@ const PROFILES = {
   casual: { cps: 3, skip: false, play: 0.75, shop: 5, sieve: 5 },
 };
 const HOLD_MAX = 30; // the page's long press beats every 30 ms at best
-const SIEVE_SHARE = 0.6; // every bot keeps this share of its computers on the sieve
 const GIVE_UP = 3 * 3600;
 
 function play(profile, tune = {}) {
@@ -50,7 +49,8 @@ function play(profile, tune = {}) {
       // divisions a second each kind of worker gives to trial division as the stage ends (the set bonus is the same for all, so left out)
       st.levels = { ...g.up };
       const each = Math.pow(rates.helperSpeed, g.up.helperSpeed);
-      st.power = { people: g.helpers.length * each, machine: g.up.machine * rates.machine * each, eniac: g.up.eniac * rates.eniac * each };
+      st.power = { people: g.helpers.length * each, machine: g.up.machine * rates.machine * each, eniac: g.up.eniac * g.eniacRate() * each };
+      st.sieved = g.sieved;
       stages.push(st); st = newStage();
     }
   };
@@ -85,11 +85,6 @@ function play(profile, tune = {}) {
     if (here && g.sieveOn() && sieveClock >= pr.sieve) {
       sieveClock = 0;
       for (const p of T.small) { if (p * p > g.limit) break; if (g.isReady(p)) g.applySieve(p); }
-    }
-    if (g.sieveOn()) {
-      const want = Math.round(g.workers() * SIEVE_SHARE);
-      while (g.sieveWorkers < want && g.moveWorker(1));
-      while (g.sieveWorkers > want && g.moveWorker(-1));
     }
     if (here && shopClock >= pr.shop) {
       shopClock = 0; look++;
@@ -142,11 +137,11 @@ function report(profile, tune) {
       + (notes.length ? `   ← ${notes.join(', ')}` : ''));
     for (const x of notes) off.push(`stage ${i}: ${x}`);
   });
-  console.log('as each stage ends  hand  people (on trial)  training  machines  electronic   divisions/s  people  machines  electronic');
+  console.log('as each stage ends  hand  people  training  machines  electronic  moore  in the sieve   divisions/s  people  machines  electronic');
   r.stages.forEach((s, i) => {
     const L = s.levels, w = s.power, all = w.people + w.machine + w.eniac;
     if (!all) return;
-    console.log(`${String(i).padStart(5)} ${String(L.hand).padStart(17)} ${String(L.helper).padStart(8)} ${('(' + Math.round(w.people / Math.pow((tune.rate && tune.rate.helperSpeed) || P.RATES.helperSpeed, L.helperSpeed)) + ')').padStart(10)} ${String(L.helperSpeed).padStart(9)} ${String(L.machine).padStart(9)} ${String(L.eniac).padStart(11)}`
+    console.log(`${String(i).padStart(5)} ${String(L.hand).padStart(17)} ${String(L.helper).padStart(7)} ${String(L.helperSpeed).padStart(9)} ${String(L.machine).padStart(9)} ${String(L.eniac).padStart(11)} ${String(L.moore).padStart(6)} ${String(s.sieved).padStart(13)}`
       + `   ${all.toExponential(1).padStart(11)}   ${pct(w.people, all)}      ${pct(w.machine, all)}        ${pct(w.eniac, all)}`);
   });
   // How fast the shop moves. "saved for" is what a purchase cost in seconds of the stage's average income: how long it was saved for.
@@ -199,7 +194,7 @@ function getKnob(path) {
 
 // Each number is moved about a fifth each way. Numbers that are a growth per level (2.0 = doubles) move in the part above 1,
 // since the whole number is raised to the level; the stage something appears at moves by one.
-const GROWTH_RATES = ['helperSpeed', 'sieveTool', 'chainMax'];
+const GROWTH_RATES = ['helperSpeed', 'sieveTool', 'chainMax', 'sieveGrowth', 'moore'];
 function knobs() {
   const out = [];
   for (const u of P.UPGRADES) {

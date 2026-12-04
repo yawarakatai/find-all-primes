@@ -43,11 +43,6 @@
   #first .seg button.on { background: var(--track); border-color: var(--dim); }
   #volpop { position: absolute; bottom: 52px; left: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 8px; display: none; z-index: 6; }
   #volpop input { writing-mode: vertical-lr; direction: rtl; height: 110px; width: 24px; accent-color: var(--sieve); }
-  .alloc { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 6px; font-size: 13px; }
-  .alloc .side { font: 13px var(--mono); color: var(--dim); }
-  .alloc .side b { color: var(--text); font-weight: 600; }
-  .alloc .mv { display: flex; gap: 4px; }
-  .alloc .mv button { padding: 2px 10px; font: 14px var(--mono); }
   #win .box { max-width: min(560px, 92vw); text-align: left; }
   #win .eq { text-align: center; }
   #win .ty { text-align: center; font-size: 15px; margin: 6px 0 16px; }
@@ -261,7 +256,6 @@ const STR = {
     tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示',
     help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
     mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', thanks: '遊んでくれてありがとう！', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
-    trialW: '試し割り', sieveW: '篩', allocTip: '計算手を試し割り係と篩係に振り分ける。試し割りは pt を稼ぎ、篩は素数を確定させる。',
     exUlam: '<b>ウラムの螺旋</b>　数を渦巻きに並べると、素数が斜めの線に集まる。n² + n + 41 のような式が素数を多く生むためだが、なぜこうなるのかは今も完全には分かっていない。',
     exPi: '<b>π(x) ≈ x / ln x</b>　ガウスが10代で予想した、x 以下の素数の個数の近似。x = 32,452,843 なら x / ln x ≈ 1,876,397、より良い近似の対数積分 Li(x) ≈ 2,000,352、実際はちょうど 2,000,000。この誤差がどれだけ小さいかを決めるのがリーマン予想。', mLang: '言語', mLegend: '凡例', mSieve: 'エラトステネスの篩とは', dark: 'ダーク', light: 'ライト', save: '保存', reset: '最初から', resetConfirm: 'もう一度押すとリセット', ok: 'わかった', close: '閉じる',
     nogl: 'このブラウザではWebGL2が使えないため表示できません。',
@@ -276,7 +270,7 @@ const STR = {
       rules: ['合成数の見分け方', '<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class="demo">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>平方数の差も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p>見分けた合成数には、右クリックで目印をつけておける。</p>'],
       sqrt: ['なぜ √n で止まるのか', '<p>n = a × b と分けられるなら、a と b のどちらかは必ず √n 以下になる。だから √n までのどの数でも割り切れなければ、n は素数。</p><p>例えば 29 は √29 ≈ 5.4 なので、2、3、5 で割り切れなければ素数と分かる。</p>'],
       table: ['素数だけで割ればいい', '<p>9 で割り切れる数は、3 でも割り切れる。合成数で割り切れるなら、その素因数でもう割り切れているはず。</p><p>だから試し割りは素数だけで割れば十分。「素数表」を使うと、合成数と分かっている数を飛ばして割る。</p>'],
-      sieve: ['エラトステネスの篩', '<p>素数 p が見つかったら、p の倍数は素数ではない。小さい素数から順に倍数を消していくと、最後に残った数が素数になる。</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>篩を回すのは計算手。計算手を篩係に回すほど速く進む。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。</p>'],
+      sieve: ['エラトステネスの篩', '<p>素数 p が見つかったら、p の倍数は素数ではない。小さい素数から順に倍数を消していくと、最後に残った数が素数になる。</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>素数を1つ篩にかけるたびに、その倍数を消す篩係を1人雇う。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。</p>'],
       segment: ['区間篩', '<p>大きな範囲を一度に篩うと、全部の数を手元に並べておく必要がある。区間に分けて、篩の素数を区間ごとに通していけば、手元に置くのは区間ひとつ分で済む。実際の計算機で大きな素数表を作るときの定番の方法。</p>'],
       mr: ['ミラー–ラビン判定', '<p>フェルマーの小定理では、素数 p なら aᵖ⁻¹ を p で割った余りは 1 になる。ミラー–ラビン判定はこれを強めたもので、いくつかの a で確かめるだけで素数かどうかが分かる。2, 3, 5, 7 の4つで確かめれば、32億未満のどんな数も正しく判定できる。</p>'],
       p2: ['p² から消せばいい', '<p>p の倍数のうち p² より小さいもの（2p, 3p, …）は、p より小さい素数がもう消している。だから p の倍数は p² から消せばいい。</p><p>素数 p は、篩が p² のマスまで進むと光って使えるようになる。盤面の丸印が、次の素数が使えるようになる場所。</p>'],
@@ -284,7 +278,7 @@ const STR = {
     introTitle: 'エラトステネスの篩',
     introP1: '素数 p が見つかったら、p の倍数（2p, 3p, …）は素数ではない。小さい素数から順に倍数を消していくと、最後まで残った数が素数になる。',
     introP2: 'p の倍数は p² から消せばよい（それより小さい倍数は、もっと小さい素数がもう消している）。だから素数 p は、篩が p² に届いたときに光り、篩にかけられるようになる。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。',
-    sieveTip: '篩にかけた素数の倍数は、1から外側へ順に消えていく。√n 以下の素数がすべて n を通り過ぎれば、残った n は素数と確定する。光っているチップ（または盤面の素数）をクリックすると篩にかける。灰＝未発見、黄＝まだ使えない、光＝使える、茶＝消している途中、橙＝消し終えた。',
+    sieveTip: '篩にかけた素数の倍数は、1から外側へ順に消えていく。√n 以下の素数がすべて n を通り過ぎれば、残った n は素数と確定する。光っているチップ（または盤面の素数）をクリックすると、篩係を1人雇ってその素数を篩にかける。灰＝未発見、黄＝まだ使えない、光＝使える、茶＝消している途中、橙＝消し終えた。',
     sieveCount: '√{0} 以下の素数 {1} / {2}',
     cats: { idea: 'ひらめき', hand: '試し割り', helper: '計算手', sieve: '篩' },
     up: {
@@ -296,18 +290,19 @@ const STR = {
       mr: ['ミラー–ラビン判定', '割り算をやめて、累乗の余りで素数かどうかを見分ける。計算手と計算機は、どんな数も4回の計算で判定できるようになる'],
       machine: ['機械式計算機', '歯車で四則演算をする機械。1台で計算手10人分の試し割りをする'],
       eniac: ['電子計算機', '真空管で動く最初期の電子計算機。1台で計算手1000人分の試し割りをする'],
-      helper: ['計算手を雇う', '計算手は、篩がまだ届いていない数を試し割りして pt を稼ぐ人。篩を手に入れたら、篩を回す係にも回せる'],
+      moore: ['ムーアの法則', '集積回路に載るトランジスタの数は、およそ2年ごとに2倍になる。電子計算機が1.5倍速くなる'],
+      helper: ['計算手を雇う', '計算手は、篩がまだ届いていない数を試し割りして pt を稼ぐ人'],
       helperSpeed: ['計算手の訓練', '計算手の試し割りが1.5倍速くなる'],
-      sieve: ['エラトステネスの篩', '素数の倍数を1から外側へ順に消していく道具。篩係の計算手が回す。篩が通り過ぎた場所に残った数は素数と確定する（篩で確定した素数からは pt は出ない）'],
+      sieve: ['エラトステネスの篩', '素数の倍数を1から外側へ順に消していく道具。素数を1つ篩にかけるごとに、篩係を1人雇う。篩が通り過ぎた場所に残った数は素数と確定する（篩で確定した素数からは pt は出ない）'],
       sieveTool: ['篩の改良', '篩係1人あたりの速さが2倍になる'],
-      autoSieve: ['篩の自動化', '光った素数を自動で篩にかける'],
+      autoSieve: ['篩の自動化', '光った素数を、pt が足りるかぎり自動で篩にかける'],
     },
     hint: { 2: 'ステージ2で出現', 3: 'ステージ3で出現', 4: 'ステージ4で出現', 5: 'ステージ5で出現', 6: 'ステージ6で出現', helper: '計算手を雇うと出現', sieve: 'エラトステネスの篩を買うと出現', final: '最終ステージで出現' },
-    units: '{0} → {1} 台', hintStage: 'ステージ{0}で出現', owned: '（取得済み）', needs: '{0} が必要', perSec: '{0} → {1} 回/秒', people: '{0} → {1} 人', each: '各 {0} → {1} 回/秒', numPerSec: '1人 {0} → {1} 数/秒',
+    units: '{0} → {1} 台', hintStage: 'ステージ{0}で出現', owned: '（取得済み）', needs: '{0} が必要', perSec: '{0} → {1} 回/秒', people: '{0} → {1} 人', each: '各 {0} → {1} 回/秒', numPerSec: '1人 {0} → {1} 数/秒', moorePer: '1台 計算手 {0} → {1} 人分', sievePay: '篩係 {0} 人　次の素数を篩にかける：{1} pt',
     st: ['未調査', '合成数', '1（素数ではない）', '素数', '偽素数', 'たぶん素数', '素数（篩にかけた）'], locked: '未開放', marked: '合成数の目印（右クリックで外す）',
-    tipNeed: '篩：あと {0} の倍数が必要', tipDiv: 'あと最大{0}回', tipDivT: '（素数表で{0}回）', tipReady: 'クリックで篩にかける', tipWait: '篩が {0} に届いたら使える',
+    tipNeed: '篩：あと {0} の倍数が必要', tipDiv: 'あと最大{0}回', tipDivT: '（素数表で{0}回）', tipReady: 'クリックで篩にかける（{0} pt）', tipWait: '篩が {0} に届いたら使える',
     msg: { locked: '{0} はまだ開放されていない（上限 {1}）', isPrime: '{0} は素数', tooBig: '{0} は篩には大きすぎる（√N ≈ 3935 まで）', used: '{0} はもう篩にかけてある',
-      noMultiples: '{0}² がこのステージの上限 {1} を超えるので、まだ使えない', notReady: '{0} は篩が {1}（= {0}²）に届いたら使える', helperBusy: '{0} は計算手が調べている', one: '1 は素数ではない', marked: '{0} には合成数の目印がついている（右クリックで外す）', notFound: '{0} はまだ素数と確定していない' },
+      noMultiples: '{0}² がこのステージの上限 {1} を超えるので、まだ使えない', notReady: '{0} は篩が {1}（= {0}²）に届いたら使える', helperBusy: '{0} は計算手が調べている', one: '1 は素数ではない', sievePay: '{0} を篩にかける篩係を雇うには {1} pt 必要', marked: '{0} には合成数の目印がついている（右クリックで外す）', notFound: '{0} はまだ素数と確定していない' },
     logPrime: '{0} は素数', logComp: '{0} = {1} × {2}', logSieve: '{0} の倍数を消していく', logReady: '{0} が篩に使えるようになった', newTool: '{0} が使えるようになった', logStageDone: '{0} までの素数を全部見つけた。残りは全部合成数',
     bannerA: 'ステージ {0} クリア（+{1} pt）', bannerB: '{0} まで開放', toastNew: '新しい道具が買えるようになった', saved: '保存しました', saveFail: '保存できませんでした', resumed: '続きから再開', winTime: 'クリア時間 {0}',
   },
@@ -316,7 +311,6 @@ const STR = {
     tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything',
     help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
     mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', thanks: 'Thank you for playing!', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
-    trialW: 'Trial', sieveW: 'Sieve', allocTip: 'Split your computers between trial division and the sieve. Trial division earns pt; the sieve proves primes.',
     exUlam: '<b>The Ulam spiral</b>  Lay the numbers out in a spiral and the primes gather on diagonal lines. Polynomials like n² + n + 41 produce many primes, but why the pattern is so strong is still not fully understood.',
     exPi: '<b>π(x) ≈ x / ln x</b>  Gauss guessed this count of primes up to x as a teenager. For x = 32,452,843, x / ln x ≈ 1,876,397, the better logarithmic integral Li(x) ≈ 2,000,352, and the truth is exactly 2,000,000. How small this error stays is exactly what the Riemann hypothesis is about.', mLang: 'Language', mLegend: 'Legend', mSieve: 'About the sieve', dark: 'Dark', light: 'Light', save: 'Save', reset: 'Start over', resetConfirm: 'Click again to reset', ok: 'Got it', close: 'Close',
     nogl: 'This browser has no WebGL2, so the board cannot be shown.',
@@ -331,7 +325,7 @@ const STR = {
       rules: ['Spotting composites', '<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class="demo">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p>Right-click marks a composite you have spotted.</p>'],
       sqrt: ['Why stop at √n?', '<p>If n = a × b, one of a and b is at most √n. So if nothing up to √n divides n, n is prime.</p><p>For 29, √29 ≈ 5.4, so once 2, 3 and 5 fail, 29 is prime.</p>'],
       table: ['Dividing by primes is enough', '<p>Anything 9 divides, 3 divides too. If a composite divides n, so do its prime factors, which you tried earlier.</p><p>So trial division only needs primes. The prime table skips divisors already known to be composite.</p>'],
-      sieve: ['The Sieve of Eratosthenes', '<p>Once p is prime, its multiples are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>Your computers turn the sieve: the more you put on it, the faster it goes. Devised by the Greek scholar Eratosthenes in the 3rd century BC.</p>'],
+      sieve: ['The Sieve of Eratosthenes', '<p>Once p is prime, its multiples are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>Each prime you put in gets a sieve worker of its own, hired on the spot. Devised by the Greek scholar Eratosthenes in the 3rd century BC.</p>'],
       segment: ['Segmented sieve', '<p>Sieving a huge range at once means keeping every number at hand. Cut it into blocks and pass the sieving primes through one block at a time, and you only ever hold one block. This is how real computers build big tables of primes.</p>'],
       mr: ['Miller–Rabin test', '<p>By Fermat’s little theorem, if p is prime then aᵖ⁻¹ leaves remainder 1 when divided by p. The Miller–Rabin test sharpens this so that a few values of a tell primes apart. Checking a = 2, 3, 5 and 7 decides every number below 3.2 billion correctly.</p>'],
       p2: ['Start at p²', '<p>The multiples of p below p² (2p, 3p, …) were already crossed out by smaller primes. So crossing out can start at p².</p><p>A prime p lights up and can join the sieve once the sieve reaches the cell p². The ring on the board marks where the next prime becomes usable.</p>'],
@@ -339,7 +333,7 @@ const STR = {
     introTitle: 'The Sieve of Eratosthenes',
     introP1: 'Once you know p is prime, its multiples (2p, 3p, …) are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.',
     introP2: 'Crossing out can start at p² (smaller multiples were already crossed out by smaller primes). So a prime p glows and can join the sieve when the sieve reaches p². Devised by the Greek scholar Eratosthenes in the 3rd century BC.',
-    sieveTip: 'The sieve crosses out multiples outward from 1. Once every prime up to √n has passed n, an n still standing is prime. Click a glowing chip (or prime on the board) to add it. Grey = not found, yellow = not usable yet, glowing = ready, brown = in progress, orange = done.',
+    sieveTip: 'The sieve crosses out multiples outward from 1. Once every prime up to √n has passed n, an n still standing is prime. Click a glowing chip (or prime on the board) to hire a sieve worker for it. Grey = not found, yellow = not usable yet, glowing = ready, brown = in progress, orange = done.',
     sieveCount: 'primes ≤ √{0}: {1} / {2}',
     cats: { idea: 'Insights', hand: 'Trial division', helper: 'Computers', sieve: 'Sieve' },
     up: {
@@ -351,18 +345,19 @@ const STR = {
       mr: ['Miller–Rabin test', 'Stop dividing: tell primes apart by remainders of powers. Computers and machines decide any number in 4 steps'],
       machine: ['Mechanical calculator', 'A machine of gears that does arithmetic. Each one divides like 10 computers'],
       eniac: ['Electronic computer', 'An early computer built of vacuum tubes. Each one divides like 1,000 computers'],
-      helper: ['Hire a computer', 'Computers are people who trial-divide numbers the sieve has not reached, earning pt. Once you own the sieve, they can turn it too'],
+      moore: ['Moore’s law', 'The number of transistors on a chip doubles about every two years. Electronic computers get 1.5× faster'],
+      helper: ['Hire a computer', 'Computers are people who trial-divide numbers the sieve has not reached, earning pt'],
       helperSpeed: ['Train computers', 'Computers divide 1.5× faster'],
-      sieve: ['Sieve of Eratosthenes', 'Crosses out the multiples of primes, outward from 1, turned by computers. Numbers it leaves behind are proven prime (primes proven by the sieve earn no pt)'],
+      sieve: ['Sieve of Eratosthenes', 'Crosses out the multiples of primes, outward from 1. Each prime put in needs a sieve worker hired for it. Numbers it leaves behind are proven prime (primes proven by the sieve earn no pt)'],
       sieveTool: ['Better sieve', 'Each computer on the sieve works 2× faster'],
-      autoSieve: ['Automatic sieve', 'Glowing primes join the sieve automatically'],
+      autoSieve: ['Automatic sieve', 'Glowing primes join the sieve automatically, as long as you can pay for their workers'],
     },
     hint: { 2: 'Appears at stage 2', 3: 'Appears at stage 3', 4: 'Appears at stage 4', 5: 'Appears at stage 5', 6: 'Appears at stage 6', helper: 'Appears once you hire a computer', sieve: 'Appears once you own the sieve', final: 'Appears at the final stage' },
-    units: '{0} → {1}', hintStage: 'Appears at stage {0}', owned: ' (owned)', needs: 'needs {0}', perSec: '{0} → {1} /s', people: '{0} → {1}', each: 'each {0} → {1} /s', numPerSec: 'per person {0} → {1} numbers/s',
+    units: '{0} → {1}', hintStage: 'Appears at stage {0}', owned: ' (owned)', needs: 'needs {0}', perSec: '{0} → {1} /s', people: '{0} → {1}', each: 'each {0} → {1} /s', numPerSec: 'per person {0} → {1} numbers/s', moorePer: 'each worth {0} → {1} computers', sievePay: 'Sieve workers: {0}   next prime: {1} pt',
     st: ['unexplored', 'composite', '1 (not prime)', 'prime', 'false prime', 'probably prime', 'prime (in the sieve)'], locked: 'locked', marked: 'marked composite (right-click to unmark)',
-    tipNeed: 'sieve: still needs {0}', tipDiv: 'up to {0} more divisions', tipDivT: ' ({0} with the table)', tipReady: 'click to add to the sieve', tipWait: 'usable when the sieve reaches {0}',
+    tipNeed: 'sieve: still needs {0}', tipDiv: 'up to {0} more divisions', tipDivT: ' ({0} with the table)', tipReady: 'click to add to the sieve ({0} pt)', tipWait: 'usable when the sieve reaches {0}',
     msg: { locked: '{0} is not unlocked yet (limit {1})', isPrime: '{0} is prime', tooBig: '{0} is too big for the sieve (only up to √N ≈ 3935)', used: '{0} is already in the sieve',
-      noMultiples: '{0}² is beyond this stage ({1}), so not yet', notReady: '{0} becomes usable when the sieve reaches {1} (= {0}²)', helperBusy: 'a computer is working on {0}', one: '1 is not prime', marked: '{0} is marked composite (right-click to unmark)', notFound: '{0} is not known to be prime yet' },
+      noMultiples: '{0}² is beyond this stage ({1}), so not yet', notReady: '{0} becomes usable when the sieve reaches {1} (= {0}²)', helperBusy: 'a computer is working on {0}', one: '1 is not prime', sievePay: 'hiring a sieve worker for {0} takes {1} pt', marked: '{0} is marked composite (right-click to unmark)', notFound: '{0} is not known to be prime yet' },
     logPrime: '{0} is prime', logComp: '{0} = {1} × {2}', logSieve: 'crossing out multiples of {0}', logReady: '{0} can join the sieve', newTool: 'New: {0}', logStageDone: 'every prime up to {0} found; the rest are composite',
     bannerA: 'Stage {0} clear (+{1} pt)', bannerB: 'up to {0} unlocked', toastNew: 'New tools available', saved: 'Saved', saveFail: 'Could not save', resumed: 'Resumed', winTime: 'Time {0}',
   },
@@ -806,7 +801,7 @@ ov.addEventListener('pointermove', (e) => {
         const miss = game.sieveOn() ? game.missingFor(n) : [];
         if (miss.length) extra += '  ' + t('tipNeed', miss.join(', ') + (miss.length >= 4 ? ' …' : ''));
         extra += '  ' + t('tipDiv', game.remainingFor(n));
-      } else if (st === ST.PRIME && game.sieveOn() && n <= P.SQRT_LIMIT && !game.used(n) && n * n <= game.limit) extra = '  ' + (game.isReady(n) ? t('tipReady') : t('tipWait', fmt(n * n)));
+      } else if (st === ST.PRIME && game.sieveOn() && n <= P.SQRT_LIMIT && !game.used(n) && n * n <= game.limit) extra = '  ' + (game.isReady(n) ? t('tipReady', fmtPt(game.sieveCost())) : t('tipWait', fmt(n * n)));
     }
     tip.textContent = `${fmt(n)}  ${n > game.limit ? t('locked') : STR[lang].st[st] || ''}${extra}`;
     const r = $('view').getBoundingClientRect();
@@ -1034,14 +1029,11 @@ for (const u of game.UPGRADES) {
   b.onclick = () => { if (game.buy(u.id)) { SFX.buy(); refresh(); if (['sieve', 'sqrt', 'table', 'segment', 'mr'].includes(u.id)) firstCard(u.id); } };
   catEls[u.cat].appendChild(b); upEls[u.id] = b;
 }
-{ const c = document.createElement('div'); c.id = 'chips'; catEls.sieve.appendChild(c); }
-{ const a = document.createElement('div'); a.className = 'alloc'; a.id = 'alloc'; a.style.display = 'none';
-  a.innerHTML = `<span class="side" id="aTrial"></span><span class="mv"><button id="aLeft">←</button><button id="aRight">→</button></span><span class="side" id="aSieve"></span>`;
-  catEls.helper.appendChild(a);
-  $('aLeft').onclick = () => { if (game.moveWorker(-1)) refresh(); }; $('aRight').onclick = () => { if (game.moveWorker(1)) refresh(); }; }
+{ const n = document.createElement('div'); n.id = 'sieveNote'; catEls.sieve.appendChild(n); const c = document.createElement('div'); c.id = 'chips'; catEls.sieve.appendChild(c); }
 function refreshSieve() {
-  if (!game.sieveOn()) { $('chips').style.display = 'none'; return; }
-  $('chips').style.display = 'flex';
+  if (!game.sieveOn()) { $('chips').style.display = $('sieveNote').style.display = 'none'; return; }
+  $('chips').style.display = 'flex'; $('sieveNote').style.display = 'block';
+  $('sieveNote').textContent = t('sievePay', fmt(game.sieved), fmtPt(game.sieveCost()));
   const L = game.limit, r = Math.floor(Math.sqrt(L));
   const need = []; for (let k = 0; game.primeAt(k) <= r; k++) need.push(game.primeAt(k));
   const next = need.find(p => !game.used(p));
@@ -1074,8 +1066,6 @@ function refresh(dt) {
   $('pts').textContent = fmtPt(game.points) + ' pt';
   refreshSieve();
   refreshStrip();
-  const al = $('alloc'); al.style.display = game.sieveOn() && game.workers() ? 'flex' : 'none';
-  if (game.sieveOn()) { $('aTrial').innerHTML = `${t('trialW')} <b>${game.helpers.length}</b>`; $('aSieve').innerHTML = `<b>${game.sieveWorkers}</b> ${t('sieveW')}`; al.dataset.tip = t('allocTip'); }
   const vis = new Map(game.visibleUpgrades().map(v => [v.u.id, v.locked]));
   for (const [cid] of game.CATEGORIES) catEls[cid].style.display = game.UPGRADES.some(u => u.cat === cid && vis.has(u.id)) ? 'block' : 'none';
   for (const u of game.UPGRADES) {
@@ -1104,6 +1094,7 @@ function upStat(id) {
     case 'helperSpeed': return t('each', rateStr(game.helperRate()), rateStr(game.helperRate(lv + 1)));
     case 'machine': return t('units', game.up.machine, game.up.machine + 1);
     case 'eniac': return t('units', game.up.eniac, game.up.eniac + 1);
+    case 'moore': return t('moorePer', fmt(game.eniacRate()), fmt(game.eniacRate(lv + 1)));
     case 'sieveTool': return t('numPerSec', rateStr(game.perSieveWorker()), rateStr(game.perSieveWorker(lv + 1)));
     default: return '';
   }

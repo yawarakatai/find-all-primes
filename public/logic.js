@@ -111,16 +111,20 @@ const Pi3M = (function () {
     { id: 'helper', cat: 'helper', base: 5000, mult: 1.5, max: 120, stage: 4 },
     { id: 'helperSpeed', cat: 'helper', base: 15000, mult: 2.2, max: 8, req: 'helper', stage: 4 },
     { id: 'machine', cat: 'helper', base: 1e7, mult: 2.2, max: 60, stage: 8 },
-    { id: 'eniac', cat: 'helper', base: 2e9, mult: 5, max: 30, stage: 11 },
+    { id: 'eniac', cat: 'helper', base: 1.5e9, mult: 5, max: 30, stage: 11 },
+    { id: 'moore', cat: 'helper', base: 5e10, mult: 4, max: 20, req: 'eniac', stage: 12 },
     { id: 'sieve', cat: 'sieve', base: 50000, mult: 1, max: 1, stage: 5 },
-    { id: 'sieveTool', cat: 'sieve', base: 120000, mult: 6, max: 40, req: 'sieve', stage: 5 },
+    { id: 'sieveTool', cat: 'sieve', base: 300000, mult: 8, max: 40, req: 'sieve', stage: 5 },
     { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, stage: 13 }, // the last two stages: by hand, stage 13 alone would be 196 primes to click one after another
   ];
   const RATES = {
     handStep: 2, // hits a second each level of the hand adds to a long press
     helperSpeed: 1.5, // each level of training multiplies a computer's speed by this
     machine: 10, eniac: 1000, // how many of your computers one machine is worth, trained as they are
-    sieve: 4, sieveTool: 2, segment: 4, // numbers a second for each computer on the sieve; ×sieveTool for each level, ×segment once segmented
+    moore: 1.5, // each level of Moore's law multiplies the electronic computers' speed by this
+    // Every prime in the sieve has a sieve worker of its own, hired when the prime is put in.
+    sieve: 32, sieveTool: 2, segment: 4, // numbers a second for each sieve worker; ×sieveTool for each level, ×segment once segmented
+    sievePrice: 10000, sieveGrowth: 1.02, // hiring the first sieve worker, and how the price grows with each one (about 750 are hired in a game)
     chainStep: 0.1, chainMax: 3, // primes found by hand in a row: each one adds chainStep to the multiplier, up to chainMax
   };
   const SPECIAL_MULT = { twin: 2, palindrome: 5, fibonacci: 10, mersenne: 20, fermat: 20 };
@@ -144,7 +148,7 @@ const Pi3M = (function () {
       // sieve: for each prime, the next multiple still to cross (0 = never used)
       nextMul: new Float64Array(SQRT_LIMIT + 51), waves: [], autoT: 0, crosses: 0,
       proven: 1, proofDirty: false, reveal: null, clearing: null, readyIdx: 0,
-      hand: null, lastHit: -9, partial: new Map(), mSlots: [], eSlots: [], helpers: [], sieveWorkers: 0, helperCursor: 2, helperIdle: 0, reserved: new Set(),
+      hand: null, lastHit: -9, partial: new Map(), mSlots: [], eSlots: [], helpers: [], sieved: 0, helperCursor: 2, helperIdle: 0, reserved: new Set(),
       dirtyMin: Infinity, dirtyMax: -1,
       chain: 0, bestChain: 0,
       marks: new Set(), // numbers the player has marked as composite: a note of their own, which the hand then leaves alone
@@ -162,7 +166,9 @@ const Pi3M = (function () {
     g.handRate = (lv = g.up.hand) => (1 + R.handStep * lv) * setBoost('fibonacci'); // hits per second, however you hit (click, hold or sweep)
     g.helperRate = (lv = g.up.helperSpeed) => Math.pow(R.helperSpeed, lv) * setBoost('palindrome');
     g.perSieveWorker = (lv = g.up.sieveTool) => R.sieve * Math.pow(R.sieveTool, lv) * setBoost('fermat') * (g.up.segment ? R.segment : 1);
-    g.waveRate = (lv = g.up.sieveTool, w = g.sieveWorkers) => w * g.perSieveWorker(lv); // numbers each wave advances per second: computers on the sieve do the work
+    g.waveRate = (lv = g.up.sieveTool) => g.perSieveWorker(lv); // numbers each wave advances per second: every wave has its own worker
+    g.sieveCost = () => Math.ceil(R.sievePrice * Math.pow(R.sieveGrowth, g.sieved)); // hiring the worker for the next prime put into the sieve
+    g.eniacRate = (lv = g.up.moore) => R.eniac * Math.pow(R.moore, lv); // how many computers one electronic computer is worth
     g.sieveOn = () => g.up.sieve > 0;
     g.stagePrimes = () => T.stagePrimes[g.stage];
     g.SPECIAL_MULT = SPECIAL_MULT;
@@ -192,26 +198,11 @@ const Pi3M = (function () {
       if (id === 'helper') g.helpers.push(null);
       if (id === 'machine') g.mSlots.push(null);
       if (id === 'eniac') g.eSlots.push(null);
-      if (id === 'sieve') { g.proofDirty = true; if (g.helpers.length) g.moveWorker(1); }
+      if (id === 'sieve') g.proofDirty = true;
       emit('buy', { id, level: g.up[id] });
       return true;
     };
 
-    // computers: g.helpers holds the ones doing trial division; g.sieveWorkers counts the ones turning the sieve
-    g.workers = () => g.helpers.length + g.sieveWorkers;
-    g.moveWorker = (dir) => { // +1: trial division → sieve, -1: sieve → trial division
-      if (dir > 0) {
-        if (!g.sieveOn() || !g.helpers.length) return false;
-        let i = g.helpers.findIndex(j => !j); if (i < 0) i = g.helpers.length - 1;
-        const j = g.helpers[i]; if (j) g.reserved.delete(j.n);
-        g.helpers.splice(i, 1); g.sieveWorkers++;
-      } else {
-        if (!g.sieveWorkers) return false;
-        g.sieveWorkers--; g.helpers.push(null);
-      }
-      emit('workers', {});
-      return true;
-    };
     function addPoints(x) { g.points = Math.max(0, g.points + x); }
 
     function confirmPrime(n, src) {
@@ -296,6 +287,9 @@ const Pi3M = (function () {
     }
     function applySieve(p, auto) {
       if (!g.sieveOn() || !g.isReady(p)) return false;
+      const c = g.sieveCost();
+      if (g.points < c) return false;
+      g.points -= c; g.sieved++;
       g.nextMul[p] = p * p;
       setSt(p, ST.SIEVE);
       startWave(p);
@@ -447,7 +441,7 @@ const Pi3M = (function () {
         if (g.used(n)) return { code: 'used', a: [n] };
         if (n * n > g.limit) return { code: 'noMultiples', a: [n, g.limit] };
         if (n * n - 1 > g.proven) return { code: 'notReady', a: [n, n * n] };
-        applySieve(n);
+        if (!applySieve(n)) return { code: 'sievePay', a: [n, g.sieveCost()] };
         return null;
       }
       if (st === ST.UNKNOWN || st === ST.PROBABLE) {
@@ -520,7 +514,7 @@ const Pi3M = (function () {
       // A machine is worth a fixed number of computers as they are now, training included. When it was worth that many
       // untrained ones, training alone outgrew both machines within a few levels and they did under 6 % of the work (BALANCE.md).
       if (g.mSlots.length) work(g.mSlots, R.machine * g.helperRate());
-      if (g.eSlots.length) work(g.eSlots, R.eniac * g.helperRate());
+      if (g.eSlots.length) work(g.eSlots, g.eniacRate() * g.helperRate());
       if (g.clearing) return;
       stepWaves(dt);
       if (g.proofDirty && g.sieveOn()) updateProof();
@@ -531,7 +525,7 @@ const Pi3M = (function () {
         g.autoT += dt;
         if (g.autoT > 0.3) {
           g.autoT = 0;
-          for (const p of T.small) { if (p * p > g.limit) break; if (g.isReady(p)) applySieve(p, true); }
+          for (const p of T.small) { if (p * p > g.limit) break; if (g.isReady(p) && !applySieve(p, true)) break; } // stops at the first it cannot pay for
         }
       }
     };
@@ -540,7 +534,7 @@ const Pi3M = (function () {
     g.serialize = () => ({
       v: 11, state: g.state.slice(), points: g.points, up: { ...g.up }, fakes: g.fakes,
       elapsed: g.elapsed, won: g.won, wonAt: g.wonAt, stage: g.stage, nextMul: Array.from(g.nextMul),
-      helperCursor: g.helperCursor, proven: g.proven, sieveWorkers: g.sieveWorkers, chain: g.chain, bestChain: g.bestChain,
+      helperCursor: g.helperCursor, proven: g.proven, chain: g.chain, bestChain: g.bestChain,
       marks: [...g.marks],
     });
     g.load = (s) => {
@@ -552,10 +546,12 @@ const Pi3M = (function () {
       g.stage = s.stage || 0; g.limit = STAGES[g.stage];
       g.won = !!s.won && g.stage === STAGES.length - 1; // won under a lower limit: there is more to do g.proven = s.proven || 1;
       g.nextMul.set(s.nextMul || []); g.helperCursor = s.helperCursor || 2;
-      g.sieveWorkers = Math.min(s.sieveWorkers || 0, g.up.helper);
-      g.helpers = new Array(g.up.helper - g.sieveWorkers).fill(null); g.mSlots = new Array(g.up.machine || 0).fill(null); g.eSlots = new Array(g.up.eniac || 0).fill(null); g.hand = null; g.partial.clear(); g.reserved.clear();
+      // A save from when computers were split between trial division and the sieve: they all divide again,
+      // and the primes already in the sieve count as hired.
+      g.helpers = new Array(g.up.helper).fill(null); g.mSlots = new Array(g.up.machine || 0).fill(null); g.eSlots = new Array(g.up.eniac || 0).fill(null); g.hand = null; g.partial.clear(); g.reserved.clear();
       g.waves = []; g.reveal = null; g.clearing = null;
-      for (const p of T.small) { if (p > SQRT_LIMIT) break; if (g.used(p) && g.nextMul[p] <= g.limit) g.waves.push({ p, front: g.nextMul[p] - p }); }
+      g.sieved = 0;
+      for (const p of T.small) { if (p > SQRT_LIMIT) break; if (!g.used(p)) continue; g.sieved++; if (g.nextMul[p] <= g.limit) g.waves.push({ p, front: g.nextMul[p] - p }); }
       g.found = 0; g.probable = 0;
       for (let n = 1; n <= N; n++) {
         const st = g.state[n - 1];

@@ -27,7 +27,7 @@ A sweep is still jumpy: the bots buy the cheapest thing, and a small change can 
 | `target` | 5 clicks/s, leaves multiples of 2, 3, 5 for last | the same |
 | `casual` | 3 clicks/s, every number in order | plays 15 s of every 20, looks at the shop and the sieve every 5 s |
 
-All of them hold instead of clicking once holding is faster (capped at 30 hits/s, the page's limit), buy the cheapest thing they can afford, and keep 60 % of the computers on the sieve.
+All of them hold instead of clicking once holding is faster (capped at 30 hits/s, the page's limit), buy the cheapest thing they can afford, and put every prime that is ready into the sieve when they look at it, as far as their points go.
 
 How often a bot looks at the sieve decides the late game, because each look can only add the one prime that has just become ready: `casual` clears in 49.9, 39.8 or 35.9 min when it looks every 5, 2 or 1 s (measured with the automatic sieve in the last stage only). A person clicks chips in bursts, which no bot models.
 
@@ -54,7 +54,7 @@ Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 
 ## Where the game stands (2026-12-05, limit at the 2,000,000th prime)
 
-`casual`, 41.3 min. Stages are numbered from 0, as in `g.stage`; the page shows them from 1.
+`casual`, 43.9 min. Stages are numbered from 0, as in `g.stage`; the page shows them from 1.
 
 | stage | limit | min | longest wait | primes by hand | by computers | by sieve | pt by hand | trial division: people / calculators / electronic |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,28 +63,28 @@ Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 | 2 | 225 | 0.8 | 0.4 | 100 % | | | 100 % | |
 | 3 | 529 | 1.2 | 0.6 | 100 % | | | 100 % | |
 | 4 | 1,521 | 2.8 | 0.5 | 71 % | 29 % | | 64 % | 100 / 0 / 0 |
-| 5 | 4,225 | 4.2 | 0.7 | 50 % | 20 % | 31 % | 63 % | 100 / 0 / 0 |
-| 6 | 11,881 | 3.1 | 0.7 | 11 % | 12 % | 77 % | 42 % | 100 / 0 / 0 |
-| 7 | 32,761 | 3.7 | 0.7 | 2 % | 10 % | 88 % | 11 % | 100 / 0 / 0 |
-| 8 | 91,809 | 4.4 | 0.8 | 0 % | 12 % | 87 % | 2 % | 44 / 56 / 0 |
-| 9 | 255,025 | 3.9 | 0.6 | 0 % | 13 % | 87 % | 0 % | 20 / 80 / 0 |
-| 10 | 714,025 | 5.5 | 0.7 | 0 % | 12 % | 88 % | 0 % | 17 / 83 / 0 |
-| 11 | 1,990,921 | 3.4 | 0.5 | 0 % | 74 % | 26 % | 0 % | 1 / 5 / 94 |
-| 12 | 5,555,449 | 4.3 | 0.7 | 0 % | 100 % | 0 % | 0 % | 0 / 3 / 96 |
-| 13 | 15,499,969 | 1.6 | 0.4 | 0 % | 17 % | 83 % | 0 % | 0 / 4 / 96 |
-| 14 | 32,452,843 | 1.1 | 0.3 | 0 % | 11 % | 89 % | 0 % | 0 / 3 / 97 |
+| 5 | 4,225 | 3.2 | 0.7 | 43 % | 44 % | 13 % | 44 % | 100 / 0 / 0 |
+| 6 | 11,881 | 2.5 | 0.5 | 11 % | 31 % | 58 % | 21 % | 100 / 0 / 0 |
+| 7 | 32,761 | 3.2 | 0.5 | 3 % | 46 % | 51 % | 5 % | 100 / 0 / 0 |
+| 8 | 91,809 | 4.2 | 0.8 | 1 % | 52 % | 47 % | 1 % | 44 / 56 / 0 |
+| 9 | 255,025 | 4.1 | 0.8 | 0 % | 25 % | 75 % | 1 % | 40 / 60 / 0 |
+| 10 | 714,025 | 5.5 | 0.8 | 0 % | 20 % | 80 % | 0 % | 31 / 69 / 0 |
+| 11 | 1,990,921 | 4.0 | 0.8 | 0 % | 72 % | 28 % | 0 % | 1 / 3 / 95 |
+| 12 | 5,555,449 | 4.0 | 0.5 | 0 % | 100 % | 0 % | 0 % | 0 / 2 / 98 |
+| 13 | 15,499,969 | 3.7 | 0.8 | 0 % | 49 % | 51 % | 0 % | 0 / 1 / 99 |
+| 14 | 32,452,843 | 3.1 | 0.6 | 0 % | 66 % | 34 % | 0 % | 0 / 1 / 99 |
 
-`mash` clears in 30.2 min and `target` in 28.4 min.
-Levels at the end (`casual`): hand 15/15, helper 50/120, helperSpeed 8/8, machine 16/60, eniac 5/30, sieveTool 10/40.
+`mash` clears in 36.9 min and `target` in 35.4 min.
+Levels at the end (`casual`): hand 15/15, helper 52/120, helperSpeed 8/8, machine 18/60, eniac 6/30, moore 4/20, sieveTool 9/40; 624 primes in the sieve.
 
 Still off target: stage 4 takes ×2.4 the stage before (`casual` and `mash`; ×2.8 for `target`; the fast bots are also over at stage 3 or 5). See "Undecided".
 
 Known and left alone:
 
 - The first tuning made the game 9 min shorter (50.4 → 41.4 for `casual`), at the low end of its target. About 3 min of that is the start, the rest is machines earning more. Lengthening it was tried only through prices, and every way tried brought a wait over a minute back.
-- The stages no longer lengthen evenly in the middle: with the sieve from stage 5, stage 6 is shorter than stage 5 (3.1 against 4.2 min for `casual`), and stages 9 and 11 are shorter than the ones before them, as before (the segmented sieve and the electronic computers each make their stage quick).
+- The stages do not lengthen evenly in the middle: stage 6 is shorter than stage 5 (2.5 against 3.2 min for `casual`), the stage after the sieve appears.
 - In stages 11–12 `casual` proves almost everything by trial division, because the electronic computers outrun a sieve that is clicked every 5 s. The fast bots still sieve 63–97 %.
-- The last two stages are short (1.6 and 1.1 min): both run on the automatic sieve.
+- The last two stages now take 3.7 and 3.1 min (before the sieve workers and Moore's law: 1.6 and 1.1). In them the automatic sieve cannot pay for every prime (624 of about 750 hired by the end for `casual`), and the electronic computers prove the rest.
 - Playing well saves little: `target` beats `mash` by 7 %.
 - (Until 2026-12-05 the sieve appeared in stage 7; see "The sieve earlier".)
 - `rate.helperSpeed` is still the most sensitive number (1.4 or 1.625 moves the total by about 8 min, before: 15), since it now multiplies the machines too. Its price growth moves it by about 2 min (before: 12).
@@ -221,6 +221,62 @@ Whether the computers should start from the edge was looked at again and left: f
 
 Not verified: how the sieve's first minutes look and feel on the page. The bots put 60 % of the computers on it at once; a player decides that for themselves.
 
+### Sieve workers instead of a split, and Moore's law (2026-12-05)
+
+Until now the computers hired for trial division were also the ones that turned the sieve, split between the two by a pair of arrows. The author found the split hard to understand and did not notice it in play, and proposed: no shared computers; one sieve worker for each prime in the sieve, who costs points.
+
+What was measured before deciding (kept as it was written then):
+
+The author, 2026-12-05: the split is hard to understand and went unnoticed in play. Measured the same day (`mash` / `casual`, total min), with the bots' share of computers on the sieve changed:
+
+| computers on the sieve | total | by the sieve in stages 5–7 | longest wait |
+| --- | --- | --- | --- |
+| never touched (the one that moves when the sieve is bought) | 67.1 / 74.3 | 0 % | 2.2 / 2.7 min |
+| 30 % | 32.5 / 42.9 | 0 %, 51 %, 58–64 % | 0.6 / 0.8 |
+| 60 % (what every bot does) | 30.2 / 41.3 | 31–36 %, 77–80 %, 88–91 % | 0.7 / 0.8 |
+| 90 % | 36.9 / 46.6 | 45–49 %, 90 %, 95 % | 1.6 / 1.8 |
+| no split: every computer divides and turns the sieve, `rate.sieve` 4 | 22.8 / 34.4 | 21–43 %, 69–76 %, 76–86 % | 0.6 / 0.7 |
+| no split, `rate.sieve` 2 | 26.4 / 37.4 | 12–14 %, 58–60 %, 62–69 % | 0.6 / 0.8 |
+| no split, `rate.sieve` 1 | 32.0 / 41.8 | 0 %, 29–33 %, 43–50 % | 0.7 / 1.0 |
+
+So the choice is flat between 30 % and 60 %, punished at 90 %, and a player who does not find it plays a game almost twice as long in which the sieve proves nothing for three stages. Every report in this file assumes 60 %. Without the split the game needs retuning (it is too short at the present speed). 
+
+The author's proposal, the same day: no shared computers; **one sieve worker for each prime in the sieve, hired (paid for) when the prime is put in.** Tried as a prototype outside the repository (each wave moves at `rate.sieve` × the improvements, every computer stays on trial division, the n-th prime costs first price × growthⁿ; `mash` / `casual`):
+
+| `rate.sieve`, first price, growth | total | by the sieve in stages 5–7 | longest wait | primes paid for |
+| --- | --- | --- | --- | --- |
+| 32, 10,000 pt, ×1.02 | 29.1 / 39.4 | 22–36 %, 62–71 %, 61–73 % | 0.7 / 1.0 | 732 / 727, 9e11 pt in all |
+| 16, 3,000 pt, ×1.02 | 36.5 / 45.7 | 2–13 %, 44–49 %, 47–51 % | 0.8 / 1.3 | 721 / 717 |
+| 32, 5,000 pt, ×1.025 | 29.7 / 39.4 | 26–41 %, 67–72 %, 63–73 % | 2.4 / 2.1 | 719 / 721 |
+| 32, 3,000 pt, ×1.03 | 32.1 / 41.9 | 30–38 %, 64–71 %, 61–73 % | 4.2 / 4.6 | 659: the last stage cannot pay |
+| 32, 3,000 pt, ×1.04 | 39.0 / 47.8 | the same | 4.4 / 3.6 | 518: the last two stages cannot pay |
+
+It works with a growth of about ×1.02 a prime: about 750 primes go into the sieve over the game, so anything from ×1.03 prices the last stages out. 
+
+What was built:
+
+| change | before | after | why |
+| --- | --- | --- | --- |
+| who turns the sieve | a share of the computers, set by the player; every wave moved at their number × 4 × the improvements | each prime put in hires its own sieve worker; every wave moves at 32 × the improvements (`rate.sieve`) | Nothing to find and nothing to get wrong; all computers divide. |
+| putting a prime into the sieve | free | 10,000 pt, ×1.02 for each one hired (`rate.sievePrice`, `rate.sieveGrowth`) | The author's proposal. The click is the purchase. |
+| `autoSieve` | puts in every ready prime | the same, smallest first, as far as the points go | |
+| `sieveTool` | 120,000 pt, ×6 | 300,000 pt, ×8 | The improvements are now the only thing that speeds the sieve up; at the old price the middle stages were over in 2–3 min. |
+| `moore` (new) | | stage 12, needs `eniac`; 5e10 pt, ×4; each level makes the electronic computers ×1.5 faster (`rate.moore`) | The author's wish, and stage 12 had nothing new. |
+| `eniac` first price | 2e9 | 1.5e9 | With everything else in place the wait as stage 11 opens was 1.1 min. |
+
+Effect: 36.9 / 35.4 / 43.9 min (before: 30.2 / 28.4 / 41.3), no wait over 1.0 min. Stages 12–14 take `casual` 4.0, 3.7 and 3.1 min (before: 4.3, 1.6, 1.1). The sieve proves 13 % of stage 5 for `casual` and 30 % for `mash`, then 51–63 % in stages 6–7. The fast bots are now 7 min slower and closer to `casual` than they were, because nothing a quick player does speeds the sieve up any more.
+
+Tried on the way (`mash` / `casual`):
+
+- As first built (`rate.sieve` 32, `sieveTool` as before, `moore` ×2 a level from 2e10 pt): 26.6 / 35.1 min, with stages 12–14 at 1.9, 1.5 and 1.1 min.
+- `rate.sieve` 20 or 16 instead of dearer improvements: 30.9 / 38.6 and 35.3 / 43.5 min, but the sieve proves only 9–12 % of its first stage for `casual`.
+- `moore` ×2 a level at 1e11 pt ×6, or at 3e11 pt ×10: the same times as ×1.5 at 5e10 pt ×4 within a minute (compared at `rate.sieve` 20); the smaller step was kept because it is bought more often (4 levels by the end).
+- `sieveTool` 200,000 ×8: 34.6 / 42.4. 250,000 ×10: 39.4 / 46.4 with a wait of 1.1 min for `mash`. 400,000 ×6: 32.5 / 41.5 with the last stage at 2.2 min.
+
+A save from before loads with every computer back on trial division, and the primes already in its sieve count as hired (so the next one costs what it would have).
+
+About the split as it was: the author saw a few computers left on trial division after setting it to 0. Not reproduced; the arrows did go to 0, but every computer hired afterwards started on trial division, and the calculators and electronic computers were never part of the split. It no longer exists.
+
 ### Spotting composites (2026-12-05)
 
 A note, "合成数の見分け方" / "Spotting composites", gives the tests for 2, 3, 5, 7 and 11 and the difference of two squares. It is in the notes from the start and is shown in the corner when the first stage is done. The game checks none of it: it is for the player who marks composites and goes for primes.
@@ -282,39 +338,16 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - The page in headless Chromium (2026-12-05, software WebGL, pointer events sent by script): a right click marks and unmarks, a left click on a marked cell shows why nothing happens, the tooltip names the mark, a right drag marks nothing, the cross is drawn, and `hand` reads 100 pt, 1.0 → 3.0 a second; no console error. Not tried with a real mouse.
 - The new note in headless Chromium (2026-12-05): nothing is shown at the start, it appears in the corner once stage 0 is cleared, and it opens from the notes as 2 / 8; no console error.
 - The equation in the header in headless Chromium (2026-12-05, panel 323 px wide inside): 34 px at the start, 31 px for π(32,761) = 3,512, 21 px for π(32,452,843) = 1,999,999, never wider than the panel; before, it stayed at 34 px and stuck out from π(32,761) = 1,423 on. The equation in the win box fits at 30 px.
+- `sim.js` checks the sieve workers each time it runs: a prime cannot be put in without the points, putting it in pays, the price grows, buying the sieve takes no computer away, the count survives a save, and a save from the time of the split loads.
+- The page in headless Chromium (2026-12-05), played to stage 5 through the debug handle: no split control; the line under the sieve reads "篩係 0 人　次の素数を篩にかける：10,000 pt"; a click on the chip 2 without the points shows why; with them it hires (1 人, next 10,200 pt); `moore` shows "1台 計算手 1,000 → 1,500 人分"; no console error.
 - The new targets catch the old fault: before the change the report marked stage 0 for every bot (3–7 purchases in one look, 36–57 a minute).
 - The page was opened in headless Chromium (2026-12-04, after the limit was raised): it starts, plays to stage 6 through the debug handle, autosaves and comes back after a reload, with no console or WebGL error.
 
 ## Undecided
 
 - **The stage-against-the-one-before target.** Each early stage is ×2.8 the size of the last and they take one or two minutes, so ×1.6 may be asking too much there; the long waits it was meant to catch are gone. Either the target should start later (say from stage 5), or the early stage sizes should be redrawn.
-- Whether 41 min is too short (it was 43–44 before the sieve was moved), and what the last two stages should be. Raising the limit did not lengthen the game, and the lever that lengthens it without bringing waits back has not been found. Stage 13 could be made a stage of its own (something new to buy, or sieve clicks that come in batches) instead of a second automatic one.
+- What the last two stages should be. They are no longer over in a minute, but both still run on the automatic sieve.
 - Whether the electronic computers should outrun the sieve in stages 11–12 for a slow player.
 - The target values themselves are first guesses.
-- **Whether the computers should be split between trial division and the sieve at all.** The author, 2026-12-05: the split is hard to understand and went unnoticed in play. Measured the same day (`mash` / `casual`, total min), with the bots' share of computers on the sieve changed:
-
-  | computers on the sieve | total | by the sieve in stages 5–7 | longest wait |
-  | --- | --- | --- | --- |
-  | never touched (the one that moves when the sieve is bought) | 67.1 / 74.3 | 0 % | 2.2 / 2.7 min |
-  | 30 % | 32.5 / 42.9 | 0 %, 51 %, 58–64 % | 0.6 / 0.8 |
-  | 60 % (what every bot does) | 30.2 / 41.3 | 31–36 %, 77–80 %, 88–91 % | 0.7 / 0.8 |
-  | 90 % | 36.9 / 46.6 | 45–49 %, 90 %, 95 % | 1.6 / 1.8 |
-  | no split: every computer divides and turns the sieve, `rate.sieve` 4 | 22.8 / 34.4 | 21–43 %, 69–76 %, 76–86 % | 0.6 / 0.7 |
-  | no split, `rate.sieve` 2 | 26.4 / 37.4 | 12–14 %, 58–60 %, 62–69 % | 0.6 / 0.8 |
-  | no split, `rate.sieve` 1 | 32.0 / 41.8 | 0 %, 29–33 %, 43–50 % | 0.7 / 1.0 |
-
-  So the choice is flat between 30 % and 60 %, punished at 90 %, and a player who does not find it plays a game almost twice as long in which the sieve proves nothing for three stages. Every report in this file assumes 60 %. Without the split the game needs retuning (it is too short at the present speed). Not changed yet.
-
-  The author's proposal, the same day: no shared computers; **one sieve worker for each prime in the sieve, hired (paid for) when the prime is put in.** Tried as a prototype outside the repository (each wave moves at `rate.sieve` × the improvements, every computer stays on trial division, the n-th prime costs first price × growthⁿ; `mash` / `casual`):
-
-  | `rate.sieve`, first price, growth | total | by the sieve in stages 5–7 | longest wait | primes paid for |
-  | --- | --- | --- | --- | --- |
-  | 32, 10,000 pt, ×1.02 | 29.1 / 39.4 | 22–36 %, 62–71 %, 61–73 % | 0.7 / 1.0 | 732 / 727, 9e11 pt in all |
-  | 16, 3,000 pt, ×1.02 | 36.5 / 45.7 | 2–13 %, 44–49 %, 47–51 % | 0.8 / 1.3 | 721 / 717 |
-  | 32, 5,000 pt, ×1.025 | 29.7 / 39.4 | 26–41 %, 67–72 %, 63–73 % | 2.4 / 2.1 | 719 / 721 |
-  | 32, 3,000 pt, ×1.03 | 32.1 / 41.9 | 30–38 %, 64–71 %, 61–73 % | 4.2 / 4.6 | 659: the last stage cannot pay |
-  | 32, 3,000 pt, ×1.04 | 39.0 / 47.8 | the same | 4.4 / 3.6 | 518: the last two stages cannot pay |
-
-  It works with a growth of about ×1.02 a prime: about 750 primes go into the sieve over the game, so anything from ×1.03 prices the last stages out. Not built yet.
 - Whether the first purchase should come later than the third prime, and so whether the special primes among the first nine should pay less.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.

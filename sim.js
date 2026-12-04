@@ -31,6 +31,25 @@ for (const L of [0, 1]) for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
   while (g.stage === 0) g.tick(0.1);
   must(g.state[8] === P.ST.COMPOSITE && g.marks.size === 0, 'clearing the stage settles the marked number and drops the mark');
 }
+{
+  // every prime put into the sieve hires a sieve worker: it costs points, the price grows, and no computer leaves trial division
+  const g = P.createGame({ up: { sieve: { stage: 0, base: 0 }, helper: { stage: 0, base: 0, mult: 1 } } }), must = (ok, what) => { if (!ok) throw new Error('sieve workers: ' + what); };
+  for (const n of [2, 3]) while (g.state[n - 1] === P.ST.UNKNOWN) g.hit(n, true);
+  g.buy('sieve'); g.buy('helper'); g.buy('helper');
+  g.tick(0.01); // the first look at what is settled makes 2 ready
+  must(g.helpers.length === 2, 'buying the sieve takes no computer away');
+  g.points = 0;
+  const c0 = g.sieveCost();
+  must(g.isReady(2) && g.clickCell(2).code === 'sievePay' && !g.used(2), 'a prime cannot be put in without the points');
+  g.points = c0 + 5;
+  must(g.clickCell(2) === null && g.used(2) && g.points === 5 && g.sieved === 1, 'putting a prime in pays for its worker');
+  must(g.sieveCost() > c0, 'the next worker costs more');
+  const s = g.serialize(), h = P.createGame();
+  must(h.load(s) && h.sieved === 1 && h.helpers.length === 2, 'the workers hired are counted again after a load');
+  must(h.load({ ...s, sieveWorkers: 2 }) && h.helpers.length === 2, 'a save from when computers were split loads with all of them on trial division');
+  const m = P.createGame();
+  must(m.eniacRate(0) === P.RATES.eniac && m.eniacRate(2) === P.RATES.eniac * P.RATES.moore ** 2, "Moore's law multiplies what an electronic computer is worth");
+}
 const t0 = Date.now();
 const g = P.createGame();
 console.log('truth+init ms', Date.now() - t0, 'total primes', g.TOTAL_PRIMES);
@@ -54,12 +73,6 @@ while (!g.won && g.elapsed < 4 * 3600) {
       while (cur <= g.limit && g.state[cur - 1] !== 0) cur++;
       if (cur > g.limit) cur = g.proven + 1; else if (!g.hit(cur, true)) throw new Error(`a hit on ${cur} was lost`);
     }
-  }
-  // keep a share of the computers on the sieve once it exists
-  if (g.sieveOn()) {
-    const want = Math.round(g.workers() * +(process.env.SH || 0.6));
-    while (g.sieveWorkers < want && g.moveWorker(1));
-    while (g.sieveWorkers > want && g.moveWorker(-1));
   }
   let bought = true;
   while (bought) {
