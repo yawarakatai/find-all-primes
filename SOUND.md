@@ -35,3 +35,16 @@ Undecided:
 
 - Late in the game thousands of primes a second are found, so the bells fill every eighth note. That is a pulse again, though a pitched one. If it is too much, they could thin out as the rate rises.
 - The hand's composite knock is still on the 16th-note grid.
+
+## Sounds piling up late in the game (2026-12-05)
+
+Reported by the author around stage 13: when the sieve reaches the edge, sounds stack up until it sounds broken; perhaps the electronic computers.
+
+Two sounds had no limit on how often they start:
+
+- **A special prime found by a machine** started a run of 3–6 bells each time, and wrote a line in the ticker. Late in the game the machines find hundreds of twins and palindromes a second. This was the larger part, and the guess about the electronic computers was right.
+- **A prime put into the sieve** played its note each time. The automatic sieve (from stage 13) puts in every prime that is ready at once, and many become ready together when a stage opens, which is the moment the sieve "reaches the edge".
+
+Now the machines' special primes share one run of bells and one ticker line every half second, the automatic sieve's notes are held to one every 150 ms, and a limiter sits before the output so that anything else that piles up cannot clip. What the hand does always sounds.
+
+Measured in headless Chromium by counting the oscillators started in one frame: 300 twins found by machines 1,802 → 8; 50 palindromes 400 → 0 (inside the same half second); 200 primes put in by the automatic sieve 400 → 2; one prime put in by a click 2 → 2. Not listened to.

@@ -416,7 +416,8 @@ const SFX = (() => {
   function init() {
     if (ac) return;
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; return; }
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.connect(ac.destination);
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -14; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2; lim.connect(ac.destination); // a limiter, so that whatever piles up cannot clip
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.connect(lim);
     master = ac.createGain(); master.gain.value = volume * 0.7; master.connect(lp);
     const len = Math.floor(ac.sampleRate * 2.2), buf = ac.createBuffer(2, len, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
@@ -465,7 +466,8 @@ const SFX = (() => {
     get volume() { return volume; },
     setVolume(v) { volume = v; try { localStorage.setItem('pi-vol', String(v)); } catch (e) {} if (master) master.gain.value = v * 0.7; },
     // each prime has its own voice: its index picks a tone of the current chord
-    note(p) { if (!ok()) return; const i = primeIx(p); bell(chordTone(i % 3, -1 + Math.floor(i / 3) % 2), ac.currentTime, 0.12, 2.2); },
+    // (the automatic sieve puts in every prime that is ready at once: those are held to one note at a time)
+    note(p, auto) { if (!ok() || (auto && !gate('note', 150))) return; const i = primeIx(p); bell(chordTone(i % 3, -1 + Math.floor(i / 3) % 2), ac.currentTime, 0.12, 2.2); },
     ready(p) { if (!ok() || !gate('ready', 300)) return; const t = ac.currentTime, i = primeIx(p); bell(chordTone(i % 3, 0), t, 0.06, 0.8); bell(chordTone((i + 1) % 3, 0), t + 0.12, 0.05, 0.8); },
     unlock() { if (!on) return; init(); if (ac && ac.state === 'suspended') ac.resume(); },
     toggle() { on = !on; try { localStorage.setItem('pi-sound', on ? 'on' : 'off'); } catch (e) {} if (on) this.unlock(); return on; },
@@ -961,7 +963,7 @@ function rateStr(r) { return r >= 1000 ? fmt(r) : r >= 10 ? r.toFixed(0) : r.toF
 
 let crossCount = 0, crossRate = 0;
 const unlockedSeen = new Set();
-let bannerSeq = 0;
+let bannerSeq = 0, lastGem = 0;
 setInterval(() => { crossRate = crossCount; crossCount = 0; }, 1000);
 game.onEvent = (type, d) => {
   switch (type) {
@@ -980,22 +982,28 @@ game.onEvent = (type, d) => {
     case 'jobComposite': if (d.src === 'hand') { log(`${fmt(d.n)} = ${d.factor} × ${fmt(d.n / d.factor)}`); SFX.tom(); } break;
     case 'prime': {
       if (d.src === 'sieve') { for (const k of d.kinds) if (recentKinds[k]) { recentKinds[k].push(d.n); if (recentKinds[k].length > 3) recentKinds[k].shift(); } break; }
-      const sp = d.special > 1, kind = sp ? d.kinds.reduce((a, k) => game.SPECIAL_MULT[k] > game.SPECIAL_MULT[a] ? k : a, d.kinds[0]) : '';
+      const t0 = performance.now(), sp = d.special > 1, kind = sp ? d.kinds.reduce((a, k) => game.SPECIAL_MULT[k] > game.SPECIAL_MULT[a] ? k : a, d.kinds[0]) : '';
       const txt = '+' + fmtPt(d.gain);
       if (d.src === 'hand' || cam.scale >= 10) { spawnBudget++; addPop(d.n, txt, sp ? `rgb(${THEME.gem})` : `rgb(${THEME.prime})`, true); }
       if (d.src === 'hand') {
         log(sp ? `${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}` : txt, sp ? 'gem' : 'good');
         SFX.handPrime(d.chain);
         if (d.chain >= 2) { const c = $('chain'); c.textContent = t('chain', d.chain, game.chainMult().toFixed(1)); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 160); }
-      } else { SFX.prime(d.n); if (sp) log(`${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}`, 'gem'); }
-      if (sp) SFX.gem(d.special);
+      } else SFX.prime(d.n);
+      // Machines find hundreds of twins and palindromes a second late in the game. Each one used to start its own run of bells and
+      // its own line in the ticker, which piled up into noise; now they share one of each every half second. The hand's always sound.
+      if (sp && (d.src === 'hand' || t0 - lastGem > 500)) {
+        lastGem = t0;
+        if (d.src !== 'hand') log(`${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}`, 'gem');
+        SFX.gem(d.special);
+      }
       for (const k of d.kinds) if (recentKinds[k]) { const a = recentKinds[k]; a.push(k === 'twin' ? d.n : d.n); if (a.length > 3) a.shift(); }
       break;
     }
     case 'cross': addFlash(d.n, d.fresh ? d.p : -1); crossCount++; if (crossRate < 5) SFX.cross(); break;
     case 'ring': if (crossRate >= 5) SFX.ring(d.primes); break;
     case 'proved': addFlash(d.n, 0); SFX.sparkle(); break;
-    case 'sieve': SFX.note(d.p); break;
+    case 'sieve': SFX.note(d.p, d.auto); break;
     case 'ready': if (game.sieveOn() && !game.up.autoSieve) { SFX.ready(d.p); if (d.p >= 3) setTimeout(() => firstCard('p2'), 600); } break;
     case 'stageComplete': SFX.fanfare(); break;
     case 'stage':
