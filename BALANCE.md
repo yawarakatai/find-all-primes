@@ -10,7 +10,7 @@ node analyze.js                       every bot against the targets (about 10 s)
 node analyze.js casual                one bot
 node analyze.js up.helper.base=3000   the same with a number changed, without editing logic.js
 node analyze.js sweep [profile]       every number a little lower and higher, one at a time (about 45 s on 16 cores)
-node sim.js                           one greedy bot with its purchases in order; also checks the layouts and the table of primes
+node sim.js                           one greedy bot with its purchases in order; also checks the spiral and the table of primes
 ```
 
 The numbers are the two tables at the top of `public/logic.js` (`UPGRADES`, `RATES`), named `up.<id>.<base|mult|max|stage>` and `rate.<name>`.

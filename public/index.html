@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>π(32,452,843)</title>
 <meta name="description" content="すべての素数を見つけてください。32,452,843 までの 2,000,000 個を、割り算から始めて、計算手を雇い、篩にかけ、電子計算機まで。 / Find all the primes: an incremental game about the 2,000,000 primes up to 32,452,843.">
+<link rel="canonical" href="https://find-all-primes.yawarakatai.com/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://find-all-primes.yawarakatai.com/">
+<meta property="og:image" content="https://find-all-primes.yawarakatai.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="π(32,452,843)">
 <meta property="og:description" content="すべての素数を見つけてください。 / Find all the primes.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -30,7 +36,7 @@
   #overlay { cursor: crosshair; touch-action: none; }
   #tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); padding: 4px 8px; font: 13px var(--mono); border-radius: 4px; display: none; white-space: nowrap; }
   #mapctl { position: absolute; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
-  body.photo #panel, body.photo #ticker, body.photo #tip, body.photo #note, body.photo #bLayout, body.photo #bStage, body.photo #bFit, body.photo #bMark { display: none !important; }
+  body.photo #panel, body.photo #ticker, body.photo #tip, body.photo #note, body.photo #bStage, body.photo #bMark { display: none !important; }
   body.photo #bPhoto { opacity: 0; } body.photo #bPhoto:hover, body.photo #bPhoto:focus-visible { opacity: 1; } /* still there to leave by, where there is no keyboard */
   .ib { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
   .ib.on { background: var(--track); border-color: var(--dim); color: var(--sieve); }
@@ -40,6 +46,7 @@
   #menu { position: absolute; right: 18px; bottom: 58px; width: 260px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: none; z-index: 5; }
   #menu .mi { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 4px; font-size: 13px; }
   #menu .mi + .mi { border-top: 1px solid var(--line); }
+  #menu a { color: var(--dim); font-size: 12px; } #menu a:hover { color: var(--text); }
   #menu .seg button { padding: 4px 8px; }
   #menu .seg button.on { background: var(--track); border-color: var(--dim); }
   #menu input[type=range] { width: 120px; accent-color: var(--sieve); }
@@ -182,10 +189,8 @@
     <canvas id="overlay"></canvas>
     <div id="mapctl">
       <button class="ib" id="bMark" data-i18n-tip="tipMark"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></button>
-      <button class="ib" id="bLayout" data-i18n-tip="tipLayout"><svg viewBox="0 0 24 24"><path d="M12 12h3v-3h-6v6h9v-9h-12v12h15"/></svg></button>
       <button class="ib" id="bStage" data-i18n-tip="tipStage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
       <button class="ib" id="bPhoto" data-i18n-tip="tipPhoto"><svg viewBox="0 0 24 24"><path d="M2.5 12C4.5 8.5 8 6 12 6s7.5 2.5 9.5 6c-2 3.5-5.500 6-9.500 6s-7.500-2.500-9.500-6z"/><circle cx="12" cy="12" r="2.800"/><path d="M4 4l16 16"/></svg></button>
-      <button class="ib" id="bFit" data-i18n-tip="tipAll"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></button>
     </div>
     <div id="tip"></div>
     <div id="banner"><div class="a" id="bannerA"></div><div class="b" id="bannerB"></div></div>
@@ -214,7 +219,7 @@
         <div class="mi"><span data-i18n="mTheme"></span><span class="seg"><button id="thDark" data-i18n="dark"></button> <button id="thLight" data-i18n="light"></button></span></div>
         <div class="mi"><span data-i18n="mLang"></span><span class="seg"><button id="lgJa">日本語</button> <button id="lgEn">English</button></span></div>
         <div class="mi" id="miBest"><span data-i18n="mBest"></span><span id="bestTime" style="font-family:var(--mono)"></span></div>
-        <div class="mi"><span class="sub">© 2026 yawarakatai</span></div>
+        <div class="mi"><span class="sub">© 2026 yawarakatai</span><a href="https://github.com/yawarakatai/find-all-primes/issues" target="_blank" rel="noopener" data-i18n="feedback"></a></div>
         <div class="mi"><span class="sub" data-i18n="autosave"></span><button id="bReset" data-i18n="reset"></button></div>
       </div>
     </div>
@@ -249,7 +254,6 @@ const game = P.createGame();
 if (location.hash === '#debug') window.__pi3m = game; // for testing only
 const $ = (id) => document.getElementById(id);
 const glc = $('gl'), ov = $('overlay'), ctx = ov.getContext('2d');
-let layout = 0; // 0 spiral, 1 grid
 const cam = { x: 0.5, y: 0.5, scale: 40 };
 if (location.hash === '#debug') window.__pi3mCam = cam; // for testing only
 let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
@@ -267,7 +271,7 @@ const fmtPt = (n) => {
 const STR = {
   ja: {
     sub: '', rule: '素数は、1 とその数でしか割り切れない数。マスを叩くたびに 2, 3, 4… と1回ずつ割ってみる。n − 1 まで割り切れなければ素数。連打でも、押しっぱなしでも叩ける。見つけた素数は、その数だけ pt になる。合成数だと思うマスには、右クリック（タッチなら右下の目印ボタン）で目印をつけられる。', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
-    tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示', tipPhoto: 'UIを非表示（P）', tipMark: '目印モード：数をタップして合成数の目印をつける・外す', markOn: '目印モード：数をタップすると合成数の目印がつく', photoOn: 'UIを非表示：P か Esc で戻る', noteAdded: 'ノートに追加：{0}',
+    tipStage: '視点をリセット', tipPhoto: 'UIを隠して全体を見る（P）', tipMark: '目印モード：数をタップして合成数の目印をつける・外す', markOn: '目印モード：数をタップすると合成数の目印がつく', photoOn: 'UIを隠して全体を表示：P か Esc で戻る', noteAdded: 'ノートに追加：{0}',
     help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
     mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
     mLang: '言語', mLegend: '凡例', mSieve: 'エラトステネスの篩とは', dark: 'ダーク', light: 'ライト', save: '保存', reset: '最初から', resetConfirm: 'もう一度押すとリセット', ok: 'わかった', close: '閉じる',
@@ -277,7 +281,7 @@ const STR = {
     setEffect: { twin: '', palindrome: '揃えると計算手が2倍速', fibonacci: '揃えると押しっぱなしが2倍速', mersenne: '揃えると pt がすべて2倍', fermat: '揃えると篩が2倍速' },
     forms: { mersenne: '2ⁿ − 1', fermat: '2^(2ⁿ) + 1', fibonacci: '前の2つの和', palindrome: '逆から読んでも同じ', twin: 'p と p + 2' },
     recent: '最近：{0}',
-    gallery: '図鑑', stripHead: '素数図鑑　{0} 種類', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
+    gallery: '図鑑', feedback: '感想・不具合の報告', stripHead: '素数図鑑　{0} 種類', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
     cards: {
       primes: ["素数と試し割り", "<p>素数は、1 とその数自身でしか割り切れない数（2, 3, 5, 7, 11, …）。ほかの数でも割り切れる数は合成数という。1 はどちらでもない。</p><p>ある数が素数かどうかを確かめるいちばん素朴な方法が試し割り。2, 3, 4, … と小さい数から順に割ってみて、どれかで割り切れたら合成数、最後まで割り切れなければ素数。</p><p class=\"g\">このゲームでは：マスを叩くたびに1回割る。連打でも、押しっぱなしでもいい。見つけた素数は、その数だけ pt になる。合成数だと思うマスに右クリック（タッチなら右下の目印ボタン）で目印をつけておくと、叩いても割らない。</p>"],
       rules: ["合成数の見分け方", "<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class=\"demo\">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>2つの平方数の差になっている数も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p class=\"g\">このゲームでは：素数だけを続けて見つけると、連鎖で pt が増える。見分けた合成数に目印をつけておけば、うっかり叩いて連鎖を切らずに済む。</p>"],
@@ -328,7 +332,7 @@ const STR = {
   },
   en: {
     sub: '', rule: 'A prime can be divided only by 1 and itself. Each hit on a cell tries the next divisor: 2, 3, 4, … If nothing up to n − 1 divides it, it is prime. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click (on a touch screen, the mark button at the lower right) marks a cell you believe is composite.', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
-    tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything', tipPhoto: 'Hide the UI (P)', tipMark: 'Mark mode: tap a number to mark it composite, or to unmark it', markOn: 'Mark mode: a tap marks a number as composite', photoOn: 'UI hidden: P or Esc to bring it back', noteAdded: 'Added to the notes: {0}',
+    tipStage: 'Reset view', tipPhoto: 'Hide the UI and show the whole board (P)', tipMark: 'Mark mode: tap a number to mark it composite, or to unmark it', markOn: 'Mark mode: a tap marks a number as composite', photoOn: 'UI hidden, the whole board: P or Esc to go back', noteAdded: 'Added to the notes: {0}',
     help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
     mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
     mLang: 'Language', mLegend: 'Legend', mSieve: 'About the sieve', dark: 'Dark', light: 'Light', save: 'Save', reset: 'Start over', resetConfirm: 'Click again to reset', ok: 'Got it', close: 'Close',
@@ -338,7 +342,7 @@ const STR = {
     setEffect: { twin: '', palindrome: 'Complete: computers 2× faster', fibonacci: 'Complete: holding 2× faster', mersenne: 'Complete: all pt ×2', fermat: 'Complete: sieve 2× faster' },
     forms: { mersenne: '2ⁿ − 1', fermat: '2^(2ⁿ) + 1', fibonacci: 'sum of the previous two', palindrome: 'same backwards', twin: 'p and p + 2' },
     recent: 'latest: {0}',
-    gallery: 'Collection', stripHead: 'Collection: {0} kinds', complete: '{0} complete', chain: 'chain {0}  ×{1}',
+    gallery: 'Collection', feedback: 'Feedback and bugs', stripHead: 'Collection: {0} kinds', complete: '{0} complete', chain: 'chain {0}  ×{1}',
     cards: {
       primes: ["Primes and trial division", "<p>A prime is a number that only 1 and itself divide (2, 3, 5, 7, 11, …). A number that something else divides is composite. 1 is neither.</p><p>The plainest way to find out which a number is: trial division. Divide it by 2, 3, 4, … in turn. If one of them divides it, it is composite; if none does, it is prime.</p><p class=\"g\">In this game: each hit on a cell is one division. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click a cell you believe is composite (on a touch screen, use the mark button at the lower right) to mark it, and hits will leave it alone.</p>"],
       rules: ["Spotting composites", "<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class=\"demo\">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p class=\"g\">In this game: finding primes one after another builds a chain that pays more. Mark the composites you spot, and a stray hit cannot break the chain on them.</p>"],
@@ -542,7 +546,7 @@ void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec
 const FS = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 uniform usampler2D uState; uniform vec2 uRes; uniform vec2 uCenter; uniform float uScale;
-uniform int uLayout; uniform int uN; uniform int uTexW; uniform int uLimit; uniform int uSide; uniform int uHalf;
+uniform int uN; uniform int uTexW; uniform int uLimit;
 uniform vec3 uBG; uniform vec3 uLock; uniform vec3 uLine; uniform vec3 uPal[7];
 out vec4 o;
 int spiralN(int x, int yd){
@@ -555,10 +559,7 @@ int spiralN(int x, int yd){
   return b + 6*k + (x+k);
 }
 int cellN(ivec2 c){
-  if (uLayout==0) return spiralN(c.x, c.y);
-  int col = c.x + uHalf, row = c.y + uHalf;
-  if (col<0 || row<0 || col>=uSide || row>=uSide) return -1;
-  return row*uSide + col + 1;
+  return spiralN(c.x, c.y);
 }
 vec3 stColor(uint s){ return uPal[int(min(s, 6u))]; }
 vec3 cellColor(ivec2 c){
@@ -609,7 +610,7 @@ function initGL() {
   gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  for (const u of ['uState', 'uRes', 'uCenter', 'uScale', 'uLayout', 'uN', 'uTexW', 'uLimit', 'uSide', 'uHalf', 'uBG', 'uLock', 'uLine', 'uPal']) U[u] = gl.getUniformLocation(prog, u);
+  for (const u of ['uState', 'uRes', 'uCenter', 'uScale', 'uN', 'uTexW', 'uLimit', 'uBG', 'uLock', 'uLine', 'uPal']) U[u] = gl.getUniformLocation(prog, u);
   gl.bindVertexArray(gl.createVertexArray());
   tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -637,11 +638,9 @@ function render() {
   gl.uniform2f(U.uRes, glc.width, glc.height);
   gl.uniform2f(U.uCenter, cam.x, cam.y);
   gl.uniform1f(U.uScale, cam.scale);
-  gl.uniform1i(U.uLayout, layout);
   gl.uniform1i(U.uN, P.N);
   gl.uniform1i(U.uTexW, P.TEX_W);
   gl.uniform1i(U.uLimit, game.limit);
-  gl.uniform1i(U.uSide, P.SIDE); gl.uniform1i(U.uHalf, P.HALF);
   gl.uniform3fv(U.uBG, THEME.bg); gl.uniform3fv(U.uLock, THEME.lock); gl.uniform3fv(U.uLine, THEME.line);
   gl.uniform3fv(U.uPal, THEME.pal.flat());
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -658,31 +657,17 @@ function worldToScreen(wx, wy) { return [(wx - cam.x) * cam.scale + ov.width / 2
 function cellAt(clientX, clientY) {
   const r = ov.getBoundingClientRect();
   const [wx, wy] = screenToWorld((clientX - r.left) * dpr, (clientY - r.top) * dpr);
-  return P.cellToN(layout, Math.floor(wx), Math.floor(wy));
-}
-function viewRect() {
-  const [x0, y0] = screenToWorld(0, 0), [x1, y1] = screenToWorld(ov.width, ov.height);
-  return { layout, x0: Math.floor(x0), y0: Math.floor(y0), x1: Math.floor(x1), y1: Math.floor(y1) };
-}
-function cellXY(clientX, clientY) {
-  const r = ov.getBoundingClientRect();
-  const [wx, wy] = screenToWorld((clientX - r.left) * dpr, (clientY - r.top) * dpr);
-  return [Math.floor(wx), Math.floor(wy)];
+  return P.cellToN(Math.floor(wx), Math.floor(wy));
 }
 function onScreen(n, pad) {
-  const [x, y] = P.nToCell(layout, n);
+  const [x, y] = P.nToCell(n);
   const [sx, sy] = worldToScreen(x, y);
   return sx > -pad && sy > -pad && sx < ov.width + pad && sy < ov.height + pad;
 }
 function fitStage() {
   const L = game.limit;
-  if (layout === 0) { const side = Math.ceil(Math.sqrt(L)) + 3; cam.x = 0.5; cam.y = 0.5; cam.scale = Math.min(ov.width, ov.height) / side; }
-  else {
-    const rows = Math.ceil(L / P.SIDE), cols = Math.min(L, P.SIDE);
-    cam.scale = Math.min(ov.width / (cols + 4), ov.height / (rows + 4));
-    cam.x = -P.HALF + cols / 2; cam.y = -P.HALF + rows / 2;
-  }
-  cam.scale = Math.min(cam.scale, 90);
+  const side = Math.ceil(Math.sqrt(L)) + 3; cam.x = 0.5; cam.y = 0.5;
+  cam.scale = Math.min(Math.min(ov.width, ov.height) / side, 90);
 }
 function fitAll() { cam.x = 0.5; cam.y = 0.5; cam.scale = Math.min(ov.width, ov.height) / (P.SIDE + 30); }
 
@@ -693,7 +678,7 @@ function addPop(n, text, color, big) {
   if (spawnBudget <= 0 || pops.length > 140 || cam.scale < 8 || !onScreen(n, 40)) return;
   spawnBudget--;
   for (const q of pops) if (q.n === n && !q.big && q.t < 0.6) q.t = 0.6; // the previous number fades out at once
-  const [x, y] = P.nToCell(layout, n);
+  const [x, y] = P.nToCell(n);
   pops.push({ n, x: x + 0.5, y: y + (big ? 0.1 : 0.18), text, color, big: !!big, t: 0 });
 }
 function addFlash(n, p) {
@@ -704,7 +689,7 @@ function addFlash(n, p) {
 
 // ---------- overlay ----------
 function cellRect(n) {
-  const [x, y] = P.nToCell(layout, n);
+  const [x, y] = P.nToCell(n);
   const [sx, sy] = worldToScreen(x, y);
   return [sx, sy, cam.scale];
 }
@@ -764,7 +749,7 @@ function drawOverlay(dt) {
     for (let k = 0; game.primeAt(k) <= r; k++) {
       const p = game.primeAt(k);
       if (game.used(p) || game.isReady(p)) continue;
-      const [x, y] = P.nToCell(layout, p * p), [sx, sy] = worldToScreen(x + 0.5, y + 0.5);
+      const [x, y] = P.nToCell(p * p), [sx, sy] = worldToScreen(x + 0.5, y + 0.5);
       const rad = Math.max(9 * dpr, s * 0.62);
       ctx.strokeStyle = `rgb(${THEME.flash})`; ctx.lineWidth = 2 * dpr; ctx.setLineDash([4 * dpr, 3 * dpr]);
       ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
@@ -778,7 +763,7 @@ function drawOverlay(dt) {
     const [x0, y0] = screenToWorld(0, 0), [x1, y1] = screenToWorld(ov.width, ov.height);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let y = Math.floor(y0); y <= Math.floor(y1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) {
-      const n = P.cellToN(layout, x, y); if (n < 0) continue;
+      const n = P.cellToN(x, y); if (n < 0) continue;
       const locked = n > game.limit;
       const d = P.digits(n);
       const fs = Math.min(s * 0.42, (s * 0.88) / (d * 0.62));
@@ -912,11 +897,6 @@ ov.addEventListener('wheel', (e) => {
   cam.x = wx - (px - ov.width / 2) / cam.scale; cam.y = wy - (py - ov.height / 2) / cam.scale;
 }, { passive: false });
 
-$('bLayout').onclick = () => {
-  layout = 1 - layout;
-  pops.length = 0; flashes.length = 0;
-  fitStage();
-};
 $('bStage').onclick = fitStage;
 $('ups').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c) return;
@@ -924,10 +904,16 @@ $('ups').addEventListener('click', (e) => {
   if (st !== ST.PRIME && st !== ST.SIEVE) { toast(t('msg.notFound', p)); return; }
   const r = game.clickCell(p); if (r) toast(msgText(r));
 });
-$('bFit').onclick = fitAll;
-// the UI hidden: only the board (and what moves on it), for screenshots; there at any time
-let photo = false;
-function setPhoto(on) { photo = on; document.body.classList.toggle('photo', on); $('ptip').style.display = 'none'; resize(); if (on) toast(t('photoOn'), 2200); }
+// One button hides the UI and draws back to the whole board (and what moves on it), for looking and for screenshots; there
+// at any time. It was two buttons, "hide the UI" and "show everything". Leaving puts the view back where it was.
+let photo = false, camBack = null;
+function setPhoto(on) {
+  if (on === photo) return;
+  photo = on; document.body.classList.toggle('photo', on); $('ptip').style.display = 'none'; resize(); camTo = null;
+  if (on) { camBack = { ...cam }; fitAll(); toast(t('photoOn'), 2200); }
+  else if (camBack) { Object.assign(cam, camBack); camBack = null; }
+  else fitStage(); // the stage changed meanwhile: where the view was is no longer the stage
+}
 $('bPhoto').onclick = () => setPhoto(!document.body.classList.contains('photo'));
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input, textarea'))) return;
@@ -1074,7 +1060,7 @@ function showWon(now) {
   if (!now) return;
   banner(`π(${fmt(P.N)}) = ${fmt(game.TOTAL_PRIMES)}`, t('winTime', fmtTime(game.wonAt)) + (before ? '\n' + (record ? t('bestNew', fmtTime(before)) : t('best', fmtTime(before))) : ''), 9000);
   SFX.finale();
-  camTo = layout === 0 ? { x: 0.5, y: 0.5, scale: 2 * dpr } : { x: cam.x, y: cam.y, scale: 2 * dpr };
+  camTo = { x: 0.5, y: 0.5, scale: 2 * dpr };
   setTimeout(() => { firstCard('ulam'); firstCard('pix'); }, 6000);
 }
 // a slow move of the view to camTo; any drag or scroll takes the view back
@@ -1151,7 +1137,8 @@ game.onEvent = (type, d) => {
         banner(`π(${fmt(d.from)}) = ${fmt(game.prevStagePrimes())}`, '');
         const seq = ++bannerSeq;
         fresh.forEach((u, i) => setTimeout(() => { if (seq !== bannerSeq) return; $('bannerB').textContent += (i ? '\n' : '') + t('newTool', STR[lang].up[u.id][0]); SFX.buy(); }, 700 + i * 450)); }
-      setTimeout(fitStage, 400);
+      // with the UI hidden the view stays on the whole board; the new stage is fitted on leaving instead
+      setTimeout(() => { if (photo) camBack = null; else fitStage(); }, 400);
       if (d.stage === 1) setTimeout(() => firstCard('rules'), 3000); // once the first stage is done, and the stage banner has gone
       break;
     case 'win': if (document.hidden) wonHidden = true; else showWon(true); break; // the finale waits for someone to see it

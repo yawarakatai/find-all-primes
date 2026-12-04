@@ -66,6 +66,10 @@ The history is written from general knowledge and **has not been checked against
 
 The eye button beside the board, or the P key, hides everything but the board, for screenshots; P or Esc brings it back. It is there at any time. The button stays where it was, invisible until the pointer is over it, so that there is a way back without a keyboard. It was first called "photo mode"; the author asked for a name that says what it does.
 
+**One button for "hide the UI" and "show everything" (later the same day).** The author asked for the two to be one: the button now hides the UI and draws back to the whole board, and leaving puts the view back where it was. If a stage is cleared meanwhile the view stays on the whole board, and leaving fits the new stage (a screenshot showed the view jumping back to the stage; there is a check for it now). Known and accepted by the author: early in the game the whole board is an empty square, as the stage is a few pixels in its middle; the wheel or a pinch zooms in from there.
+
+**The grid is gone.** The board could be switched from the spiral to rows of numbers. The notes, the clear screen and the picture for link previews all speak of the spiral, and the author saw no use for the grid, so the button and its code (in the shader, `logic.js` and `sim.js`'s check) were removed.
+
 The ring on p² (where the next prime becomes usable in the sieve) is a hint for playing: it is not drawn with the UI hidden, nor after the game is cleared. Before, it stayed on the cleared board for good, over the first prime that was never put in the sieve.
 
 ## Verified

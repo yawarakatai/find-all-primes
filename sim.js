@@ -1,7 +1,7 @@
 // Pacing simulator: a greedy bot plays the game.
 const P = require('./public/logic.js');
-for (const L of [0, 1]) for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
-  const [x, y] = P.nToCell(L, n); if (P.cellToN(L, x, y) !== n) throw new Error(`layout ${L} n=${n}`);
+for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
+  const [x, y] = P.nToCell(n); if (P.cellToN(x, y) !== n) throw new Error(`spiral n=${n}`);
 }
 {
   // the sieve of truth against plain trial division, and the count the title promises

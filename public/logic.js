@@ -6,7 +6,7 @@ const Pi3M = (function () {
   const TEX_W = 4096, TEX_C = 4;
   const TEX_H = Math.ceil(N / (TEX_W * TEX_C));
   const SQRT_LIMIT = Math.floor(Math.sqrt(N));
-  const SIDE = Math.ceil(Math.sqrt(N)) | 1, HALF = SIDE >> 1; // the smallest odd square that holds N: the spiral and the grid both fit in SIDE × SIDE
+  const SIDE = Math.ceil(Math.sqrt(N)) | 1; // the side of the smallest odd square that holds N: the spiral fits in SIDE × SIDE
   // each stage is an odd square (the spiral closes into a square) whose side grows by about the same factor, ≈ 1.67 (so the area by ≈ 2.8)
   const STAGES = [25, 81, 225, 529, 1521, 4225, 11881, 32761, 91809, 255025, 714025, 1990921, 5555449, 15499969, N];
   const STAGE_BONUS = STAGES.map(() => 0);
@@ -64,7 +64,7 @@ const Pi3M = (function () {
     return r;
   }
 
-  // ---- layouts: n <-> cell (cell y grows downward) ----
+  // ---- the Ulam spiral: n <-> cell (cell y grows downward) ----
   function spiralN(x, yDown) {
     const y = -yDown;
     const k = Math.max(Math.abs(x), Math.abs(y));
@@ -87,14 +87,8 @@ const Pi3M = (function () {
     else { x = -k + (off - 6 * k); y = -k; }
     return [x, -y];
   }
-  function gridN(x, y) {
-    const col = x + HALF, row = y + HALF;
-    if (col < 0 || row < 0 || col >= SIDE || row >= SIDE) return -1;
-    return row * SIDE + col + 1;
-  }
-  function gridXY(n) { return [((n - 1) % SIDE) - HALF, Math.floor((n - 1) / SIDE) - HALF]; }
-  function cellToN(layout, x, y) { const n = layout === 0 ? spiralN(x, y) : gridN(x, y); return n >= 1 && n <= N ? n : -1; }
-  function nToCell(layout, n) { return layout === 0 ? spiralXY(n) : gridXY(n); }
+  function cellToN(x, y) { const n = spiralN(x, y); return n >= 1 && n <= N ? n : -1; }
+  const nToCell = spiralXY;
 
   // ---- upgrades ----
   const CATEGORIES = [['hand', '試し割り'], ['idea', 'ひらめき'], ['helper', '計算手'], ['sieve', '篩']];
@@ -572,6 +566,6 @@ const Pi3M = (function () {
     return g;
   }
 
-  return { createGame, ST, N, TEX_W, TEX_C, TEX_H, SIDE, HALF, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, digits, truth };
+  return { createGame, ST, N, TEX_W, TEX_C, TEX_H, SIDE, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, digits, truth };
 })();
 if (typeof module !== 'undefined' && module && module.exports) module.exports = Pi3M;

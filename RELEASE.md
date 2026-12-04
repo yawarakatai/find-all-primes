@@ -62,6 +62,4 @@ On a phone the panel is under half the screen, and the collection of special pri
 - **Feedback** goes to the repository's issues. **Credit:** yawarakatai (in the settings).
 - **No licence.** The source can be read; no right to reuse it is granted.
 
-## Undecided
-
-- **The name of the project and the public address.** `og:image`, `og:url` and `twitter:card` need an absolute address, and the link to the issues needs the repository's; neither is in the page yet.
+- **The address:** https://find-all-primes.yawarakatai.com/ , and the repository `yawarakatai/find-all-primes`. `og:url`, `og:image`, `twitter:card`, a canonical link and the link to the issues (in the settings) are in the page. Neither address existed when they were written, so nothing was fetched from them.
