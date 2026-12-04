@@ -48,21 +48,24 @@ Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 | longest time with nothing to buy | ≤ 1.0 min | Purchases are the heartbeat of the game. |
 | a stage against the one before | ≤ ×1.6 | Stages should lengthen smoothly, not in jumps. Not applied to stages 0–1, which are over in seconds. |
 | a new kind of machine | ≥ 50 % of the trial division by the end of the stage after it appears | A calculator or an electronic computer should be the strongest thing of its era. |
+| the first purchase | 1–60 s | Added 2026-12-05. Soon, but not with the very first prime. |
+| purchases in one look at the shop | ≤ 3 in a stage | Added 2026-12-05. Several at once means the price was no decision. |
+| purchases a minute | ≤ 12 over a stage | Added 2026-12-05. One every 5 s is already a lot to read. |
 
-## Where the game stands (2026-12-04, limit at the 2,000,000th prime)
+## Where the game stands (2026-12-05, limit at the 2,000,000th prime)
 
-`casual`, 42.6 min. Stages are numbered from 0, as in `g.stage`.
+`casual`, 42.6 min. Stages are numbered from 0, as in `g.stage`; the page shows them from 1.
 
 | stage | limit | min | longest wait | primes by hand | by computers | by sieve | pt by hand | trial division: people / calculators / electronic |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 25 | 0.2 | 0.1 | 100 % | | | 100 % | |
-| 1 | 81 | 0.8 | 0.3 | 100 % | | | 100 % | |
-| 2 | 225 | 0.7 | 0.2 | 100 % | | | 100 % | |
-| 3 | 529 | 1.1 | 0.3 | 100 % | | | 100 % | |
-| 4 | 1,521 | 2.3 | 0.4 | 70 % | 30 % | | 62 % | 100 / 0 / 0 |
-| 5 | 4,225 | 3.5 | 0.5 | 38 % | 62 % | | 28 % | 100 / 0 / 0 |
-| 6 | 11,881 | 4.5 | 0.7 | 18 % | 82 % | | 11 % | 100 / 0 / 0 |
-| 7 | 32,761 | 5.4 | 0.8 | 6 % | 38 % | 56 % | 9 % | 100 / 0 / 0 |
+| 0 | 25 | 0.4 | 0.3 | 100 % | | | 100 % | |
+| 1 | 81 | 1.1 | 0.7 | 100 % | | | 100 % | |
+| 2 | 225 | 0.8 | 0.4 | 100 % | | | 100 % | |
+| 3 | 529 | 1.2 | 0.6 | 100 % | | | 100 % | |
+| 4 | 1,521 | 2.5 | 0.4 | 64 % | 36 % | | 57 % | 100 / 0 / 0 |
+| 5 | 4,225 | 3.4 | 0.5 | 35 % | 65 % | | 25 % | 100 / 0 / 0 |
+| 6 | 11,881 | 4.2 | 0.8 | 16 % | 84 % | | 9 % | 100 / 0 / 0 |
+| 7 | 32,761 | 5.2 | 1.0 | 6 % | 38 % | 55 % | 9 % | 100 / 0 / 0 |
 | 8 | 91,809 | 3.9 | 0.8 | 1 % | 27 % | 72 % | 2 % | 31 / 69 / 0 |
 | 9 | 255,025 | 3.7 | 0.7 | 0 % | 15 % | 85 % | 0 % | 20 / 80 / 0 |
 | 10 | 714,025 | 5.3 | 0.8 | 0 % | 14 % | 86 % | 0 % | 15 / 85 / 0 |
@@ -71,10 +74,10 @@ Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 | 13 | 15,499,969 | 1.7 | 0.7 | 0 % | 15 % | 85 % | 0 % | 0 / 4 / 96 |
 | 14 | 32,452,843 | 1.3 | 0.5 | 0 % | 11 % | 89 % | 0 % | 0 / 3 / 97 |
 
-`mash` clears in 31.7 min and `target` in 29.6 min.
-Levels at the end (`casual`): hand 30/30, helper 46/120, helperSpeed 8/8, machine 16/60, eniac 5/30, sieveTool 10/40.
+`mash` clears in 31.6 min and `target` in 29.7 min.
+Levels at the end (`casual`): hand 15/15, helper 46/120, helperSpeed 8/8, machine 16/60, eniac 5/30, sieveTool 10/40.
 
-Still off target: stage 4 takes ×2.2 the stage before (`casual`; ×2.3–2.7 for the fast bots, which are also over at stages 3 and 5). See "Undecided".
+Still off target: stage 4 takes ×2.1 the stage before (`casual`; ×2.2–2.6 for the fast bots, which are also over at stage 3 or 5), and 4 computers are hired in one look when they appear in stage 4 (`target`, `casual`). See "Undecided".
 
 Known and left alone:
 
@@ -118,6 +121,71 @@ Tried and dropped:
 - `rate.sieve` 3 or `sieveTool` price growth ×4 for stage 7: they work, but the whole game drops below 40 min.
 - `machine` price growth ×2.6–3 and `eniac` at 3e9 ×6 to lengthen the end: 44 min, with waits of 1.1–1.5 min.
 
+## The pace of the shop (2026-12-05)
+
+Asked: how fast do the upgrades come, and how does that compare with what incremental games usually do? The complaint behind it: `hand` started so cheap that many levels could be bought in the first stage.
+
+### What was measured
+
+The report has a second table for this: purchases a minute, the median time between purchases, the most bought in one look at the shop, and "saved for": the price of a purchase in seconds of the stage's average income.
+
+Before the change (`mash`; `casual` in brackets where it differs much):
+
+| stage | purchases | a minute | s between (median) | most in one look | saved for, s |
+| --- | --- | --- | --- | --- | --- |
+| 0 | hand ×9 | 44 | 0.2 | 3 (7) | 0.7 |
+| 1 | odd, hand ×2 | 5.0 | 3.3 | 1 | 9 |
+| 2 | sqrt, hand ×4 | 9.5 | 6.8 | 2 | 4 |
+| 3 | hand ×3, table | 4.9 | 12 | 1 | 11 |
+| 4 | helper ×7, hand ×3, helperSpeed ×2 | 6.4 | 11 | 3 | 9 |
+| 5–7 | 9–11 a stage | 2.1–3.2 | 18–25 | 1–3 | 17–22 |
+| 8–10 | 4–6 a stage | 1.7–2.6 | 22–41 | 1 | 17–32 |
+| 11–14 | 5–19 a stage | 3.8–6.4 | 8–15 | 1 (3) | 4–14 |
+
+- **Only the first stage was out of line.** The first level of `hand` was bought with the first prime, 0.1 s into the game, and nine levels in the 12 s the stage lasts. From stage 1 on a purchase comes every 3–40 s and is saved for 4–32 s, and the longest wait is under a minute.
+- **Why 10 pt was so little:** the first stage is worth 906 pt, not the 100 its primes add up to. 2, 3, 5, 7, 13 and 17 are all Fibonacci, Mersenne or Fermat primes (×10–20), and every one-digit prime is a palindrome (×5). The first prime alone, 2, pays 20 pt.
+- **The first levels did nothing for a player who clicks.** A long press hit 1 + level times a second, and a click is never limited, so until level 4 or 5 holding was slower than clicking 5 times a second.
+
+### Against the usual rules of thumb
+
+| rule of thumb | here |
+| --- | --- |
+| A price grows by a fixed factor each level, the income more slowly, so that each purchase takes a little longer than the last. For something that adds a fixed amount each level, ×1.07–1.15 is the usual factor (AdVenture Capitalist ×1.07–1.15, Cookie Clicker ×1.15). | `hand` ×2 (was ×1.5), `helper` ×1.6, `machine` ×2.2, `eniac` ×5; `helperSpeed` ×2.2 and `sieveTool` ×6 multiply instead of adding. Far steeper, and it has to be: those games are played for days and a thing is bought hundreds of times, while here the income grows about ×7 with every stage (×2.6 the primes, each worth ×2.8 more) and a stage is a few minutes. At ×1.15 a stage would bring 14 levels of everything. |
+| The first purchase within the first minute, in practice within seconds. | 0.1 s before, 1.1 s now (`casual`: 5 s). |
+| Early purchases seconds apart, later ones tens of seconds; never a long time with nothing to buy. | 5–15 s in stages 1–4, 20–40 s in stages 5–10, at most 1.0 min with nothing to buy. In line. |
+| Something new at a steady rhythm. | Every stage but 5, 6, 12 and 14 opens something new. Not changed. |
+
+The factors are from "The Math of Idle Games" (Anthony Pecorella, Kongregate) and the games' own tables. No source gives the times as numbers: the three new targets are this project's reading of the advice, and as provisional as the others.
+
+### What was changed
+
+| change | before | after | why |
+| --- | --- | --- | --- |
+| a level of `hand` | +1 hit a second | +2 hits a second (`rate.handStep`) | Half as many purchases for the same speed, and the second level already beats clicking. A change of rule. |
+| `hand` price | 10 pt, ×1.5, 30 levels | 100 pt, ×2, 15 levels | The same speed for about the same points from stage 1 on (9 hits a second for 1,500 pt; before: 10 for 750; all 31 for 3.3 M, before: 3.8 M), but 3 purchases in the first stage instead of 9. |
+
+Effect: the first stage has 3 purchases (10 a minute for `mash`, the first after 1.1 s, when 2, 3 and 5 are found); the whole game takes the same time as before (31.6 / 29.7 / 42.6 min; before: 31.7 / 29.6 / 42.6). Stages 0–3 take `casual` 0.4, 1.1, 0.8, 1.2 min (before: 0.2, 0.8, 0.7, 1.1).
+
+A save keeps its level of `hand` up to the new maximum, so a game saved early holds faster than before (level 9: 19 hits a second, before: 10) and one saved at level 15 or more is unchanged at 31.
+
+Tried and dropped:
+
+- **Only a higher first price.** Every way tried made stage 1 a hump with a long wait, because the early stages are built on a hand of about 10 hits a second and stage 1 earns only 1,500 pt: 350 pt ×1.5 gives `casual` 2.7 min in stage 1 with a wait of 1.3 min (and 50.8 min in all); 300 pt ×1.33 gives 2.2 min and a wait of 1.5 min; 100 pt ×1.5 gives 1.6 min and 1.2 min; 200 pt ×1.4 gives 2.0 and 1.5 min.
+- +2 a level at 150 pt ×2: a wait of 1.1 min in stage 1 (`casual`). At 60 pt ×2.1: the first purchase after 0.3 s. +3 a level, 150 pt ×2.8, 10 levels: the same times, but only two purchases in each of stages 0–3.
+- **A first purchase later than a second or two.** It would need a price above 330 pt (what 2, 3, 5 and 7 pay), which is the hump above; or smaller bonuses for the special primes among the first nine, which was not tried.
+- **`helper` dearer at first** (3,000 ×1.57, 4,000 ×1.56, 5,000 ×1.5, 2,500 ×1.6) so that not three or four are hired at once in stage 4: 5,000 ×1.5 brings it down to 2, but every one of them lengthens stage 4 (2.5 → 2.6–2.8 min for `casual`), which is already the stage that takes too long against the one before.
+
+### Marking composites (2026-12-05)
+
+A hand that only ever hits primes keeps its chain (up to ×3), so some players pick out the primes by eye. For them the right button marks a cell as composite, and takes the mark off again.
+
+- A mark is the player's note and settles nothing. The hand leaves a marked cell alone, a click and a long press swept over it alike, so a chain cannot break on it; computers and the sieve work on it as on any other.
+- A prime marked by mistake still has to be found. Before the computers are hired (stages 0–3) the stage then waits for the player to take the mark off; the count in the header shows one is missing.
+- Dragging with the right button still moves the board; only a right click without a drag marks. A right click on a prime used to act as a left click (it put the prime into the sieve) and now does nothing.
+- Marks are saved (`marks` in the save; a save without it loads with none) and go when the number is settled.
+- Not done: a way to mark on a touch screen, and marking many cells in one drag.
+- The bots do not mark, so the reports say nothing about how much a kept chain is worth.
+
 ## The limit raised (2026-12-04)
 
 The limit went from the 1,000,000th prime (15,485,863) to the 2,000,000th (32,452,843); `LIMIT.md` has the technical side. For the balance it means one more stage:
@@ -160,6 +228,9 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - The new target for machines catches the old fault: with a machine worth a tenth as much (`rate.machine=1 rate.eniac=10`) the report marks both.
 - A save with `helperSpeed` above the new maximum loads with it at the maximum (checked in Node: 22 → 8).
 - The page's "appears at stage N" hint was a second copy of the stage numbers; it now reads them from the table.
+- `sim.js` checks the marks each time it runs: the hand refuses a marked number, a marked prime is not found by hand, marks survive a save and go when the stage is cleared.
+- The page in headless Chromium (2026-12-05, software WebGL, pointer events sent by script): a right click marks and unmarks, a left click on a marked cell shows why nothing happens, the tooltip names the mark, a right drag marks nothing, the cross is drawn, and `hand` reads 100 pt, 1.0 → 3.0 a second; no console error. Not tried with a real mouse.
+- The new targets catch the old fault: before the change the report marked stage 0 for every bot (3–7 purchases in one look, 36–57 a minute).
 - The page was opened in headless Chromium (2026-12-04, after the limit was raised): it starts, plays to stage 6 through the debug handle, autosaves and comes back after a reload, with no console or WebGL error.
 
 ## Undecided
@@ -168,4 +239,6 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - Whether 43 min is too short, and what the last two stages should be. Raising the limit did not lengthen the game, and the lever that lengthens it without bringing waits back has not been found. Stage 13 could be made a stage of its own (something new to buy, or sieve clicks that come in batches) instead of a second automatic one.
 - Whether the electronic computers should outrun the sieve in stages 11–12 for a slow player.
 - The target values themselves are first guesses.
+- Whether four computers hired at once in stage 4 matters. A dearer first computer fixes it and lengthens the stage (see "The pace of the shop").
+- Whether the first purchase should come later than the third prime, and so whether the special primes among the first nine should pay less.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.

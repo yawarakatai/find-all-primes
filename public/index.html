@@ -257,7 +257,7 @@ const fmtPt = (n) => {
 // ---------- language ----------
 const STR = {
   ja: {
-    sub: '', rule: '素数は、1 とその数でしか割り切れない数。マスを叩くたびに 2, 3, 4… と1回ずつ割ってみる。n − 1 まで割り切れなければ素数。連打でも、押しっぱなしでも叩ける。見つけた素数は、その数だけ pt になる。', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
+    sub: '', rule: '素数は、1 とその数でしか割り切れない数。マスを叩くたびに 2, 3, 4… と1回ずつ割ってみる。n − 1 まで割り切れなければ素数。連打でも、押しっぱなしでも叩ける。見つけた素数は、その数だけ pt になる。合成数だと思うマスには、右クリックで目印をつけられる。', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
     tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示',
     help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
     mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', thanks: '遊んでくれてありがとう！', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
@@ -272,7 +272,7 @@ const STR = {
     recent: '最近：{0}',
     gallery: '図鑑', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
     cards: {
-      primes: ['素数と試し割り', '<p>素数は、1 とその数自身でしか割り切れない数。それ以外でも割り切れる数は合成数（1 はどちらでもない）。</p><p>マスをクリックすると、2、3、5…と小さい数から順に割ってみる（試し割り）。割り切れたら合成数。ステージの素数を全部見つけると次へ進む。</p>'],
+      primes: ['素数と試し割り', '<p>素数は、1 とその数自身でしか割り切れない数。それ以外でも割り切れる数は合成数（1 はどちらでもない）。</p><p>マスをクリックすると、2、3、5…と小さい数から順に割ってみる（試し割り）。割り切れたら合成数。ステージの素数を全部見つけると次へ進む。</p><p>合成数だと思うマスは、右クリックで目印をつけておける。目印のマスは叩いても割らないので、素数だけを狙って連鎖を伸ばすときに使える。もう一度右クリックで外れる。</p>'],
       sqrt: ['なぜ √n で止まるのか', '<p>n = a × b と分けられるなら、a と b のどちらかは必ず √n 以下になる。だから √n までのどの数でも割り切れなければ、n は素数。</p><p>例えば 29 は √29 ≈ 5.4 なので、2、3、5 で割り切れなければ素数と分かる。</p>'],
       table: ['素数だけで割ればいい', '<p>9 で割り切れる数は、3 でも割り切れる。合成数で割り切れるなら、その素因数でもう割り切れているはず。</p><p>だから試し割りは素数だけで割れば十分。「素数表」を使うと、合成数と分かっている数を飛ばして割る。</p>'],
       sieve: ['エラトステネスの篩', '<p>素数 p が見つかったら、p の倍数は素数ではない。小さい素数から順に倍数を消していくと、最後に残った数が素数になる。</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>篩を回すのは計算手。計算手を篩係に回すほど速く進む。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。</p>'],
@@ -287,7 +287,7 @@ const STR = {
     sieveCount: '√{0} 以下の素数 {1} / {2}',
     cats: { idea: 'ひらめき', hand: '試し割り', helper: '計算手', sieve: '篩' },
     up: {
-      hand: ['割り算を速く', '押しっぱなしで叩く速さが毎秒1回ずつ上がる'],
+      hand: ['割り算を速く', '押しっぱなしで叩く速さが毎秒2回ずつ上がる'],
       sqrt: ['√n まででいい', 'n = a × b と分けられるなら、a と b のどちらかは √n 以下。だから √n まで割り切れなければ素数。n − 1 まで割らなくていい'],
       odd: ['偶数で割らなくていい', '2 で割り切れない数は、4 でも 6 でも割り切れない。2 の次からは奇数だけで割る'],
       table: ['素数だけで割ればいい', '9 で割り切れるなら 3 でも割り切れる。合成数と分かっている数では割らない'],
@@ -303,15 +303,15 @@ const STR = {
     },
     hint: { 2: 'ステージ2で出現', 3: 'ステージ3で出現', 4: 'ステージ4で出現', 5: 'ステージ5で出現', 6: 'ステージ6で出現', helper: '計算手を雇うと出現', sieve: 'エラトステネスの篩を買うと出現', final: '最終ステージで出現' },
     units: '{0} → {1} 台', hintStage: 'ステージ{0}で出現', owned: '（取得済み）', needs: '{0} が必要', perSec: '{0} → {1} 回/秒', people: '{0} → {1} 人', each: '各 {0} → {1} 回/秒', numPerSec: '1人 {0} → {1} 数/秒',
-    st: ['未調査', '合成数', '1（素数ではない）', '素数', '偽素数', 'たぶん素数', '素数（篩にかけた）'], locked: '未開放',
+    st: ['未調査', '合成数', '1（素数ではない）', '素数', '偽素数', 'たぶん素数', '素数（篩にかけた）'], locked: '未開放', marked: '合成数の目印（右クリックで外す）',
     tipNeed: '篩：あと {0} の倍数が必要', tipDiv: 'あと最大{0}回', tipDivT: '（素数表で{0}回）', tipReady: 'クリックで篩にかける', tipWait: '篩が {0} に届いたら使える',
     msg: { locked: '{0} はまだ開放されていない（上限 {1}）', isPrime: '{0} は素数', tooBig: '{0} は篩には大きすぎる（√N ≈ 3935 まで）', used: '{0} はもう篩にかけてある',
-      noMultiples: '{0}² がこのステージの上限 {1} を超えるので、まだ使えない', notReady: '{0} は篩が {1}（= {0}²）に届いたら使える', helperBusy: '{0} は計算手が調べている', one: '1 は素数ではない', notFound: '{0} はまだ素数と確定していない' },
+      noMultiples: '{0}² がこのステージの上限 {1} を超えるので、まだ使えない', notReady: '{0} は篩が {1}（= {0}²）に届いたら使える', helperBusy: '{0} は計算手が調べている', one: '1 は素数ではない', marked: '{0} には合成数の目印がついている（右クリックで外す）', notFound: '{0} はまだ素数と確定していない' },
     logPrime: '{0} は素数', logComp: '{0} = {1} × {2}', logSieve: '{0} の倍数を消していく', logReady: '{0} が篩に使えるようになった', newTool: '{0} が使えるようになった', logStageDone: '{0} までの素数を全部見つけた。残りは全部合成数',
     bannerA: 'ステージ {0} クリア（+{1} pt）', bannerB: '{0} まで開放', toastNew: '新しい道具が買えるようになった', saved: '保存しました', saveFail: '保存できませんでした', resumed: '続きから再開', winTime: 'クリア時間 {0}',
   },
   en: {
-    sub: '', rule: 'A prime can be divided only by 1 and itself. Each hit on a cell tries the next divisor: 2, 3, 4, … If nothing up to n − 1 divides it, it is prime. Click as fast as you like, or hold the button. A prime is worth its own value in pt.', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
+    sub: '', rule: 'A prime can be divided only by 1 and itself. Each hit on a cell tries the next divisor: 2, 3, 4, … If nothing up to n − 1 divides it, it is prime. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click marks a cell you believe is composite.', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
     tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything',
     help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
     mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', thanks: 'Thank you for playing!', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
@@ -326,7 +326,7 @@ const STR = {
     recent: 'latest: {0}',
     gallery: 'Collection', complete: '{0} complete', chain: 'chain {0}  ×{1}',
     cards: {
-      primes: ['Primes and trial division', '<p>A prime can be divided only by 1 and itself. A number that something else divides is composite (1 is neither).</p><p>Click a cell to divide it by 2, 3, 5, … in turn (trial division). If one divides it, it is composite. Find every prime in the stage to move on.</p>'],
+      primes: ['Primes and trial division', '<p>A prime can be divided only by 1 and itself. A number that something else divides is composite (1 is neither).</p><p>Click a cell to divide it by 2, 3, 5, … in turn (trial division). If one divides it, it is composite. Find every prime in the stage to move on.</p><p>Right-click a cell you believe is composite to mark it. A marked cell is not divided when you hit it, which helps when you go for primes only to keep a chain. Right-click again to unmark.</p>'],
       sqrt: ['Why stop at √n?', '<p>If n = a × b, one of a and b is at most √n. So if nothing up to √n divides n, n is prime.</p><p>For 29, √29 ≈ 5.4, so once 2, 3 and 5 fail, 29 is prime.</p>'],
       table: ['Dividing by primes is enough', '<p>Anything 9 divides, 3 divides too. If a composite divides n, so do its prime factors, which you tried earlier.</p><p>So trial division only needs primes. The prime table skips divisors already known to be composite.</p>'],
       sieve: ['The Sieve of Eratosthenes', '<p>Once p is prime, its multiples are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>Your computers turn the sieve: the more you put on it, the faster it goes. Devised by the Greek scholar Eratosthenes in the 3rd century BC.</p>'],
@@ -341,7 +341,7 @@ const STR = {
     sieveCount: 'primes ≤ √{0}: {1} / {2}',
     cats: { idea: 'Insights', hand: 'Trial division', helper: 'Computers', sieve: 'Sieve' },
     up: {
-      hand: ['Faster division', 'Holding the button hits 1 more time per second'],
+      hand: ['Faster division', 'Holding the button hits 2 more times per second'],
       sqrt: ['Up to √n is enough', 'If n = a × b, one of a and b is at most √n. So if nothing up to √n divides n, it is prime: no need to go up to n − 1'],
       odd: ['Skip even divisors', 'If 2 does not divide n, neither do 4 or 6. After 2, divide by odd numbers only'],
       table: ['Primes are enough', 'Anything 9 divides, 3 divides too. Skip divisors already known to be composite'],
@@ -357,10 +357,10 @@ const STR = {
     },
     hint: { 2: 'Appears at stage 2', 3: 'Appears at stage 3', 4: 'Appears at stage 4', 5: 'Appears at stage 5', 6: 'Appears at stage 6', helper: 'Appears once you hire a computer', sieve: 'Appears once you own the sieve', final: 'Appears at the final stage' },
     units: '{0} → {1}', hintStage: 'Appears at stage {0}', owned: ' (owned)', needs: 'needs {0}', perSec: '{0} → {1} /s', people: '{0} → {1}', each: 'each {0} → {1} /s', numPerSec: 'per person {0} → {1} numbers/s',
-    st: ['unexplored', 'composite', '1 (not prime)', 'prime', 'false prime', 'probably prime', 'prime (in the sieve)'], locked: 'locked',
+    st: ['unexplored', 'composite', '1 (not prime)', 'prime', 'false prime', 'probably prime', 'prime (in the sieve)'], locked: 'locked', marked: 'marked composite (right-click to unmark)',
     tipNeed: 'sieve: still needs {0}', tipDiv: 'up to {0} more divisions', tipDivT: ' ({0} with the table)', tipReady: 'click to add to the sieve', tipWait: 'usable when the sieve reaches {0}',
     msg: { locked: '{0} is not unlocked yet (limit {1})', isPrime: '{0} is prime', tooBig: '{0} is too big for the sieve (only up to √N ≈ 3935)', used: '{0} is already in the sieve',
-      noMultiples: '{0}² is beyond this stage ({1}), so not yet', notReady: '{0} becomes usable when the sieve reaches {1} (= {0}²)', helperBusy: 'a computer is working on {0}', one: '1 is not prime', notFound: '{0} is not known to be prime yet' },
+      noMultiples: '{0}² is beyond this stage ({1}), so not yet', notReady: '{0} becomes usable when the sieve reaches {1} (= {0}²)', helperBusy: 'a computer is working on {0}', one: '1 is not prime', marked: '{0} is marked composite (right-click to unmark)', notFound: '{0} is not known to be prime yet' },
     logPrime: '{0} is prime', logComp: '{0} = {1} × {2}', logSieve: 'crossing out multiples of {0}', logReady: '{0} can join the sieve', newTool: 'New: {0}', logStageDone: 'every prime up to {0} found; the rest are composite',
     bannerA: 'Stage {0} clear (+{1} pt)', bannerB: 'up to {0} unlocked', toastNew: 'New tools available', saved: 'Saved', saveFail: 'Could not save', resumed: 'Resumed', winTime: 'Time {0}',
   },
@@ -386,11 +386,11 @@ const THEMES = {
   dark: { bg: [0.043, 0.051, 0.067], lock: [0.058, 0.066, 0.086], line: [0.043, 0.051, 0.067],
     pal: [[0.157, 0.188, 0.255], [0.067, 0.078, 0.102], [0.067, 0.078, 0.102], [1.0, 0.82, 0.40], [1.0, 0.30, 0.43], [0.36, 0.88, 0.90], [1.0, 0.62, 0.26]],
     lUnk: '#a7b0c4', lComp: '#465068', lPrime: '#1a1407', lLock: '#2e3444', pop: '#e8ecf5', popHit: '#9fb6e0',
-    flash: '255,159,67', glow: '255,236,170', prime: '255,209,102', gem: '127,216,255', hand: '#ffffff', handFill: 'rgba(255,255,255,0.30)' },
+    flash: '255,159,67', glow: '255,236,170', prime: '255,209,102', gem: '127,216,255', hand: '#ffffff', handFill: 'rgba(255,255,255,0.30)', mark: '#7c88a6', markFill: 'rgba(11,13,17,0.62)' },
   light: { bg: [0.937, 0.922, 0.886], lock: [0.890, 0.867, 0.820], line: [0.78, 0.76, 0.71],
     pal: [[0.812, 0.784, 0.722], [0.973, 0.965, 0.945], [0.973, 0.965, 0.945], [0.949, 0.718, 0.02], [0.86, 0.2, 0.3], [0.2, 0.7, 0.75], [0.886, 0.439, 0.165]],
     lUnk: '#4d473c', lComp: '#c4bdaf', lPrime: '#3a2a00', lLock: '#cbc4b6', pop: '#2b2822', popHit: '#55688f',
-    flash: '226,112,42', glow: '255,196,40', prime: '196,138,0', gem: '31,143,196', hand: '#2b2822', handFill: 'rgba(43,40,34,0.16)' },
+    flash: '226,112,42', glow: '255,196,40', prime: '196,138,0', gem: '31,143,196', hand: '#2b2822', handFill: 'rgba(43,40,34,0.16)', mark: '#8f8778', markFill: 'rgba(246,243,236,0.72)' },
 };
 let themeName = document.documentElement.dataset.theme;
 if (themeName !== 'light' && themeName !== 'dark') { try { themeName = localStorage.getItem('pi-theme'); } catch (e) {} }
@@ -691,6 +691,16 @@ function drawOverlay(dt) {
     ctx.fillStyle = f.p > 0 ? `rgba(${THEME.flash},${0.75 * k})` : f.p < 0 ? `rgba(${THEME.flash},${0.3 * k})` : `rgba(${THEME.glow},${0.9 * k})`;
     ctx.fillRect(sx, sy, s, s);
   }
+  // the player's marks: the cell dimmed towards a composite, with a cross
+  for (const n of game.marks) {
+    if (!onScreen(n, s)) continue;
+    const [sx, sy] = cellRect(n);
+    ctx.fillStyle = THEME.markFill; ctx.fillRect(sx, sy, s, s);
+    if (s < 6) continue;
+    const a = s * 0.2;
+    ctx.strokeStyle = THEME.mark; ctx.lineWidth = Math.max(1, s * 0.05);
+    ctx.beginPath(); ctx.moveTo(sx + a, sy + a); ctx.lineTo(sx + s - a, sy + s - a); ctx.moveTo(sx + s - a, sy + a); ctx.lineTo(sx + a, sy + s - a); ctx.stroke();
+  }
   // in-progress jobs (fill rises from the bottom)
   game.helpers.forEach((j, i) => { if (j) { const c = HCOL[i % HCOL.length]; drawJob(j, c, c + '40', dt); } });
   for (const j of game.mSlots) if (j) drawJob(j, '#c9a6ff', '#c9a6ff40', dt);
@@ -731,7 +741,7 @@ function drawOverlay(dt) {
       if (fs < 7 * dpr) continue;
       const st = game.state[n - 1];
       ctx.font = `${Math.floor(fs)}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = locked ? THEME.lLock : (st === ST.PRIME || st === ST.SIEVE || st === ST.PROBABLE) ? THEME.lPrime : (st === ST.COMPOSITE || st === ST.ONE || st === ST.FAKE) ? THEME.lComp : THEME.lUnk;
+      ctx.fillStyle = locked ? THEME.lLock : (st === ST.PRIME || st === ST.SIEVE || st === ST.PROBABLE) ? THEME.lPrime : (st === ST.COMPOSITE || st === ST.ONE || st === ST.FAKE || game.marks.has(n)) ? THEME.lComp : THEME.lUnk;
       const [sx, sy] = worldToScreen(x + 0.5, y + 0.5);
       ctx.fillText(fmt(n), sx, sy);
     }
@@ -763,7 +773,7 @@ ov.addEventListener('pointerdown', (e) => {
   SFX.unlock(); ov.setPointerCapture(e.pointerId);
   const n = cellAt(e.clientX, e.clientY);
   if (isOpen(n) && e.button === 0) {
-    // by hand: every press is one division; holding keeps hitting (3 a second), moving across cells mines along
+    // by hand: every press is one division; holding keeps hitting, moving across cells mines along
     drag = null; holdCell = n;
     const r = game.clickCell(n); if (r) toast(msgText(r));
     game.lastHit = game.elapsed; // the long press starts counting from this click
@@ -786,7 +796,8 @@ ov.addEventListener('pointermove', (e) => {
     const st = game.state[n - 1];
     let extra = '';
     if (n <= game.limit) {
-      if (st === ST.UNKNOWN) {
+      if (st === ST.UNKNOWN && game.marks.has(n)) extra = '  ' + t('marked');
+      else if (st === ST.UNKNOWN) {
         const miss = game.sieveOn() ? game.missingFor(n) : [];
         if (miss.length) extra += '  ' + t('tipNeed', miss.join(', ') + (miss.length >= 4 ? ' …' : ''));
         extra += '  ' + t('tipDiv', game.remainingFor(n));
@@ -807,8 +818,10 @@ ov.addEventListener('pointercancel', stopHold);
 ov.addEventListener('pointerup', (e) => {
   if (holdTimer) { stopHold(); return; }
   if (drag && !drag.moved) {
-    const res = game.clickCell(cellAt(e.clientX, e.clientY));
-    if (res) toast(msgText(res));
+    const n = cellAt(e.clientX, e.clientY);
+    // the right button marks an open cell as composite, or takes the mark off; dragging with it still moves the board
+    if (e.button === 2) { if (isOpen(n)) game.setMark(n, !game.marks.has(n)); }
+    else { const res = game.clickCell(n); if (res) toast(msgText(res)); }
   }
   drag = null;
 });

@@ -9,6 +9,28 @@ for (const L of [0, 1]) for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
   for (let n = 0; n <= P.N + 2; n += (n < 20000 || n > P.N - 20000 ? 1 : 9973)) if (T.isPrime(n) !== (n <= P.N && slow(n))) throw new Error(`isPrime(${n})`);
   if (T.total !== 2000000 || !T.isPrime(P.N)) throw new Error(`π(${P.N}) = ${T.total}`);
 }
+{
+  // a mark is the player's note: the hand leaves the number alone, nothing else changes, and it goes when the number is settled
+  const g = P.createGame(), must = (ok, what) => { if (!ok) throw new Error('marks: ' + what); };
+  must(g.setMark(9, true) && g.marks.has(9), 'an open number can be marked');
+  must(!g.setMark(9, true), 'marking twice changes nothing');
+  must(!g.setMark(1, true) && !g.setMark(g.limit + 1, true), '1 and locked numbers cannot be marked');
+  must(!g.hit(9, true) && g.state[8] === P.ST.UNKNOWN && !g.partial.has(9), 'the hand does not divide a marked number');
+  must(g.clickCell(9).code === 'marked', 'a click on a marked number says why nothing happened');
+  g.hit(4, true);
+  must(!g.setMark(4, true), 'a settled number cannot be marked');
+  const s = g.serialize(), h = P.createGame();
+  must(h.load(s) && h.marks.has(9) && h.marks.size === 1, 'marks are saved and loaded');
+  must(h.load({ ...s, marks: undefined }) && h.marks.size === 0, 'a save without marks loads');
+  must(g.setMark(9, false) && !g.marks.has(9), 'a mark can be taken off');
+  g.setMark(9, true); g.setMark(11, true);
+  must(!g.hit(11, true), 'a marked prime is not found by hand');
+  g.setMark(11, false);
+  for (let n = 2; n <= g.limit; n++) while (g.state[n - 1] === P.ST.UNKNOWN && g.hit(n, true));
+  must(g.state[8] === P.ST.UNKNOWN && g.clearing, 'the stage is cleared with a composite still marked');
+  while (g.stage === 0) g.tick(0.1);
+  must(g.state[8] === P.ST.COMPOSITE && g.marks.size === 0, 'clearing the stage settles the marked number and drops the mark');
+}
 const t0 = Date.now();
 const g = P.createGame();
 console.log('truth+init ms', Date.now() - t0, 'total primes', g.TOTAL_PRIMES);

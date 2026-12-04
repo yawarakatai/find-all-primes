@@ -102,7 +102,7 @@ const Pi3M = (function () {
   // stage: everything new appears when a stage begins (0 = the start). Hidden until then, except the next one in the list, shown as ??? with its hint.
   // req = must own that one first
   const UPGRADES = [
-    { id: 'hand', cat: 'hand', base: 10, mult: 1.5, max: 30, stage: 0 },
+    { id: 'hand', cat: 'hand', base: 100, mult: 2, max: 15, stage: 0 },
     { id: 'odd', cat: 'idea', base: 150, mult: 1, max: 1, stage: 1 },
     { id: 'sqrt', cat: 'idea', base: 600, mult: 1, max: 1, stage: 2 },
     { id: 'table', cat: 'idea', base: 8000, mult: 1, max: 1, stage: 3 },
@@ -117,6 +117,7 @@ const Pi3M = (function () {
     { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, stage: 13 }, // the last two stages: by hand, stage 13 alone would be 196 primes to click one after another
   ];
   const RATES = {
+    handStep: 2, // hits a second each level of the hand adds to a long press
     helperSpeed: 1.5, // each level of training multiplies a computer's speed by this
     machine: 10, eniac: 1000, // how many of your computers one machine is worth, trained as they are
     sieve: 2, sieveTool: 2, segment: 4, // numbers a second for each computer on the sieve; ×sieveTool for each level, ×segment once segmented
@@ -146,6 +147,7 @@ const Pi3M = (function () {
       hand: null, lastHit: -9, partial: new Map(), mSlots: [], eSlots: [], helpers: [], sieveWorkers: 0, helperCursor: 2, helperIdle: 0, reserved: new Set(),
       dirtyMin: Infinity, dirtyMax: -1,
       chain: 0, bestChain: 0,
+      marks: new Set(), // numbers the player has marked as composite: a note of their own, which the hand then leaves alone
       found_special: { twin: 0, palindrome: 0, fibonacci: 0, mersenne: 0, fermat: 0 }, complete: {},
       onEvent: null,
     };
@@ -154,10 +156,10 @@ const Pi3M = (function () {
 
     function emit(type, data) { if (g.onEvent) g.onEvent(type, data); }
     function mark(i) { if (i < g.dirtyMin) g.dirtyMin = i; if (i > g.dirtyMax) g.dirtyMax = i; }
-    function setSt(n, s) { g.state[n - 1] = s; mark(n - 1); }
+    function setSt(n, s) { g.state[n - 1] = s; mark(n - 1); if (g.marks.size) g.marks.delete(n); } // a settled number needs no note
 
     // rates
-    g.handRate = (lv = g.up.hand) => (1 + lv) * setBoost('fibonacci'); // hits per second, however you hit (click, hold or sweep)
+    g.handRate = (lv = g.up.hand) => (1 + R.handStep * lv) * setBoost('fibonacci'); // hits per second, however you hit (click, hold or sweep)
     g.helperRate = (lv = g.up.helperSpeed) => Math.pow(R.helperSpeed, lv) * setBoost('palindrome');
     g.perSieveWorker = (lv = g.up.sieveTool) => R.sieve * Math.pow(R.sieveTool, lv) * setBoost('fermat') * (g.up.segment ? R.segment : 1);
     g.waveRate = (lv = g.up.sieveTool, w = g.sieveWorkers) => w * g.perSieveWorker(lv); // numbers each wave advances per second: computers on the sieve do the work
@@ -426,6 +428,14 @@ const Pi3M = (function () {
       return c;
     };
 
+    // The player's own guess that n is composite. It settles nothing: the computers and the sieve still work on n,
+    // and a prime marked by mistake still has to be found. Only the hand skips it, so a sweep cannot break a chain on it.
+    g.setMark = (n, on) => {
+      if (n < 2 || n > g.limit || g.state[n - 1] !== ST.UNKNOWN || g.marks.has(n) === on) return false;
+      if (on) { g.marks.add(n); if (g.hand && g.hand.n === n) g.hand = null; } else g.marks.delete(n);
+      return true;
+    };
+
     // returns null, or { code, a: [args] } for the page to show as a message
     g.clickCell = (n) => {
       if (n < 1 || n > N) return null;
@@ -441,6 +451,7 @@ const Pi3M = (function () {
         return null;
       }
       if (st === ST.UNKNOWN || st === ST.PROBABLE) {
+        if (g.marks.has(n)) return { code: 'marked', a: [n] };
         g.hit(n, true);
         return null;
       }
@@ -453,7 +464,7 @@ const Pi3M = (function () {
     // clicks are never limited (mash away); holding and sweeping hit at most handRate times a second
     g.handReady = () => g.elapsed - g.lastHit >= 1 / g.handRate() - 1e-6;
     g.hit = (n, click) => {
-      if (n < 2 || n > g.limit) return false;
+      if (n < 2 || n > g.limit || g.marks.has(n)) return false;
       if (!click) { if (!g.handReady()) return false; g.lastHit = g.elapsed; }
       const st = g.state[n - 1];
       if (st !== ST.UNKNOWN && st !== ST.PROBABLE) return false;
@@ -530,6 +541,7 @@ const Pi3M = (function () {
       v: 11, state: g.state.slice(), points: g.points, up: { ...g.up }, fakes: g.fakes,
       elapsed: g.elapsed, won: g.won, wonAt: g.wonAt, stage: g.stage, nextMul: Array.from(g.nextMul),
       helperCursor: g.helperCursor, proven: g.proven, sieveWorkers: g.sieveWorkers, chain: g.chain, bestChain: g.bestChain,
+      marks: [...g.marks],
     });
     g.load = (s) => {
       // a shorter state is a save from before the limit was raised: it holds the first numbers, and the rest are still unknown
@@ -551,6 +563,7 @@ const Pi3M = (function () {
         else if (st === ST.PRIME || st === ST.SIEVE) g.found++;
       }
       g.chain = s.chain || 0; g.bestChain = s.bestChain || 0;
+      g.marks = new Set((s.marks || []).filter(n => n >= 2 && n <= g.limit && g.state[n - 1] === ST.UNKNOWN)); // saves from before marks have none
       { const isF = (m) => m >= 2 && m <= N && (g.state[m - 1] === ST.PRIME || g.state[m - 1] === ST.SIEVE);
         for (const k in g.found_special) g.found_special[k] = 0;
         for (const [k, list] of Object.entries(T.special)) g.found_special[k] = list.filter(isF).length;

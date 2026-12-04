@@ -3,4 +3,4 @@
 Open `public/index.html` in a browser. There is nothing to install or build.
 
 `public/` is the whole site, published to Cloudflare Pages as it is.
-`sim.js` and `analyze.js` are balance tools for Node.js and are not published; `BALANCE.md` says how the balance is tuned and where it stands. `LIMIT.md` says what the limit costs and how it was raised.
+`sim.js` and `analyze.js` are balance tools for Node.js and are not published; `BALANCE.md` says how the balance is tuned and where it stands, and what the right-click marks do. `LIMIT.md` says what the limit costs and how it was raised.

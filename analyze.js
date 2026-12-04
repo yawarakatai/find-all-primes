@@ -14,6 +14,9 @@ const TARGET = {
   total: { casual: [40, 60], mash: [25, 45], target: [25, 45] }, // the whole game
   wait: 1.0, // longest time with nothing to buy
   stageRatio: 1.6, // a stage takes at most this many times the one before it
+  first: [1, 60], // seconds until the first purchase
+  burst: 3, // most purchases in one look at the shop, in a stage
+  perMin: 12, // most purchases a minute, over a stage
   newest: 0.5, // a new kind of machine does at least this share of the trial division by the end of the stage after it appears
 };
 
@@ -36,6 +39,7 @@ function play(profile, tune = {}) {
   const rates = { ...P.RATES, ...tune.rate };
   // seconds of holding it takes to prove the largest prime of the stage, with what the player has when the stage opens
   const handSec = () => { let n = g.limit; while (!T.isPrime(n)) n--; return g.remainingFor(n) / Math.min(HOLD_MAX, g.handRate()); };
+  // buys: { t, id, cost, look } — look numbers the bot's looks at the shop, so the purchases made in one look can be counted
   const newStage = () => ({ limit: g.limit, start: g.elapsed, time: 0, handSec: handSec(), buys: [], primes: { hand: 0, helper: 0, sieve: 0 }, pts: { hand: 0, helper: 0, sieve: 0 } });
   const stages = [], first = {};
   let st = newStage();
@@ -51,7 +55,7 @@ function play(profile, tune = {}) {
     }
   };
   const dt = 0.1;
-  let cur = 2, acc = 0, sieveClock = 0, shopClock = 0;
+  let cur = 2, acc = 0, sieveClock = 0, shopClock = 0, look = 0;
   const obvious = (n) => n > 5 && (n % 2 === 0 || n % 3 === 0 || n % 5 === 0);
   const open = (n) => g.state[n - 1] === 0;
   // the lowest unsettled number, in order; 0 when there is none
@@ -88,13 +92,14 @@ function play(profile, tune = {}) {
       while (g.sieveWorkers > want && g.moveWorker(-1));
     }
     if (here && shopClock >= pr.shop) {
-      shopClock = 0;
+      shopClock = 0; look++;
       // buys the cheapest thing it can afford, until nothing is left
       for (;;) {
         let best = null;
         for (const u of g.UPGRADES) if (g.canBuy(u.id) && (!best || g.cost(u.id) < g.cost(best))) best = u.id;
         if (!best) break;
-        g.buy(best); st.buys.push(g.elapsed);
+        st.buys.push({ t: g.elapsed, id: best, cost: g.cost(best), look });
+        g.buy(best);
         if (!(best in first)) first[best] = g.elapsed;
       }
     }
@@ -103,7 +108,11 @@ function play(profile, tune = {}) {
   // longest time with nothing bought, within each stage
   for (const s of stages) {
     let last = s.start; s.wait = 0;
-    for (const t of [...s.buys, s.start + s.time]) { s.wait = Math.max(s.wait, t - last); last = t; }
+    for (const t of [...s.buys.map(b => b.t), s.start + s.time]) { s.wait = Math.max(s.wait, t - last); last = t; }
+    // most purchases in one look at the shop: more than a couple means the prices were too low to be a choice
+    const perLook = new Map();
+    for (const b of s.buys) perLook.set(b.look, (perLook.get(b.look) || 0) + 1);
+    s.burst = Math.max(0, ...perLook.values());
   }
   return { won: g.won, total: g.elapsed, stages, first, levels: { ...g.up } };
 }
@@ -140,6 +149,27 @@ function report(profile, tune) {
     console.log(`${String(i).padStart(5)} ${String(L.hand).padStart(17)} ${String(L.helper).padStart(8)} ${('(' + Math.round(w.people / Math.pow((tune.rate && tune.rate.helperSpeed) || P.RATES.helperSpeed, L.helperSpeed)) + ')').padStart(10)} ${String(L.helperSpeed).padStart(9)} ${String(L.machine).padStart(9)} ${String(L.eniac).padStart(11)}`
       + `   ${all.toExponential(1).padStart(11)}   ${pct(w.people, all)}      ${pct(w.machine, all)}        ${pct(w.eniac, all)}`);
   });
+  // How fast the shop moves. "saved for" is what a purchase cost in seconds of the stage's average income: how long it was saved for.
+  console.log('stage  buys/min  s between (median)  most in one look  saved for, s (median)   bought');
+  const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : NaN; };
+  r.stages.forEach((s, i) => {
+    const notes = [];
+    if (s.burst > TARGET.burst) notes.push(`${s.burst} bought in one look > ${TARGET.burst}`);
+    const perMin = s.buys.length / min(s.time);
+    if (perMin > TARGET.perMin) notes.push(`${f1(perMin)} purchases a minute > ${TARGET.perMin}`);
+    const gaps = s.buys.map((b, k) => b.t - (k ? s.buys[k - 1].t : s.start));
+    const income = (s.pts.hand + s.pts.helper) / s.time;
+    const count = {};
+    for (const b of s.buys) count[b.id] = (count[b.id] || 0) + 1;
+    console.log(`${String(i).padStart(5)} ${f1(perMin).padStart(9)} ${f1(median(gaps)).padStart(19)} ${String(s.burst).padStart(17)} ${f1(median(s.buys.map(b => b.cost / income))).padStart(22)}   ${Object.entries(count).map(([k, n]) => n > 1 ? `${k} ×${n}` : k).join(', ')}`
+      + (notes.length ? `   ← ${notes.join(', ')}` : ''));
+    for (const x of notes) off.push(`stage ${i}: ${x}`);
+  });
+  {
+    const t = Math.min(...Object.values(r.first)), [a, b] = TARGET.first;
+    console.log(`first purchase after ${f1(t)} s (target ${a}–${b})`);
+    if (t < a || t > b) off.push('first purchase');
+  }
   for (const id of ['machine', 'eniac']) {
     const at = ((tune.up && tune.up[id] && tune.up[id].stage) ?? P.UPGRADES.find(u => u.id === id).stage) + 1;
     const w = r.stages[at] && r.stages[at].power;
