@@ -17,13 +17,14 @@ while (!g.won && g.elapsed < 4 * 3600) {
     for (const p of T.small) { if (p * p > g.limit) break; if (g.isReady(p)) { g.applySieve(p); break; } }
   }
   {
-    // a long press on the next candidate
+    // a long press on the next candidate; hit as a click, because a hold (click = false) is limited by g.handReady,
+    // which only moves once a tick: at dt = 0.1 that lost every hit beyond 10 a second
     hold += dt * g.handRate();
     while (hold >= 1) {
       hold--;
       if (cur <= g.proven) cur = g.proven + 1;
       while (cur <= g.limit && g.state[cur - 1] !== 0) cur++;
-      if (cur > g.limit) cur = g.proven + 1; else g.hit(cur);
+      if (cur > g.limit) cur = g.proven + 1; else if (!g.hit(cur, true)) throw new Error(`a hit on ${cur} was lost`);
     }
   }
   // keep a share of the computers on the sieve once it exists

@@ -1,5 +1,4 @@
 // π(10,000,000) — game logic (no DOM). Works in browser and Node.
-const ENV = typeof process !== 'undefined' && process.env ? process.env : {};
 const Pi3M = (function () {
   const N = 15485863; // the millionth prime: π(N) = 1,000,000
   const TEX_W = 4096;
@@ -88,35 +87,49 @@ const Pi3M = (function () {
   function nToCell(layout, n) { return layout === 0 ? spiralXY(n) : gridXY(n); }
 
   // ---- upgrades ----
-  // unlock: when it can be bought. Hidden until then, except the next one in the list, shown as ??? with its hint.
   const CATEGORIES = [['hand', '試し割り'], ['idea', 'ひらめき'], ['helper', '計算手'], ['sieve', '篩']];
-  // everything new appears when a stage begins (stage 0 = the start); req = must own that one first
+  // The numbers the balance is made of. createGame(tune) can replace any of them, so analyze.js can try a change without editing this file.
+  // stage: everything new appears when a stage begins (0 = the start). Hidden until then, except the next one in the list, shown as ??? with its hint.
+  // req = must own that one first
   const UPGRADES = [
-    { id: 'hand', cat: 'hand', base: 10, mult: 2.0, max: 30, unlock: g => true },
-    { id: 'odd', cat: 'idea', base: 150, mult: 1, max: 1, unlock: g => g.stage >= 1 },
-    { id: 'sqrt', cat: 'idea', base: 600, mult: 1, max: 1, unlock: g => g.stage >= 2 },
-    { id: 'table', cat: 'idea', base: 40000, mult: 1, max: 1, unlock: g => g.stage >= 5 },
-    { id: 'segment', cat: 'idea', base: 3e7, mult: 1, max: 1, unlock: g => g.stage >= 9 },
-    { id: 'mr', cat: 'idea', base: 3e8, mult: 1, max: 1, unlock: g => g.stage >= 10 },
-    { id: 'helper', cat: 'helper', base: 1500, mult: 1.6, max: 120, unlock: g => g.stage >= 4 },
-    { id: 'helperSpeed', cat: 'helper', base: 15000, mult: 2.2, max: 25, req: 'helper', unlock: g => g.stage >= 4 },
-    { id: 'machine', cat: 'helper', base: 5e6, mult: 2.2, max: 60, unlock: g => g.stage >= 8 },
-    { id: 'eniac', cat: 'helper', base: 5e9, mult: 3, max: 30, unlock: g => g.stage >= 11 },
-    { id: 'sieve', cat: 'sieve', base: 150000, mult: 1, max: 1, unlock: g => g.stage >= 7 },
-    { id: 'sieveTool', cat: 'sieve', base: 120000, mult: 6, max: 40, req: 'sieve', unlock: g => g.stage >= 7 },
-    { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, unlock: g => g.stage >= STAGES.length - 1 },
+    { id: 'hand', cat: 'hand', base: 10, mult: 2.0, max: 30, stage: 0 },
+    { id: 'odd', cat: 'idea', base: 150, mult: 1, max: 1, stage: 1 },
+    { id: 'sqrt', cat: 'idea', base: 600, mult: 1, max: 1, stage: 2 },
+    { id: 'table', cat: 'idea', base: 40000, mult: 1, max: 1, stage: 5 },
+    { id: 'segment', cat: 'idea', base: 3e7, mult: 1, max: 1, stage: 9 },
+    { id: 'mr', cat: 'idea', base: 3e8, mult: 1, max: 1, stage: 10 },
+    { id: 'helper', cat: 'helper', base: 1500, mult: 1.6, max: 120, stage: 4 },
+    { id: 'helperSpeed', cat: 'helper', base: 15000, mult: 2.2, max: 25, req: 'helper', stage: 4 },
+    { id: 'machine', cat: 'helper', base: 5e6, mult: 2.2, max: 60, stage: 8 },
+    { id: 'eniac', cat: 'helper', base: 5e9, mult: 3, max: 30, stage: 11 },
+    { id: 'sieve', cat: 'sieve', base: 150000, mult: 1, max: 1, stage: 7 },
+    { id: 'sieveTool', cat: 'sieve', base: 120000, mult: 6, max: 40, req: 'sieve', stage: 7 },
+    { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, stage: STAGES.length - 1 },
   ];
+  const RATES = {
+    helperSpeed: 1.5, // each level of training multiplies a computer's speed by this
+    machine: 10, eniac: 1000, // machines are not trained: divisions a second, in untrained computers
+    sieve: 2, sieveTool: 2, segment: 4, // numbers a second for each computer on the sieve; ×sieveTool for each level, ×segment once segmented
+    chainStep: 0.1, chainMax: 3, // primes found by hand in a row: each one adds chainStep to the multiplier, up to chainMax
+  };
   const SPECIAL_MULT = { twin: 2, palindrome: 5, fibonacci: 10, mersenne: 20, fermat: 20 };
-  const UP_BY_ID = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
 
-  function createGame() {
+  // tune: { up: { id: { base, mult, max, stage } }, rate: { … } } — only what differs from the tables above
+  function createGame(tune = {}) {
     const T = truth();
+    const ups = UPGRADES.map(u => {
+      const v = { ...u, ...(tune.up && tune.up[u.id]) };
+      v.unlock = g => g.stage >= v.stage;
+      return v;
+    });
+    const UP_BY_ID = Object.fromEntries(ups.map(u => [u.id, u]));
+    const R = { ...RATES, ...tune.rate };
     const g = {
-      N, TEX_W, TEX_H, SQRT_LIMIT, ST, UPGRADES, CATEGORIES, STAGES, TOTAL_PRIMES: T.total,
+      N, TEX_W, TEX_H, SQRT_LIMIT, ST, UPGRADES: ups, CATEGORIES, STAGES, TOTAL_PRIMES: T.total,
       state: new Uint8Array(TEX_W * TEX_H),
       points: 0, found: 0, probable: 0, fakes: 0, elapsed: 0, won: false, wonAt: 0,
       stage: 0, limit: STAGES[0],
-      up: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),
+      up: Object.fromEntries(ups.map(u => [u.id, 0])),
       // sieve: for each prime, the next multiple still to cross (0 = never used)
       nextMul: new Float64Array(SQRT_LIMIT + 51), waves: [], autoT: 0, crosses: 0,
       proven: 1, proofDirty: false, reveal: null, clearing: null, readyIdx: 0,
@@ -135,15 +148,15 @@ const Pi3M = (function () {
 
     // rates
     g.handRate = (lv = g.up.hand) => (1 + lv) * setBoost('fibonacci'); // hits per second, however you hit (click, hold or sweep)
-    g.helperRate = (lv = g.up.helperSpeed) => Math.pow(1.5, lv) * setBoost('palindrome');
-    g.perSieveWorker = (lv = g.up.sieveTool) => 2 * Math.pow(2, lv) * setBoost('fermat') * (g.up.segment ? 4 : 1);
+    g.helperRate = (lv = g.up.helperSpeed) => Math.pow(R.helperSpeed, lv) * setBoost('palindrome');
+    g.perSieveWorker = (lv = g.up.sieveTool) => R.sieve * Math.pow(R.sieveTool, lv) * setBoost('fermat') * (g.up.segment ? R.segment : 1);
     g.waveRate = (lv = g.up.sieveTool, w = g.sieveWorkers) => w * g.perSieveWorker(lv); // numbers each wave advances per second: computers on the sieve do the work
-        g.sieveOn = () => g.up.sieve > 0;
+    g.sieveOn = () => g.up.sieve > 0;
     g.stagePrimes = () => T.stagePrimes[g.stage];
     g.SPECIAL_MULT = SPECIAL_MULT;
     g.specialTotals = () => ({ twin: T.twinPairs, palindrome: T.special.palindrome.length, fibonacci: T.special.fibonacci.length, mersenne: T.special.mersenne.length, fermat: T.special.fermat.length });
     g.specialList = (k) => T.special[k];
-    g.chainMult = (c = g.chain) => Math.min(3, 1 + 0.1 * Math.max(0, c - 1));
+    g.chainMult = (c = g.chain) => Math.min(R.chainMax, 1 + R.chainStep * Math.max(0, c - 1));
     // collected sets keep helping: Mersenne doubles all pt, Fermat doubles the sieve, Fibonacci doubles your hold speed, palindromes double the computers
     const setBoost = (k) => g.complete[k] ? 2 : 1;
     g.prevStagePrimes = () => g.stage ? T.stagePrimes[g.stage - 1] : 0;
@@ -155,7 +168,7 @@ const Pi3M = (function () {
     g.canBuy = (id) => g.isUnlocked(id) && !g.needs(id) && g.up[id] < UP_BY_ID[id].max && g.points >= g.cost(id);
     g.visibleUpgrades = () => {
       const out = []; let teased = false;
-      for (const u of UPGRADES) {
+      for (const u of ups) {
         if (u.unlock(g)) out.push({ u, locked: false });
         else if (!teased) { out.push({ u, locked: true }); teased = true; }
       }
@@ -483,9 +496,9 @@ const Pi3M = (function () {
         }
       };
       if (g.helpers.length) work(g.helpers, g.helperRate());
-      // machines are not trained: a calculator always works like 10 untrained computers, an electronic computer like 1000
-      if (g.mSlots.length) work(g.mSlots, 10 * setBoost('palindrome'));
-      if (g.eSlots.length) work(g.eSlots, 1000 * setBoost('palindrome'));
+      // machines are not trained: a calculator always works like R.machine untrained computers, an electronic computer like R.eniac
+      if (g.mSlots.length) work(g.mSlots, R.machine * setBoost('palindrome'));
+      if (g.eSlots.length) work(g.eSlots, R.eniac * setBoost('palindrome'));
       if (g.clearing) return;
       stepWaves(dt);
       if (g.proofDirty && g.sieveOn()) updateProof();
@@ -536,6 +549,6 @@ const Pi3M = (function () {
     return g;
   }
 
-  return { createGame, ST, N, TEX_W, TEX_H, SIDE, HALF, SQRT_LIMIT, STAGES, cellToN, nToCell, digits, truth };
+  return { createGame, ST, N, TEX_W, TEX_H, SIDE, HALF, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, digits, truth };
 })();
 if (typeof module !== 'undefined' && module && module.exports) module.exports = Pi3M;
