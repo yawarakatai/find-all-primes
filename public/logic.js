@@ -112,15 +112,15 @@ const Pi3M = (function () {
     { id: 'helperSpeed', cat: 'helper', base: 15000, mult: 2.2, max: 8, req: 'helper', stage: 4 },
     { id: 'machine', cat: 'helper', base: 1e7, mult: 2.2, max: 60, stage: 8 },
     { id: 'eniac', cat: 'helper', base: 2e9, mult: 5, max: 30, stage: 11 },
-    { id: 'sieve', cat: 'sieve', base: 150000, mult: 1, max: 1, stage: 7 },
-    { id: 'sieveTool', cat: 'sieve', base: 60000, mult: 6, max: 40, req: 'sieve', stage: 7 },
+    { id: 'sieve', cat: 'sieve', base: 50000, mult: 1, max: 1, stage: 5 },
+    { id: 'sieveTool', cat: 'sieve', base: 120000, mult: 6, max: 40, req: 'sieve', stage: 5 },
     { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, stage: 13 }, // the last two stages: by hand, stage 13 alone would be 196 primes to click one after another
   ];
   const RATES = {
     handStep: 2, // hits a second each level of the hand adds to a long press
     helperSpeed: 1.5, // each level of training multiplies a computer's speed by this
     machine: 10, eniac: 1000, // how many of your computers one machine is worth, trained as they are
-    sieve: 2, sieveTool: 2, segment: 4, // numbers a second for each computer on the sieve; ×sieveTool for each level, ×segment once segmented
+    sieve: 4, sieveTool: 2, segment: 4, // numbers a second for each computer on the sieve; ×sieveTool for each level, ×segment once segmented
     chainStep: 0.1, chainMax: 3, // primes found by hand in a row: each one adds chainStep to the multiplier, up to chainMax
   };
   const SPECIAL_MULT = { twin: 2, palindrome: 5, fibonacci: 10, mersenne: 20, fermat: 20 };
