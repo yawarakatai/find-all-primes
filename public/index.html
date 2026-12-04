@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>π(32,452,843)</title>
+<meta name="description" content="32,452,843 までの素数を、ひとつ残らず見つける放置ゲーム。割り算から始めて、計算手を雇い、篩にかけ、電子計算機まで。 / An incremental game: find every one of the 2,000,000 primes up to 32,452,843.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="π(32,452,843)">
+<meta property="og:description" content="32,452,843 までの素数 2,000,000 個を、ひとつ残らず見つける放置ゲーム。 / Find all 2,000,000 primes up to 32,452,843.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;600&display=swap" rel="stylesheet">
@@ -25,9 +30,12 @@
   #overlay { cursor: crosshair; touch-action: none; }
   #tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); padding: 4px 8px; font: 13px var(--mono); border-radius: 4px; display: none; white-space: nowrap; }
   #mapctl { position: absolute; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
-  body.photo #panel, body.photo #ticker, body.photo #tip, body.photo #note, body.photo #bLayout, body.photo #bStage, body.photo #bFit { display: none !important; }
+  body.photo #panel, body.photo #ticker, body.photo #tip, body.photo #note, body.photo #bLayout, body.photo #bStage, body.photo #bFit, body.photo #bMark { display: none !important; }
   body.photo #bPhoto { opacity: 0; } body.photo #bPhoto:hover, body.photo #bPhoto:focus-visible { opacity: 1; } /* still there to leave by, where there is no keyboard */
   .ib { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
+  .ib.on { background: var(--track); border-color: var(--dim); color: var(--sieve); }
+  #bMark { display: none; } /* a mouse has the right button for this */
+  @media (any-pointer: coarse) { #bMark { display: grid; } }
   .ib svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #menu { position: absolute; right: 18px; bottom: 58px; width: 260px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: none; z-index: 5; }
   #menu .mi { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 4px; font-size: 13px; }
@@ -164,6 +172,7 @@
     <canvas id="gl"></canvas>
     <canvas id="overlay"></canvas>
     <div id="mapctl">
+      <button class="ib" id="bMark" data-i18n-tip="tipMark"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9.5 9.5l5 5M14.5 9.5l-5 5"/></svg></button>
       <button class="ib" id="bLayout" data-i18n-tip="tipLayout"><svg viewBox="0 0 24 24"><path d="M12 12h3v-3h-6v6h9v-9h-12v12h15"/></svg></button>
       <button class="ib" id="bStage" data-i18n-tip="tipStage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
       <button class="ib" id="bPhoto" data-i18n-tip="tipPhoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -195,6 +204,7 @@
       <div id="menu">
         <div class="mi"><span data-i18n="mTheme"></span><span class="seg"><button id="thDark" data-i18n="dark"></button> <button id="thLight" data-i18n="light"></button></span></div>
         <div class="mi"><span data-i18n="mLang"></span><span class="seg"><button id="lgJa">日本語</button> <button id="lgEn">English</button></span></div>
+        <div class="mi" id="miBest"><span data-i18n="mBest"></span><span id="bestTime" style="font-family:var(--mono)"></span></div>
         <div class="mi"><span class="sub" data-i18n="autosave"></span><button id="bReset" data-i18n="reset"></button></div>
       </div>
     </div>
@@ -244,8 +254,8 @@ const fmtPt = (n) => {
 // ---------- language ----------
 const STR = {
   ja: {
-    sub: '', rule: '素数は、1 とその数でしか割り切れない数。マスを叩くたびに 2, 3, 4… と1回ずつ割ってみる。n − 1 まで割り切れなければ素数。連打でも、押しっぱなしでも叩ける。見つけた素数は、その数だけ pt になる。合成数だと思うマスには、右クリックで目印をつけられる。', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
-    tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示', tipPhoto: '撮影モード（P）', photoOn: '撮影モード：P か Esc で戻る', noteAdded: 'ノートに追加：{0}',
+    sub: '', rule: '素数は、1 とその数でしか割り切れない数。マスを叩くたびに 2, 3, 4… と1回ずつ割ってみる。n − 1 まで割り切れなければ素数。連打でも、押しっぱなしでも叩ける。見つけた素数は、その数だけ pt になる。合成数だと思うマスには、右クリック（タッチなら右下の目印ボタン）で目印をつけられる。', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
+    tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示', tipPhoto: '撮影モード（P）', tipMark: '目印モード：数をタップして合成数の目印をつける・外す', markOn: '目印モード：数をタップすると合成数の目印がつく', photoOn: '撮影モード：P か Esc で戻る', noteAdded: 'ノートに追加：{0}',
     help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
     mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
     mLang: '言語', mLegend: '凡例', mSieve: 'エラトステネスの篩とは', dark: 'ダーク', light: 'ライト', save: '保存', reset: '最初から', resetConfirm: 'もう一度押すとリセット', ok: 'わかった', close: '閉じる',
@@ -257,8 +267,8 @@ const STR = {
     recent: '最近：{0}',
     gallery: '図鑑', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
     cards: {
-      primes: ["素数と試し割り", "<p>素数は、1 とその数自身でしか割り切れない数（2, 3, 5, 7, 11, …）。ほかの数でも割り切れる数は合成数という。1 はどちらでもない。</p><p>ある数が素数かどうかを確かめるいちばん素朴な方法が試し割り。2, 3, 4, … と小さい数から順に割ってみて、どれかで割り切れたら合成数、最後まで割り切れなければ素数。</p><p class=\"g\">このゲームでは：マスを叩くたびに1回割る。連打でも、押しっぱなしでもいい。見つけた素数は、その数だけ pt になる。合成数だと思うマスに右クリックで目印をつけておくと、叩いても割らない。</p>"],
-      rules: ["合成数の見分け方", "<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class=\"demo\">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>2つの平方数の差になっている数も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p class=\"g\">このゲームでは：素数だけを続けて見つけると、連鎖で pt が増える。見分けた合成数に右クリックで目印をつけておけば、うっかり叩いて連鎖を切らずに済む。</p>"],
+      primes: ["素数と試し割り", "<p>素数は、1 とその数自身でしか割り切れない数（2, 3, 5, 7, 11, …）。ほかの数でも割り切れる数は合成数という。1 はどちらでもない。</p><p>ある数が素数かどうかを確かめるいちばん素朴な方法が試し割り。2, 3, 4, … と小さい数から順に割ってみて、どれかで割り切れたら合成数、最後まで割り切れなければ素数。</p><p class=\"g\">このゲームでは：マスを叩くたびに1回割る。連打でも、押しっぱなしでもいい。見つけた素数は、その数だけ pt になる。合成数だと思うマスに右クリック（タッチなら右下の目印ボタン）で目印をつけておくと、叩いても割らない。</p>"],
+      rules: ["合成数の見分け方", "<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class=\"demo\">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>2つの平方数の差になっている数も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p class=\"g\">このゲームでは：素数だけを続けて見つけると、連鎖で pt が増える。見分けた合成数に目印をつけておけば、うっかり叩いて連鎖を切らずに済む。</p>"],
       sqrt: ["なぜ √n で止めていいのか", "<p>n が合成数なら、n = a × b と2つの数の積に分けられる。a も b も √n より大きいとすると、積は n を超えてしまう。だから、どちらかは必ず √n 以下になる。</p><p>つまり √n まで割って割り切れなければ、その先を調べなくても n は素数。例えば 97 は √97 ≈ 9.8 なので、9 まで割れば足りる。96 まで割る 95 回が、8 回になる。</p><p class=\"g\">このゲームでは：「√n まででいい」を取ると、手も計算手も √n で割るのをやめる。</p>"],
       table: ["素数だけで割ればいい", "<p>ある数が 9 で割り切れるなら、3 でも割り切れる。合成数で割り切れる数は、その合成数の素因数でも必ず割り切れる。素因数のほうが小さいので、先に試している。</p><p>だから合成数で割ってみる必要はなく、素数だけで割れば十分。97 なら 2, 3, 5, 7 の 4 回で済む。</p><p class=\"g\">このゲームでは：「素数だけで割ればいい」を取ると、合成数と分かっているマスの数では割らなくなる。小さい数を先に調べておくほど効く。</p>"],
       computers: ["計算手（コンピューター）", "<p>「コンピューター」は、もともと計算を仕事にする人のことだった。機械ができる前、天文や航海や測量に使う数表は、大勢の計算手が手分けして作っていた。</p><p>1790年代のフランスでは、技師ド・プロニーが対数表を作るために数十人の計算手を集めた。計算を足し算と引き算だけの手順に分けたので、数学を知らない人でも務まった。革命で仕事を失った理髪師が多かったという。</p><p>素数の表も人の手で作られた。プラハの数学者クーリクは約20年をかけて1億までの数の約数表を書き上げ、アメリカの D. N. レーマーは1914年に約1000万までの素数表を出版した。</p><p class=\"g\">このゲームでは：計算手は、盤面の外側から内側へ、1つずつ試し割りをしていく。篩は内側から外側へ進むので、両方が出会うまで仕事が重ならない。</p>"],
@@ -297,16 +307,16 @@ const STR = {
     },
     hint: { 2: 'ステージ2で出現', 3: 'ステージ3で出現', 4: 'ステージ4で出現', 5: 'ステージ5で出現', 6: 'ステージ6で出現', helper: '計算手を雇うと出現', sieve: 'エラトステネスの篩を買うと出現', final: '最終ステージで出現' },
     units: '{0} → {1} 台', hintStage: 'ステージ{0}で出現', owned: '（取得済み）', needs: '{0} が必要', perSec: '{0} → {1} 回/秒', people: '{0} → {1} 人', each: '各 {0} → {1} 回/秒', numPerSec: '1人 {0} → {1} 数/秒', moorePer: '1台 計算手 {0} → {1} 人分', sievePay: '篩係 {0} 人　次の素数を篩にかける：{1} pt',
-    st: ['未調査', '合成数', '1（素数ではない）', '素数', '偽素数', 'たぶん素数', '素数（篩にかけた）'], locked: '未開放', marked: '合成数の目印（右クリックで外す）',
+    st: ['未調査', '合成数', '1（素数ではない）', '素数', '偽素数', 'たぶん素数', '素数（篩にかけた）'], locked: '未開放', marked: '合成数の目印（右クリックか目印ボタンで外す）',
     tipNeed: '篩：あと {0} の倍数が必要', tipDiv: 'あと最大{0}回', tipDivT: '（素数表で{0}回）', tipReady: 'クリックで篩にかける（{0} pt）', tipWait: '篩が {0} に届いたら使える',
     msg: { locked: '{0} はまだ開放されていない（上限 {1}）', isPrime: '{0} は素数', tooBig: '{0} は篩には大きすぎる（√N ≈ 3935 まで）', used: '{0} はもう篩にかけてある',
-      noMultiples: '{0}² がこのステージの上限 {1} を超えるので、まだ使えない', notReady: '{0} は篩が {1}（= {0}²）に届いたら使える', helperBusy: '{0} は計算手が調べている', one: '1 は素数ではない', sievePay: '{0} を篩にかける篩係を雇うには {1} pt 必要', marked: '{0} には合成数の目印がついている（右クリックで外す）', notFound: '{0} はまだ素数と確定していない' },
+      noMultiples: '{0}² がこのステージの上限 {1} を超えるので、まだ使えない', notReady: '{0} は篩が {1}（= {0}²）に届いたら使える', helperBusy: '{0} は計算手が調べている', one: '1 は素数ではない', sievePay: '{0} を篩にかける篩係を雇うには {1} pt 必要', marked: '{0} には合成数の目印がついている（右クリックか目印ボタンで外す）', notFound: '{0} はまだ素数と確定していない' },
     logPrime: '{0} は素数', logComp: '{0} = {1} × {2}', logSieve: '{0} の倍数を消していく', logReady: '{0} が篩に使えるようになった', newTool: '{0} が使えるようになった', logStageDone: '{0} までの素数を全部見つけた。残りは全部合成数',
-    bannerA: 'ステージ {0} クリア（+{1} pt）', bannerB: '{0} まで開放', toastNew: '新しい道具が買えるようになった', saved: '保存しました', saveFail: '保存できませんでした', resumed: '続きから再開', winTime: 'クリア時間 {0}',
+    bannerA: 'ステージ {0} クリア（+{1} pt）', bannerB: '{0} まで開放', toastNew: '新しい道具が買えるようになった', saved: '保存しました', saveFail: '保存できませんでした', resumed: '続きから再開', back: '離れていた {0} のあいだも進みました', winTime: 'クリア時間 {0}', best: '自己ベスト {0}', bestNew: '自己ベスト更新（これまでは {0}）', mBest: '自己ベスト',
   },
   en: {
-    sub: '', rule: 'A prime can be divided only by 1 and itself. Each hit on a cell tries the next divisor: 2, 3, 4, … If nothing up to n − 1 divides it, it is prime. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click marks a cell you believe is composite.', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
-    tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything', tipPhoto: 'Photo mode (P)', photoOn: 'Photo mode: P or Esc to leave', noteAdded: 'Added to the notes: {0}',
+    sub: '', rule: 'A prime can be divided only by 1 and itself. Each hit on a cell tries the next divisor: 2, 3, 4, … If nothing up to n − 1 divides it, it is prime. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click (on a touch screen, the mark button at the lower right) marks a cell you believe is composite.', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
+    tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything', tipPhoto: 'Photo mode (P)', tipMark: 'Mark mode: tap a number to mark it composite, or to unmark it', markOn: 'Mark mode: a tap marks a number as composite', photoOn: 'Photo mode: P or Esc to leave', noteAdded: 'Added to the notes: {0}',
     help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
     mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
     mLang: 'Language', mLegend: 'Legend', mSieve: 'About the sieve', dark: 'Dark', light: 'Light', save: 'Save', reset: 'Start over', resetConfirm: 'Click again to reset', ok: 'Got it', close: 'Close',
@@ -318,8 +328,8 @@ const STR = {
     recent: 'latest: {0}',
     gallery: 'Collection', complete: '{0} complete', chain: 'chain {0}  ×{1}',
     cards: {
-      primes: ["Primes and trial division", "<p>A prime is a number that only 1 and itself divide (2, 3, 5, 7, 11, …). A number that something else divides is composite. 1 is neither.</p><p>The plainest way to find out which a number is: trial division. Divide it by 2, 3, 4, … in turn. If one of them divides it, it is composite; if none does, it is prime.</p><p class=\"g\">In this game: each hit on a cell is one division. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click a cell you believe is composite to mark it, and hits will leave it alone.</p>"],
-      rules: ["Spotting composites", "<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class=\"demo\">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p class=\"g\">In this game: finding primes one after another builds a chain that pays more. Mark the composites you spot with a right-click, and a stray hit cannot break the chain on them.</p>"],
+      primes: ["Primes and trial division", "<p>A prime is a number that only 1 and itself divide (2, 3, 5, 7, 11, …). A number that something else divides is composite. 1 is neither.</p><p>The plainest way to find out which a number is: trial division. Divide it by 2, 3, 4, … in turn. If one of them divides it, it is composite; if none does, it is prime.</p><p class=\"g\">In this game: each hit on a cell is one division. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click a cell you believe is composite (on a touch screen, use the mark button at the lower right) to mark it, and hits will leave it alone.</p>"],
+      rules: ["Spotting composites", "<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class=\"demo\">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p class=\"g\">In this game: finding primes one after another builds a chain that pays more. Mark the composites you spot, and a stray hit cannot break the chain on them.</p>"],
       sqrt: ["Why stopping at √n is enough", "<p>If n is composite, it is a product n = a × b. If both a and b were larger than √n, the product would be larger than n. So one of them is at most √n.</p><p>That means: if nothing up to √n divides n, n is prime, and nothing beyond needs trying. For 97, √97 ≈ 9.8, so dividing up to 9 is enough: 8 divisions instead of the 95 it takes to reach 96.</p><p class=\"g\">In this game: with “Up to √n is enough”, the hand and the computers stop dividing at √n.</p>"],
       table: ["Dividing by primes is enough", "<p>Anything 9 divides, 3 divides too. If a composite divides a number, so do that composite’s prime factors, and those are smaller, so they were tried first.</p><p>So there is no need to try composites at all: dividing by primes is enough. For 97 that is 2, 3, 5 and 7, four divisions.</p><p class=\"g\">In this game: with “Primes are enough”, divisors whose cells are known to be composite are skipped. It helps more the more small numbers you have settled.</p>"],
       computers: ["Computers, the people", "<p>A “computer” used to be a person whose job was to compute. Before there were machines, the tables used in astronomy, navigation and surveying were made by rooms full of computers sharing out the work.</p><p>In France in the 1790s the engineer de Prony gathered dozens of computers to make tables of logarithms. He broke the work down into steps of adding and subtracting only, so that people who knew no mathematics could do it. Many are said to have been hairdressers put out of work by the Revolution.</p><p>Tables of primes were made by hand too. Kulik, a mathematician in Prague, spent some twenty years writing out a table of factors for the numbers up to 100 million, and D. N. Lehmer in America published a list of the primes up to about 10 million in 1914.</p><p class=\"g\">In this game: computers trial-divide one number at a time, from the edge of the board inwards. The sieve works from the centre outwards, so the two never do the same work until they meet.</p>"],
@@ -358,12 +368,12 @@ const STR = {
     },
     hint: { 2: 'Appears at stage 2', 3: 'Appears at stage 3', 4: 'Appears at stage 4', 5: 'Appears at stage 5', 6: 'Appears at stage 6', helper: 'Appears once you hire a computer', sieve: 'Appears once you own the sieve', final: 'Appears at the final stage' },
     units: '{0} → {1}', hintStage: 'Appears at stage {0}', owned: ' (owned)', needs: 'needs {0}', perSec: '{0} → {1} /s', people: '{0} → {1}', each: 'each {0} → {1} /s', numPerSec: 'per person {0} → {1} numbers/s', moorePer: 'each worth {0} → {1} computers', sievePay: 'Sieve workers: {0}   next prime: {1} pt',
-    st: ['unexplored', 'composite', '1 (not prime)', 'prime', 'false prime', 'probably prime', 'prime (in the sieve)'], locked: 'locked', marked: 'marked composite (right-click to unmark)',
+    st: ['unexplored', 'composite', '1 (not prime)', 'prime', 'false prime', 'probably prime', 'prime (in the sieve)'], locked: 'locked', marked: 'marked composite (right-click or the mark button to unmark)',
     tipNeed: 'sieve: still needs {0}', tipDiv: 'up to {0} more divisions', tipDivT: ' ({0} with the table)', tipReady: 'click to add to the sieve ({0} pt)', tipWait: 'usable when the sieve reaches {0}',
     msg: { locked: '{0} is not unlocked yet (limit {1})', isPrime: '{0} is prime', tooBig: '{0} is too big for the sieve (only up to √N ≈ 3935)', used: '{0} is already in the sieve',
-      noMultiples: '{0}² is beyond this stage ({1}), so not yet', notReady: '{0} becomes usable when the sieve reaches {1} (= {0}²)', helperBusy: 'a computer is working on {0}', one: '1 is not prime', sievePay: 'hiring a sieve worker for {0} takes {1} pt', marked: '{0} is marked composite (right-click to unmark)', notFound: '{0} is not known to be prime yet' },
+      noMultiples: '{0}² is beyond this stage ({1}), so not yet', notReady: '{0} becomes usable when the sieve reaches {1} (= {0}²)', helperBusy: 'a computer is working on {0}', one: '1 is not prime', sievePay: 'hiring a sieve worker for {0} takes {1} pt', marked: '{0} is marked composite (right-click or the mark button to unmark)', notFound: '{0} is not known to be prime yet' },
     logPrime: '{0} is prime', logComp: '{0} = {1} × {2}', logSieve: 'crossing out multiples of {0}', logReady: '{0} can join the sieve', newTool: 'New: {0}', logStageDone: 'every prime up to {0} found; the rest are composite',
-    bannerA: 'Stage {0} clear (+{1} pt)', bannerB: 'up to {0} unlocked', toastNew: 'New tools available', saved: 'Saved', saveFail: 'Could not save', resumed: 'Resumed', winTime: 'Time {0}',
+    bannerA: 'Stage {0} clear (+{1} pt)', bannerB: 'up to {0} unlocked', toastNew: 'New tools available', saved: 'Saved', saveFail: 'Could not save', resumed: 'Resumed', back: 'The work went on for the {0} you were away', winTime: 'Time {0}', best: 'best {0}', bestNew: 'A new best (it was {0})', mBest: 'Best time',
   },
 };
 let lang = 'ja';
@@ -447,7 +457,8 @@ const SFX = (() => {
   const last = {};
   const gate = (k, ms) => { const t = performance.now(); if (last[k] && t - last[k] < ms) return false; last[k] = t; return true; };
   // a context that is still starting up (the very first click) is fine: what is scheduled now plays as soon as it resumes
-  const ok = () => on && ac && ac.state !== 'closed';
+  // nothing sounds from a hidden tab: the game goes on there (see the main loop), and a tab nobody is looking at should be quiet
+  const ok = () => on && ac && ac.state !== 'closed' && !document.hidden;
   const primeIx = (p) => { let i = 0; for (let k = 2; k < p; k++) { let q = true; for (let d = 2; d * d <= k; d++) if (k % d === 0) { q = false; break; } if (q) i++; } return i; };
   // the next free 16th note (96 BPM) for this voice, or -1 if this voice already plays in that slot
   const STEP = 60 / 96 / 4, used = {};
@@ -574,6 +585,11 @@ void main(){
   }
 }`;
 let prog, tex, U = {};
+// A long-open tab can lose its GPU context (driver reset, too many contexts, a sleeping laptop). Everything made in
+// initGL is gone then; the board stayed black until a reload. The default is never to give the context back, hence preventDefault.
+let glLost = false;
+glc.addEventListener('webglcontextlost', (e) => { e.preventDefault(); glLost = true; });
+glc.addEventListener('webglcontextrestored', () => { glLost = false; initGL(); });
 function initGL() {
   if (!gl) return;
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
@@ -592,7 +608,7 @@ function initGL() {
   game.dirtyMin = Infinity; game.dirtyMax = -1;
 }
 function upload() {
-  if (!gl || game.dirtyMax < 0) return;
+  if (!gl || glLost || game.dirtyMax < 0) return; // while lost, what changes stays marked and initGL sends the whole state again
   const row = P.TEX_W * P.TEX_C; // numbers in a row of the texture
   const r0 = Math.floor(game.dirtyMin / row), r1 = Math.floor(game.dirtyMax / row);
   gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -601,7 +617,7 @@ function upload() {
   game.dirtyMin = Infinity; game.dirtyMax = -1;
 }
 function render() {
-  if (!gl) return;
+  if (!gl || glLost) return;
   gl.viewport(0, 0, glc.width, glc.height);
   gl.useProgram(prog);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -784,10 +800,32 @@ let drag = null;
 let holdTimer = 0, holdCell = -1;
 const stopHold = () => { clearTimeout(holdTimer); holdTimer = 0; holdCell = -1; };
 const isOpen = (n) => n > 0 && n <= game.limit && (game.state[n - 1] === ST.UNKNOWN || game.state[n - 1] === ST.PROBABLE);
+// A touch screen has no right button and no wheel. In mark mode a tap marks a number (and a drag moves the board from
+// anywhere, as a long press is already "keep dividing"); two fingers move and zoom the board.
+let markMode = false;
+$('bMark').onclick = () => { markMode = !markMode; $('bMark').classList.toggle('on', markMode); if (markMode) toast(t('markOn'), 2600); };
+const touches = new Map();
+let pinch = null;
+const pinchNow = () => {
+  const [a, b] = [...touches.values()], r = ov.getBoundingClientRect();
+  return { px: ((a[0] + b[0]) / 2 - r.left) * dpr, py: ((a[1] + b[1]) / 2 - r.top) * dpr, d: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])) };
+};
+// true while the pointer belongs to a two-finger move, which lasts until every finger is up: the one that stays down must not dig or click
+const endTouch = (e) => { touches.delete(e.pointerId); if (!pinch) return false; if (!touches.size) pinch = null; return true; };
 ov.addEventListener('pointerdown', (e) => {
   SFX.unlock(); ov.setPointerCapture(e.pointerId);
+  if (e.pointerType === 'touch') {
+    touches.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinch) return;
+    if (touches.size === 2) {
+      stopHold(); drag = null; camTo = null; $('tip').style.display = 'none';
+      const p = pinchNow(), [wx, wy] = screenToWorld(p.px, p.py);
+      pinch = { wx, wy, d: p.d, scale: cam.scale };
+      return;
+    }
+  }
   const n = cellAt(e.clientX, e.clientY);
-  if (isOpen(n) && e.button === 0) {
+  if (isOpen(n) && e.button === 0 && !markMode) {
     // by hand: every press is one division; holding keeps hitting, moving across cells mines along
     drag = null; holdCell = n;
     const r = game.clickCell(n); if (r) toast(msgText(r));
@@ -800,6 +838,16 @@ ov.addEventListener('pointerdown', (e) => {
   drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
 });
 ov.addEventListener('pointermove', (e) => {
+  if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pinch) {
+    if (touches.size === 2) {
+      // the number that was between the fingers stays between them
+      const p = pinchNow();
+      cam.scale = Math.max(0.15, Math.min(140, pinch.scale * p.d / pinch.d));
+      cam.x = pinch.wx - (p.px - ov.width / 2) / cam.scale; cam.y = pinch.wy - (p.py - ov.height / 2) / cam.scale;
+    }
+    return;
+  }
   if (holdTimer) { const m = cellAt(e.clientX, e.clientY); if (m !== holdCell && isOpen(m)) holdCell = m; }
   if (drag) {
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -830,14 +878,15 @@ ov.addEventListener('pointermove', (e) => {
 });
 ov.addEventListener('contextmenu', (e) => e.preventDefault());
 ov.addEventListener('pointerleave', () => { $('tip').style.display = 'none'; });
-ov.addEventListener('pointercancel', stopHold);
+ov.addEventListener('pointercancel', (e) => { endTouch(e); stopHold(); drag = null; });
 ov.addEventListener('pointerup', (e) => {
+  if (endTouch(e)) return;
   if (holdTimer) { stopHold(); return; }
   if (drag && !drag.moved) {
     const n = cellAt(e.clientX, e.clientY);
     // the right button marks an open cell as composite, or takes the mark off; dragging with it still moves the board
-    if (e.button === 2) { if (isOpen(n)) game.setMark(n, !game.marks.has(n)); }
-    else { const res = game.clickCell(n); if (res) toast(msgText(res)); }
+    if (isOpen(n) && (e.button === 2 || markMode)) game.setMark(n, !game.marks.has(n));
+    else if (e.button !== 2) { const res = game.clickCell(n); if (res) toast(msgText(res)); }
   }
   drag = null;
 });
@@ -976,11 +1025,17 @@ function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.style.opa
 function banner(a, b, ms) { $('bannerA').textContent = a; $('bannerB').textContent = b; $('banner').style.opacity = 1; clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $('banner').style.opacity = 0, ms || 2600); }
 // The game is cleared. No box over the board: the view draws back to where the diagonal lines of the Ulam spiral show best
 // (two pixels a number; with all 32 million on screen the primes are an even grain), with a few lines of text that fade. The time (and the button to copy it) stays in the header.
+// The best clear time is kept apart from the save (which "start over" deletes), so that a second run has a time to beat.
+const bestTime = () => { try { return +localStorage.getItem('pi-best') || 0; } catch (e) { return 0; } };
+function showBest() { const b = bestTime(); $('miBest').style.display = b ? 'flex' : 'none'; $('bestTime').textContent = b ? fmtTime(b) : ''; }
 function showWon(now) {
+  const before = bestTime(), record = !before || game.wonAt <= before; // equal when a cleared game is opened again
+  if (record) { try { localStorage.setItem('pi-best', String(game.wonAt)); } catch (e) {} }
+  showBest();
   $('won').style.display = 'flex';
-  $('winTime').textContent = t('winTime', fmtTime(game.wonAt));
+  $('winTime').textContent = t('winTime', fmtTime(game.wonAt)) + (record ? '' : '　' + t('best', fmtTime(before)));
   if (!now) return;
-  banner(`π(${fmt(P.N)}) = ${fmt(game.TOTAL_PRIMES)}`, t('winTime', fmtTime(game.wonAt)), 9000);
+  banner(`π(${fmt(P.N)}) = ${fmt(game.TOTAL_PRIMES)}`, t('winTime', fmtTime(game.wonAt)) + (before ? '\n' + (record ? t('bestNew', fmtTime(before)) : t('best', fmtTime(before))) : ''), 9000);
   SFX.finale();
   camTo = layout === 0 ? { x: 0.5, y: 0.5, scale: 2 * dpr } : { x: cam.x, y: cam.y, scale: 2 * dpr };
   setTimeout(() => { firstCard('ulam'); firstCard('pix'); }, 6000);
@@ -1008,7 +1063,12 @@ let crossCount = 0, crossRate = 0;
 const unlockedSeen = new Set();
 let bannerSeq = 0, lastGem = 0;
 setInterval(() => { crossRate = crossCount; crossCount = 0; }, 1000);
+// While time away is being caught up (see the main loop), thousands of events arrive in one frame. Only those that change
+// the page for good are handled; pops, ticker lines and sounds for work nobody watched are dropped.
+let catching = false, wonHidden = false;
+const LASTING = new Set(['stage', 'win', 'sieve', 'ready']);
 game.onEvent = (type, d) => {
+  if (catching && !LASTING.has(type)) return;
   switch (type) {
     case 'div':
       if (d.src === 'hand') {
@@ -1057,7 +1117,7 @@ game.onEvent = (type, d) => {
       setTimeout(fitStage, 400);
       if (d.stage === 1) setTimeout(() => firstCard('rules'), 3000); // once the first stage is done, and the stage banner has gone
       break;
-    case 'win': showWon(true); break;
+    case 'win': if (document.hidden) wonHidden = true; else showWon(true); break; // the finale waits for someone to see it
   }
 };
 
@@ -1180,14 +1240,38 @@ $('bReset').onclick = async () => {
   await wipe(); location.reload();
 };
 setInterval(() => save(false), 30000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(false); });
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = game.won ? 0 : performance.now(); save(false); return; }
+  if (hiddenAt && performance.now() - hiddenAt > 10000) toast(t('back', fmtTime((performance.now() - hiddenAt) / 1000)), 4000);
+  hiddenAt = 0;
+  if (wonHidden) { wonHidden = false; showWon(true); }
+});
 
 // ---------- main loop ----------
-let last = performance.now(), uiT = 0;
+// A hidden tab gets no frames, and its timers run once a second at best (once a minute after a while). The game used to
+// stop there: a frame was cut to 0.25 s. Now the time that went by is owed and paid back in steps of STEP, a few
+// milliseconds of work at a time, so coming back after an hour does not freeze the page. The clear time counts the time away.
+// STEP is what sim.js and analyze.js play at; at 0.25 the work a tick may do falls short in the last stage (RELEASE.md).
+const STEP = 0.1;
+let last = performance.now(), owed = 0, uiT = 0;
+function advance(now, ms) {
+  const real = Math.max(0, (now - last) / 1000); last = Math.max(last, now);
+  if (!owed && real <= 0.25) { game.tick(real); return real; }
+  owed += real;
+  const until = performance.now() + ms;
+  catching = true;
+  try { while (owed > 0 && !game.won && performance.now() < until) { const s = Math.min(STEP, owed); game.tick(s); owed -= s; } }
+  finally { catching = false; }
+  if (game.won) owed = 0;
+  return real;
+}
+setInterval(() => { if (document.hidden) advance(performance.now(), 50); }, 1000);
+if (location.hash === '#debug') window.__pi3mAway = (sec) => { last -= sec * 1000; }; // for testing only: as if hidden for this long
 function frame(t) {
-  const dt = Math.min(0.25, (t - last) / 1000); last = t;
+  const dt = Math.min(0.25, advance(t, 10));
   spawnBudget = 10; flashBudget = 160;
-  game.tick(dt); stepCam(dt);
+  stepCam(dt);
   upload(); render(); drawOverlay(dt);
   uiT += dt; if (uiT > 0.1) { refresh(uiT); uiT = 0; }
   requestAnimationFrame(frame);
@@ -1202,6 +1286,7 @@ resize();
   // a game saved before a note existed has it in its notes without being told: whatever it already owns
   for (const [up, note] of Object.entries(NOTE_FOR)) if (game.up[up] && !seenCards.includes(note)) seenCards.push(note);
   if (game.sieved && !seenCards.includes('eratos')) seenCards.push('eratos');
+  showBest();
   firstRun();
   fitStage();
   refresh();
