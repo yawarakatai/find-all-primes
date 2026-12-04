@@ -304,5 +304,17 @@ Asked: even if the hand were made to matter, could a player go and collect prime
   | no split, `rate.sieve` 1 | 32.0 / 41.8 | 0 %, 29–33 %, 43–50 % | 0.7 / 1.0 |
 
   So the choice is flat between 30 % and 60 %, punished at 90 %, and a player who does not find it plays a game almost twice as long in which the sieve proves nothing for three stages. Every report in this file assumes 60 %. Without the split the game needs retuning (it is too short at the present speed). Not changed yet.
+
+  The author's proposal, the same day: no shared computers; **one sieve worker for each prime in the sieve, hired (paid for) when the prime is put in.** Tried as a prototype outside the repository (each wave moves at `rate.sieve` × the improvements, every computer stays on trial division, the n-th prime costs first price × growthⁿ; `mash` / `casual`):
+
+  | `rate.sieve`, first price, growth | total | by the sieve in stages 5–7 | longest wait | primes paid for |
+  | --- | --- | --- | --- | --- |
+  | 32, 10,000 pt, ×1.02 | 29.1 / 39.4 | 22–36 %, 62–71 %, 61–73 % | 0.7 / 1.0 | 732 / 727, 9e11 pt in all |
+  | 16, 3,000 pt, ×1.02 | 36.5 / 45.7 | 2–13 %, 44–49 %, 47–51 % | 0.8 / 1.3 | 721 / 717 |
+  | 32, 5,000 pt, ×1.025 | 29.7 / 39.4 | 26–41 %, 67–72 %, 63–73 % | 2.4 / 2.1 | 719 / 721 |
+  | 32, 3,000 pt, ×1.03 | 32.1 / 41.9 | 30–38 %, 64–71 %, 61–73 % | 4.2 / 4.6 | 659: the last stage cannot pay |
+  | 32, 3,000 pt, ×1.04 | 39.0 / 47.8 | the same | 4.4 / 3.6 | 518: the last two stages cannot pay |
+
+  It works with a growth of about ×1.02 a prime: about 750 primes go into the sieve over the game, so anything from ×1.03 prices the last stages out. Not built yet.
 - Whether the first purchase should come later than the third prime, and so whether the special primes among the first nine should pay less.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.
