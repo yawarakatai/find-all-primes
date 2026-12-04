@@ -77,6 +77,30 @@ Levels at the end (`casual`): hand 30/30, helper 44/120, helperSpeed 24/25, mach
 5. **The end is short.** The last stage takes 1.7 min after three of about 5.5.
 6. The sieve a stage earlier (`up.sieve.stage` 6) makes the game 3.3 min *longer*, because sieved primes earn nothing and the bots move 60 % of the computers to it at once. This may be the bots' fixed share more than the game.
 
+### What the hand can still do (2026-12-04)
+
+Asked: even if the hand were made to matter, could a player go and collect primes by hand from the middle of the game on? Measured with `casual`:
+
+| stage | hand hits/s | divisions for a prime | s for a prime | primes in the stage | share the hand could find |
+| --- | --- | --- | --- | --- | --- |
+| 4 | 13 | 19 | 1.5 | 141 | 100 % |
+| 5 | 13 | 32 | 2.5 | 338 | 27 % |
+| 6 | 16 | 28 | 1.8 | 845 | 18 % |
+| 7 | 19 | 41 | 2.2 | 2,089 | 8 % |
+| 8 | 21 | 62 | 3.0 | 5,358 | 2 % |
+| 9 | 23 | 96 | 4.2 | 13,571 | 0.5 % |
+| 10 | 24 | 146 | 6.1 | 35,164 | 0.2 % |
+| 12 | 30 | 349 | 11.6 | 236,032 | 0.0 % |
+
+"s for a prime" is the `s/prime by hand` column of the report: the largest prime of the stage, with the hand the player has when the stage opens. The last column is a ceiling: holding without a pause for the whole stage, every hit on a prime and none wasted on a composite.
+
+- **By volume the hand cannot keep up, whatever its numbers.** Each stage has about 2.6 times the primes of the one before and each prime takes about 1.5 times the divisions, while the hand grows by one hit a second per level. A hand fast enough would be one more machine. A target such as "the hand earns 20 % of the points in the sieve era" is therefore not reachable by tuning, and the idea was dropped.
+- **Picking out one prime stays cheap.** Even in stage 10 a chosen prime takes about 5 s of holding. The seven named special primes of stages 5–10 (1597, 8191, 28657, 65537, 131071, 514229, 524287) take 1.5–5.3 s each.
+- **But picking them out pays nothing, and happens anyway.** Found by hand, each of those is worth 0.1–2 % of what its stage earns. From stage 9 the sieve finds every special prime before the bot's hand does, and the set bonus counts whoever finds them.
+- Stages 11–13 have no named special primes at all, only 668 palindromes (and twins).
+- The page has no way to go to a number, so a prime such as 524,287 has to be found on the map by eye.
+- The manual job the middle of the game does have is the sieve: 42 primes are waiting to be clicked into it when it appears in stage 7, and 350 by the end of stage 12 (`autoSieve` comes in stage 13).
+
 ## Verified
 
 - Moving the numbers into tables did not change the game: the previous `analyze.js` reported 42.3 min (`mash`) and 40.1 min (`target`) before and after.
@@ -86,7 +110,7 @@ Levels at the end (`casual`): hand 30/30, helper 44/120, helperSpeed 24/25, mach
 
 ## Undecided
 
-- **How long the hand should matter.** The game was first meant to automate early; since then clicking became satisfying and the prime collections were added, so there are more reasons to play by hand, but the numbers still take the hand out by stage 8, less than half way through. Whether that is wanted, and if not, a target such as "the hand earns at least X % of the points until stage Y", is a design decision not yet made. No target is checked for it.
+- **How long the hand should matter.** The game was first meant to automate early; since then clicking became satisfying and the prime collections were added, so there are more reasons to play by hand, but the numbers still take the hand out by stage 8, less than half way through. Volume is ruled out (see "What the hand can still do"). What is open is whether the hand gets a job in the middle of the game that does not depend on volume, such as picking out the named special primes, or simply hands over to the sieve. No target is checked for it.
 - Whether machines and electronic computers should be the strongest things in their era. Today they are decoration.
 - The target values themselves are first guesses.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.

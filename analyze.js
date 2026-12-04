@@ -32,7 +32,9 @@ const GIVE_UP = 3 * 3600;
 function play(profile, tune = {}) {
   const pr = PROFILES[profile];
   const g = P.createGame(tune);
-  const newStage = () => ({ limit: g.limit, start: g.elapsed, time: 0, buys: [], primes: { hand: 0, helper: 0, sieve: 0 }, pts: { hand: 0, helper: 0, sieve: 0 } });
+  // seconds of holding it takes to prove the largest prime of the stage, with what the player has when the stage opens
+  const handSec = () => { let n = g.limit; while (T.spf[n] !== 0) n--; return g.remainingFor(n) / Math.min(HOLD_MAX, g.handRate()); };
+  const newStage = () => ({ limit: g.limit, start: g.elapsed, time: 0, handSec: handSec(), buys: [], primes: { hand: 0, helper: 0, sieve: 0 }, pts: { hand: 0, helper: 0, sieve: 0 } });
   const stages = [], first = {};
   let st = newStage();
   g.onEvent = (t, d) => {
@@ -110,7 +112,7 @@ function report(profile, tune) {
   if (!r.won) off.push(`not cleared in ${f1(total)} min`);
   else if (total < lo || total > hi) off.push(`total ${f1(total)} min, target ${lo}–${hi}`);
   console.log(`\n=== ${profile}: ${r.won ? 'cleared' : 'NOT cleared'} in ${f1(total)} min (target ${lo}–${hi}) ===`);
-  console.log('stage     limit    min  buys  wait   primes: hand  computers  sieve   pt by hand');
+  console.log('stage     limit    min  buys  wait   primes: hand  computers  sieve   pt by hand   s/prime by hand');
   r.stages.forEach((s, i) => {
     const notes = [];
     if (min(s.wait) > TARGET.wait) notes.push(`wait ${f1(min(s.wait))} > ${TARGET.wait}`);
@@ -118,7 +120,7 @@ function report(profile, tune) {
     if (i > 1 && s.time > r.stages[i - 1].time * TARGET.stageRatio) notes.push(`×${f1(s.time / r.stages[i - 1].time)} the stage before`);
     const n = s.primes.hand + s.primes.helper + s.primes.sieve;
     console.log(`${String(i).padStart(5)} ${String(s.limit).padStart(9)} ${f1(min(s.time)).padStart(6)} ${String(s.buys.length).padStart(5)} ${f1(min(s.wait)).padStart(5)}`
-      + `          ${pct(s.primes.hand, n)}       ${pct(s.primes.helper, n)}   ${pct(s.primes.sieve, n)}         ${pct(s.pts.hand, s.pts.hand + s.pts.helper)}`
+      + `          ${pct(s.primes.hand, n)}       ${pct(s.primes.helper, n)}   ${pct(s.primes.sieve, n)}         ${pct(s.pts.hand, s.pts.hand + s.pts.helper)}   ${f1(s.handSec).padStart(15)}`
       + (notes.length ? `   ← ${notes.join(', ')}` : ''));
     for (const x of notes) off.push(`stage ${i}: ${x}`);
   });
