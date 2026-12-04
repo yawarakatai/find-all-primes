@@ -56,9 +56,17 @@ The history is written from general knowledge and **has not been checked against
 - Gauss's guess at about fifteen; the prime number theorem proved in 1896. The values x / ln x ≈ 1,876,397 and Li(x) ≈ 2,000,352 for x = 32,452,843 were taken over from the text that was there.
 - Eratosthenes: librarian at Alexandria, the sieve known through Nicomachus, the measurement of the Earth from the shadow at Alexandria and the sun overhead at Syene.
 
-## Photo mode (2026-12-05)
+## Where the notes are read (2026-12-05, later the same day)
 
-The camera button beside the board, or the P key, hides everything but the board, for screenshots; P or Esc brings it back. It is there at any time. The button stays where it was, invisible until the pointer is over it, so that there is a way back without a keyboard.
+- **A list on the left, the text on the right.** The notes used to be a row of small buttons above the text, wrapping over three lines once there were a dozen; the author found it hard to read. The box is now one size for every note (780 × 600 px at most), so the list does not move when another note is picked, and a long note scrolls. On a screen under 700 px wide the list goes above the text instead.
+- **Read and unread.** A note that has not been opened is bright and bold with a dot; one that has been opened is dim. Which were opened is kept in `localStorage` (`pi-read`), apart from which were given (`pi-cards`). Someone who played before this gets everything they had as read. The dot on the notes button is there while any note is unread, and the button opens the newest note just added, else the first unread one, else the collection.
+- A click outside the box, or Esc, closes it.
+
+## The UI hidden (2026-12-05)
+
+The eye button beside the board, or the P key, hides everything but the board, for screenshots; P or Esc brings it back. It is there at any time. The button stays where it was, invisible until the pointer is over it, so that there is a way back without a keyboard. It was first called "photo mode"; the author asked for a name that says what it does.
+
+The ring on p² (where the next prime becomes usable in the sieve) is a hint for playing: it is not drawn with the UI hidden, nor after the game is cleared. Before, it stayed on the cleared board for good, over the first prime that was never put in the sieve.
 
 ## Verified
 

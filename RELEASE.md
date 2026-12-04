@@ -52,9 +52,16 @@ At 0.25 s the cap is 1.2 million a second, below what the last stage asks for, a
 - A really hidden tab (the test faked `document.hidden`), and how a browser that freezes or discards hidden tabs behaves.
 - How the link preview looks on any service.
 
+## The collection folds away
+
+On a phone the panel is under half the screen, and the collection of special primes in the header pushed every upgrade out of sight (seen by the author on a phone). It now has a header line that folds it. Folded is the default on a screen under 700 px wide; what the player chose last is kept (`pi-strip`). Checked in a 390 px wide frame: folded from the start, with the first upgrade in view.
+
+## Decided by the author (2026-12-05)
+
+- **The line the game goes by:** "すべての素数を見つけてください" ("Find all the primes"). It is in the description and on `og.png`, which lost its "= ?". π(32,452,843) stays as the title.
+- **Feedback** goes to the repository's issues. **Credit:** yawarakatai (in the settings).
+- **No licence.** The source can be read; no right to reuse it is granted.
+
 ## Undecided
 
-- **The public address.** `og:image`, `og:url` and `twitter:card` need an absolute address and are not in the page yet. `og.png` is ready for them.
-- **Which picture** the preview shows; `og.png` is one proposal.
-- **A link for feedback and credits**, and where it points (an issue tracker, a form, an account).
-- **A licence**, and whether the repository is public.
+- **The name of the project and the public address.** `og:image`, `og:url` and `twitter:card` need an absolute address, and the link to the issues needs the repository's; neither is in the page yet.
