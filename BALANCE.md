@@ -291,5 +291,18 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - Whether 41 min is too short (it was 43–44 before the sieve was moved), and what the last two stages should be. Raising the limit did not lengthen the game, and the lever that lengthens it without bringing waits back has not been found. Stage 13 could be made a stage of its own (something new to buy, or sieve clicks that come in batches) instead of a second automatic one.
 - Whether the electronic computers should outrun the sieve in stages 11–12 for a slow player.
 - The target values themselves are first guesses.
+- **Whether the computers should be split between trial division and the sieve at all.** The author, 2026-12-05: the split is hard to understand and went unnoticed in play. Measured the same day (`mash` / `casual`, total min), with the bots' share of computers on the sieve changed:
+
+  | computers on the sieve | total | by the sieve in stages 5–7 | longest wait |
+  | --- | --- | --- | --- |
+  | never touched (the one that moves when the sieve is bought) | 67.1 / 74.3 | 0 % | 2.2 / 2.7 min |
+  | 30 % | 32.5 / 42.9 | 0 %, 51 %, 58–64 % | 0.6 / 0.8 |
+  | 60 % (what every bot does) | 30.2 / 41.3 | 31–36 %, 77–80 %, 88–91 % | 0.7 / 0.8 |
+  | 90 % | 36.9 / 46.6 | 45–49 %, 90 %, 95 % | 1.6 / 1.8 |
+  | no split: every computer divides and turns the sieve, `rate.sieve` 4 | 22.8 / 34.4 | 21–43 %, 69–76 %, 76–86 % | 0.6 / 0.7 |
+  | no split, `rate.sieve` 2 | 26.4 / 37.4 | 12–14 %, 58–60 %, 62–69 % | 0.6 / 0.8 |
+  | no split, `rate.sieve` 1 | 32.0 / 41.8 | 0 %, 29–33 %, 43–50 % | 0.7 / 1.0 |
+
+  So the choice is flat between 30 % and 60 %, punished at 90 %, and a player who does not find it plays a game almost twice as long in which the sieve proves nothing for three stages. Every report in this file assumes 60 %. Without the split the game needs retuning (it is too short at the present speed). Not changed yet.
 - Whether the first purchase should come later than the third prime, and so whether the special primes among the first nine should pay less.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.
