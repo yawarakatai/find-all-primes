@@ -292,6 +292,19 @@ A hand that only ever hits primes keeps its chain (up to ×3), so some players p
 - Not done: a way to mark on a touch screen, and marking many cells in one drag.
 - The bots do not mark, so the reports say nothing about how much a kept chain is worth.
 
+## The end of the game (2026-12-05)
+
+Clearing the game used to put a box over the board: the equation, thanks, the time, two paragraphs (the Ulam spiral, π(x) ≈ x / ln x) and two buttons. The author: it looks careless, and with no box the pattern of the primes could be looked at.
+
+- **No box.** The equation, the thanks and the time appear over the board for 9 s and fade; the time stays in the header, with the button that copies the result beside it (it was in the box).
+- **The view draws back to two pixels a number**, centred on 1, over a few seconds; a drag or a scroll stops it. Not to the whole board: with all 32 million numbers on screen the primes are an even grain and no line can be seen, while at two pixels (about 460 numbers across) the diagonals of the Ulam spiral show.
+- **The two paragraphs are notes now** ("ウラムの螺旋", "π(x) ≈ x / ln x"), shown in the corner after the clear and kept in the notes; a game cleared before this has them in its notes too.
+- The sound is in `SOUND.md`.
+
+Found on the way: **seen from far away the board broke up into light and dark squares.** A pixel that covers several numbers is drawn from up to 4 × 4 samples, and on a square grid those could all fall on one colour of the chessboard, on which every prime but 2 has the same colour. Every other row of samples is now shifted by half a step.
+
+Verified in headless Chromium, on a board with every number settled: no box; the header shows the time; the text over the board reads "π(32,452,843) = 2,000,000 / 遊んでくれてありがとう！ / クリア時間 58:50"; the Ulam note appears and both notes are listed; the finale starts 80 oscillators and the last stage's own fanfare none; no console error. Screenshots of the whole board before and after the change to the samples show the squares and then an even grain; one at two pixels a number shows the diagonals. Not verified: the move of the view itself (frames hardly run in the headless browser), and how it all looks and sounds to a person.
+
 ## The limit raised (2026-12-04)
 
 The limit went from the 1,000,000th prime (15,485,863) to the 2,000,000th (32,452,843); `LIMIT.md` has the technical side. For the balance it means one more stage:

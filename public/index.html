@@ -43,11 +43,6 @@
   #first .seg button.on { background: var(--track); border-color: var(--dim); }
   #volpop { position: absolute; bottom: 52px; left: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 8px; display: none; z-index: 6; }
   #volpop input { writing-mode: vertical-lr; direction: rtl; height: 110px; width: 24px; accent-color: var(--sieve); }
-  #win .box { max-width: min(560px, 92vw); text-align: left; }
-  #win .eq { text-align: center; }
-  #win .ty { text-align: center; font-size: 15px; margin: 6px 0 16px; }
-  #win .ex { font-size: 13px; line-height: 1.7; color: var(--dim); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
-  #win .ex b { color: var(--text); }
   #note { position: fixed; left: 14px; top: 14px; width: min(340px, 60vw); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.6; z-index: 8; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; }
   #note.on { opacity: .96; transform: none; }
   #note .nt { font-weight: 600; margin-bottom: 4px; }
@@ -69,6 +64,8 @@
   .barw .bar { flex: 1; margin: 0; }
   #eqGoal { font: 13px var(--mono); color: var(--dim); }
   .meta2 { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+  #won { display: none; justify-content: space-between; align-items: center; margin-top: 10px; font: 13px var(--mono); color: var(--dim); }
+  #won button { font-size: 12px; padding: 3px 8px; }
   #chain { font: 500 14px var(--mono); color: var(--sieve); transition: transform .15s; }
   #chain.bump { transform: scale(1.25); }
   #gstrip { margin-top: 10px; display: grid; gap: 6px; }
@@ -96,7 +93,7 @@
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   #toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font: 14px var(--mono); background: var(--panel); border: 1px solid var(--line); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .3s; pointer-events: none; text-align: center; max-width: 90%; }
   #banner { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0; transition: opacity .5s; }
-  #banner .a { font: 300 44px var(--mono); color: var(--prime); letter-spacing: .01em; }
+  #banner .a { font: 300 min(44px, 5.5vw) var(--mono); color: var(--prime); letter-spacing: .01em; white-space: nowrap; }
   #banner .b { font: 400 15px var(--mono); color: var(--text); margin-top: 8px; white-space: pre-line; }
   #banner .b em { font-style: normal; color: var(--prime); }
   #banner { text-shadow: 0 0 12px var(--bg), 0 0 24px var(--bg); }
@@ -141,9 +138,6 @@
   .legend { display: grid; grid-template-columns: 12px 1fr 12px 1fr; gap: 4px 6px; font-size: 13px; color: var(--dim); align-items: center; }
   .sw { width: 12px; height: 12px; border-radius: 2px; }
   #foot { position: relative; padding: 10px 18px; border-top: 1px solid var(--line); display: flex; gap: 6px; justify-content: flex-start; }
-  #win { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,6,9,.72); }
-  #win .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 28px 34px; text-align: center; }
-  #win .eq { font: 600 min(30px, 4.6vw) var(--mono); color: var(--prime); white-space: nowrap; } /* 25 characters have to fit the box */
   #ticker { position: absolute; left: 12px; bottom: 14px; font: 13px var(--mono); color: var(--dim); pointer-events: none; display: flex; flex-direction: column-reverse; gap: 2px; text-shadow: 0 1px 4px var(--bg); }
   #ticker div { transition: opacity 1s; }
   #ticker .good { color: var(--prime); }
@@ -175,14 +169,6 @@
     <div id="banner"><div class="a" id="bannerA"></div><div class="b" id="bannerB"></div></div>
     <div id="toast"></div>
     <div id="ticker"></div>
-    <div id="win"><div class="box">
-      <div class="eq">π(32,452,843) = 2,000,000</div>
-      <div class="ty" data-i18n="thanks"></div>
-      <div class="sub" id="winTime" style="text-align:center"></div>
-      <div class="ex" data-i18n-html="exUlam"></div>
-      <div class="ex" data-i18n-html="exPi"></div>
-      <div class="nav" style="margin-top:14px"><button id="bShare" data-i18n="share"></button><button id="bWinClose" data-i18n="close"></button></div>
-    </div></div>
     <div id="nogl" data-i18n="nogl"></div>
   </div>
   <div id="panel">
@@ -190,6 +176,7 @@
       <div id="eq"><span class="lhs" id="eqL"></span> = <span id="eqR"></span></div>
       <div class="barw"><div class="bar st"><div id="stBar"></div></div><span id="eqGoal"></span></div>
       <div class="meta2"><span id="pts">0 pt</span><span id="chain"></span></div>
+      <div id="won"><span id="winTime"></span><button id="bShare" data-i18n="share"></button></div>
       <div id="gstrip"></div>
     </div>
     <div id="scroll">
@@ -238,6 +225,7 @@ const $ = (id) => document.getElementById(id);
 const glc = $('gl'), ov = $('overlay'), ctx = ov.getContext('2d');
 let layout = 0; // 0 spiral, 1 grid
 const cam = { x: 0.5, y: 0.5, scale: 40 };
+if (location.hash === '#debug') window.__pi3mCam = cam; // for testing only
 let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
 const fmt = (n) => Math.floor(n).toLocaleString('en-US');
 // points and prices: short forms once they get big (1.2億 / 120M)
@@ -256,8 +244,7 @@ const STR = {
     tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示',
     help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
     mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', thanks: '遊んでくれてありがとう！', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
-    exUlam: '<b>ウラムの螺旋</b>　数を渦巻きに並べると、素数が斜めの線に集まる。n² + n + 41 のような式が素数を多く生むためだが、なぜこうなるのかは今も完全には分かっていない。',
-    exPi: '<b>π(x) ≈ x / ln x</b>　ガウスが10代で予想した、x 以下の素数の個数の近似。x = 32,452,843 なら x / ln x ≈ 1,876,397、より良い近似の対数積分 Li(x) ≈ 2,000,352、実際はちょうど 2,000,000。この誤差がどれだけ小さいかを決めるのがリーマン予想。', mLang: '言語', mLegend: '凡例', mSieve: 'エラトステネスの篩とは', dark: 'ダーク', light: 'ライト', save: '保存', reset: '最初から', resetConfirm: 'もう一度押すとリセット', ok: 'わかった', close: '閉じる',
+    mLang: '言語', mLegend: '凡例', mSieve: 'エラトステネスの篩とは', dark: 'ダーク', light: 'ライト', save: '保存', reset: '最初から', resetConfirm: 'もう一度押すとリセット', ok: 'わかった', close: '閉じる',
     nogl: 'このブラウザではWebGL2が使えないため表示できません。',
     kinds: { twin: '双子素数', palindrome: '回文素数', fibonacci: 'フィボナッチ素数', mersenne: 'メルセンヌ素数', fermat: 'フェルマー素数' },
     kindInfo: { twin: '差が 2 の素数の組（11 と 13 など）。組が揃うと ×2', palindrome: '前から読んでも後ろから読んでも同じ（131 など）。×5', fibonacci: 'フィボナッチ数列 1, 1, 2, 3, 5, 8, … に現れる素数。×10', mersenne: '2ⁿ − 1 の形の素数（31 = 2⁵ − 1 など）。×20', fermat: '2^(2ⁿ) + 1 の形の素数（17 = 2⁴ + 1 など）。×20' },
@@ -273,6 +260,8 @@ const STR = {
       sieve: ['エラトステネスの篩', '<p>素数 p が見つかったら、p の倍数は素数ではない。小さい素数から順に倍数を消していくと、最後に残った数が素数になる。</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>素数を1つ篩にかけるたびに、その倍数を消す篩係を1人雇う。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。</p>'],
       segment: ['区間篩', '<p>大きな範囲を一度に篩うと、全部の数を手元に並べておく必要がある。区間に分けて、篩の素数を区間ごとに通していけば、手元に置くのは区間ひとつ分で済む。実際の計算機で大きな素数表を作るときの定番の方法。</p>'],
       mr: ['ミラー–ラビン判定', '<p>フェルマーの小定理では、素数 p なら aᵖ⁻¹ を p で割った余りは 1 になる。ミラー–ラビン判定はこれを強めたもので、いくつかの a で確かめるだけで素数かどうかが分かる。2, 3, 5, 7 の4つで確かめれば、32億未満のどんな数も正しく判定できる。</p>'],
+      ulam: ['ウラムの螺旋', '<p>数を渦巻きに並べると、素数が斜めの線に集まる。n² + n + 41 のような式が素数を多く生むためだが、なぜこうなるのかは今も完全には分かっていない。</p>'],
+      pix: ['π(x) ≈ x / ln x', '<p>ガウスが10代で予想した、x 以下の素数の個数の近似。x = 32,452,843 なら x / ln x ≈ 1,876,397、より良い近似の対数積分 Li(x) ≈ 2,000,352、実際はちょうど 2,000,000。この誤差がどれだけ小さいかを決めるのがリーマン予想。</p>'],
       p2: ['p² から消せばいい', '<p>p の倍数のうち p² より小さいもの（2p, 3p, …）は、p より小さい素数がもう消している。だから p の倍数は p² から消せばいい。</p><p>素数 p は、篩が p² のマスまで進むと光って使えるようになる。盤面の丸印が、次の素数が使えるようになる場所。</p>'],
     },
     introTitle: 'エラトステネスの篩',
@@ -311,8 +300,7 @@ const STR = {
     tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything',
     help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
     mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', thanks: 'Thank you for playing!', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
-    exUlam: '<b>The Ulam spiral</b>  Lay the numbers out in a spiral and the primes gather on diagonal lines. Polynomials like n² + n + 41 produce many primes, but why the pattern is so strong is still not fully understood.',
-    exPi: '<b>π(x) ≈ x / ln x</b>  Gauss guessed this count of primes up to x as a teenager. For x = 32,452,843, x / ln x ≈ 1,876,397, the better logarithmic integral Li(x) ≈ 2,000,352, and the truth is exactly 2,000,000. How small this error stays is exactly what the Riemann hypothesis is about.', mLang: 'Language', mLegend: 'Legend', mSieve: 'About the sieve', dark: 'Dark', light: 'Light', save: 'Save', reset: 'Start over', resetConfirm: 'Click again to reset', ok: 'Got it', close: 'Close',
+    mLang: 'Language', mLegend: 'Legend', mSieve: 'About the sieve', dark: 'Dark', light: 'Light', save: 'Save', reset: 'Start over', resetConfirm: 'Click again to reset', ok: 'Got it', close: 'Close',
     nogl: 'This browser has no WebGL2, so the board cannot be shown.',
     kinds: { twin: 'Twin primes', palindrome: 'Palindromic primes', fibonacci: 'Fibonacci primes', mersenne: 'Mersenne primes', fermat: 'Fermat primes' },
     kindInfo: { twin: 'Primes 2 apart (11 and 13). Completing a pair: ×2', palindrome: 'Read the same both ways (131). ×5', fibonacci: 'Primes in 1, 1, 2, 3, 5, 8, … ×10', mersenne: 'Primes of the form 2ⁿ − 1 (31 = 2⁵ − 1). ×20', fermat: 'Primes of the form 2^(2ⁿ) + 1 (17 = 2⁴ + 1). ×20' },
@@ -328,6 +316,8 @@ const STR = {
       sieve: ['The Sieve of Eratosthenes', '<p>Once p is prime, its multiples are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>Each prime you put in gets a sieve worker of its own, hired on the spot. Devised by the Greek scholar Eratosthenes in the 3rd century BC.</p>'],
       segment: ['Segmented sieve', '<p>Sieving a huge range at once means keeping every number at hand. Cut it into blocks and pass the sieving primes through one block at a time, and you only ever hold one block. This is how real computers build big tables of primes.</p>'],
       mr: ['Miller–Rabin test', '<p>By Fermat’s little theorem, if p is prime then aᵖ⁻¹ leaves remainder 1 when divided by p. The Miller–Rabin test sharpens this so that a few values of a tell primes apart. Checking a = 2, 3, 5 and 7 decides every number below 3.2 billion correctly.</p>'],
+      ulam: ['The Ulam spiral', '<p>Lay the numbers out in a spiral and the primes gather on diagonal lines. Polynomials like n² + n + 41 produce many primes, but why the pattern is so strong is still not fully understood.</p>'],
+      pix: ['π(x) ≈ x / ln x', '<p>Gauss guessed this count of primes up to x as a teenager. For x = 32,452,843, x / ln x ≈ 1,876,397, the better logarithmic integral Li(x) ≈ 2,000,352, and the truth is exactly 2,000,000. How small this error stays is exactly what the Riemann hypothesis is about.</p>'],
       p2: ['Start at p²', '<p>The multiples of p below p² (2p, 3p, …) were already crossed out by smaller primes. So crossing out can start at p².</p><p>A prime p lights up and can join the sieve once the sieve reaches the cell p². The ring on the board marks where the next prime becomes usable.</p>'],
     },
     introTitle: 'The Sieve of Eratosthenes',
@@ -495,6 +485,14 @@ const SFX = (() => {
     // the sieve fronts passed into the next ring of the spiral: one chord, a voice per wave (at most four)
     ring(primes) { if (!ok() || !gate('ring', 400)) return; nextChord(); const t = ac.currentTime; primes.slice(0, 4).forEach((p, j) => { const i = primeIx(p); bell(chordTone(i % 3, -1 + Math.floor(i / 3) % 2), t + j * 0.035, 0.06 - j * 0.008, 2.0); }); },
     sparkle() { if (!ok() || !gate('sparkle', 160)) return; bell(chordTone(3 + Math.floor(Math.random() * 3), 0), ac.currentTime, 0.035, 0.9); },
+    // the game is cleared: the whole progression once through, each chord a run of bells over a bass note, then the home chord held
+    finale() { if (!ok()) return; chord = 0; const t = ac.currentTime, step = 0.55;
+      CHORDS.concat([CHORDS[0]]).forEach((c, k) => { const at = t + k * step;
+        tone(hz(c[0], -2), at, 1.3, 'triangle', 0.16, 0.01);
+        for (let i = 0; i < 6; i++) bell(hz(c[i % 3], Math.floor(i / 3)), at + i * 0.085, 0.085, 1.8); });
+      const end = t + 5 * step + 0.25;
+      tone(hz(0, -2), end, 4.5, 'triangle', 0.2, 0.02);
+      [0, 4, 7, 12, 16, 19, 24].forEach((semi, i) => bell(hz(semi, 0), end + i * 0.035, 0.1, 4.5)); },
     fanfare() { if (!ok()) return; chord = 0; const t = ac.currentTime; [0, 1, 2, 3, 4, 5].forEach((i) => bell(chordTone(i, 0), t + i * 0.12, 0.12, 1.6)); },
   };
 })();
@@ -551,7 +549,10 @@ void main(){
     vec3 acc = vec3(0); vec3 mx = vec3(0);
     for (int i=0;i<4;i++){ if(i>=k) break;
       for (int j=0;j<4;j++){ if(j>=k) break;
-        vec2 q = w + ((vec2(float(i),float(j))+0.5)/float(k) - 0.5)*span;
+        // Every other row of samples is shifted by half a step. On a square grid the samples of a pixel can all land on cells of
+        // one colour of the chessboard, and the primes are all on one colour (the odd numbers): seen from far away the board
+        // then broke up into light and dark squares instead of showing where the primes are.
+        vec2 q = w + ((vec2(float(i) + 0.5*float(j&1), float(j)) + 0.5)/float(k) - 0.5)*span;
         vec3 c = cellColor(ivec2(floor(q))); acc += c; mx = max(mx, c);
       }
     }
@@ -781,6 +782,7 @@ ov.addEventListener('pointerdown', (e) => {
     holdTimer = setTimeout(beat, 30);
     return;
   }
+  camTo = null;
   drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
 });
 ov.addEventListener('pointermove', (e) => {
@@ -826,7 +828,7 @@ ov.addEventListener('pointerup', (e) => {
   drag = null;
 });
 ov.addEventListener('wheel', (e) => {
-  e.preventDefault();
+  e.preventDefault(); camTo = null;
   const r = ov.getBoundingClientRect();
   const px = (e.clientX - r.left) * dpr, py = (e.clientY - r.top) * dpr;
   const [wx, wy] = screenToWorld(px, py);
@@ -857,7 +859,7 @@ $('vol').value = SFX.volume; $('vol').oninput = () => SFX.setVolume(+$('vol').va
 { let hide = 0; const show = () => { clearTimeout(hide); $('volpop').style.display = 'block'; }, later = () => { hide = setTimeout(() => $('volpop').style.display = 'none', 400); };
   for (const el of [$('bSound'), $('volpop')]) { el.addEventListener('mouseenter', show); el.addEventListener('mouseleave', later); } }
 // ---------- concept cards ("notes") ----------
-const CARD_ORDER = ['primes', 'rules', 'sqrt', 'table', 'sieve', 'p2', 'segment', 'mr'];
+const CARD_ORDER = ['primes', 'rules', 'sqrt', 'table', 'sieve', 'p2', 'segment', 'mr', 'ulam', 'pix'];
 const ALWAYS = ['rules']; // in the notes from the start, whether or not it has been shown yet
 let seenCards = [];
 try { seenCards = JSON.parse(localStorage.getItem('pi-cards') || '[]'); } catch (e) {}
@@ -889,7 +891,7 @@ function galleryHTML() {
 }
 function showCard(id) {
   if (!seenCards.includes(id)) { seenCards.push(id); try { localStorage.setItem('pi-cards', JSON.stringify(seenCards)); } catch (e) {} }
-  const list = CARD_ORDER.filter(c => seenCards.includes(c) || ALWAYS.includes(c));
+  const list = CARD_ORDER.filter(c => seenCards.includes(c) || ALWAYS.includes(c) || (game.won && (c === 'ulam' || c === 'pix'))); // a game cleared before these two were notes
   $('notes').innerHTML = `<button data-card="gallery" class="${id === 'gallery' ? 'on' : ''}">${t('gallery')}</button>` + list.map(c => `<button data-card="${c}" class="${c === id ? 'on' : ''}">${STR[lang].cards[c][0]}</button>`).join('');
   if (id === 'gallery') { $('cardCnt').textContent = ''; $('cardTitle').textContent = t('gallery'); $('cardBody').innerHTML = galleryHTML(); $('modal').style.display = 'flex'; return; }
   $('cardCnt').textContent = `${list.indexOf(id) + 1} / ${CARD_ORDER.length}`;
@@ -924,7 +926,6 @@ applyTheme();
 const sndIcon = () => { $('sndWave').style.display = SFX.on ? '' : 'none'; };
 $('bSound').onclick = () => { SFX.toggle(); sndIcon(); };
 sndIcon();
-$('bWinClose').onclick = () => { $('win').style.display = 'none'; };
 $('bShare').onclick = async () => { try { await navigator.clipboard.writeText(t('shareText', fmtTime(game.wonAt))); toast(t('copied')); } catch (e) {} };
 
 // ---------- tooltips ----------
@@ -945,7 +946,28 @@ document.addEventListener('mouseover', (e) => {
 // ---------- UI ----------
 let toastTimer = 0, bannerTimer = 0;
 function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, ms || 1800); }
-function banner(a, b) { $('bannerA').textContent = a; $('bannerB').textContent = b; $('banner').style.opacity = 1; clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $('banner').style.opacity = 0, 2600); }
+function banner(a, b, ms) { $('bannerA').textContent = a; $('bannerB').textContent = b; $('banner').style.opacity = 1; clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $('banner').style.opacity = 0, ms || 2600); }
+// The game is cleared. No box over the board: the view draws back to where the diagonal lines of the Ulam spiral show best
+// (two pixels a number; with all 32 million on screen the primes are an even grain), with a few lines of text that fade. The time (and the button to copy it) stays in the header.
+function showWon(now) {
+  $('won').style.display = 'flex';
+  $('winTime').textContent = t('winTime', fmtTime(game.wonAt));
+  if (!now) return;
+  banner(`π(${fmt(P.N)}) = ${fmt(game.TOTAL_PRIMES)}`, t('thanks') + '\n' + t('winTime', fmtTime(game.wonAt)), 9000);
+  SFX.finale();
+  camTo = layout === 0 ? { x: 0.5, y: 0.5, scale: 2 * dpr } : { x: cam.x, y: cam.y, scale: 2 * dpr };
+  if (!seenCards.includes('pix')) seenCards.push('pix');
+  setTimeout(() => firstCard('ulam'), 6000);
+}
+// a slow move of the view to camTo; any drag or scroll takes the view back
+let camTo = null;
+function stepCam(dt) {
+  if (!camTo) return;
+  const k = 1 - Math.exp(-dt * 1.2);
+  cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k;
+  cam.scale *= Math.pow(camTo.scale / cam.scale, k);
+  if (Math.abs(Math.log(camTo.scale / cam.scale)) < 0.002) { Object.assign(cam, camTo); camTo = null; }
+}
 function log(msg, cls) {
   const t = $('ticker'), d = document.createElement('div');
   d.textContent = msg; if (cls) d.className = cls;
@@ -1000,7 +1022,7 @@ game.onEvent = (type, d) => {
     case 'proved': addFlash(d.n, 0); SFX.sparkle(); break;
     case 'sieve': SFX.note(d.p, d.auto); break;
     case 'ready': if (game.sieveOn() && !game.up.autoSieve) { SFX.ready(d.p); if (d.p >= 3) setTimeout(() => firstCard('p2'), 600); } break;
-    case 'stageComplete': SFX.fanfare(); break;
+    case 'stageComplete': if (d.stage < game.STAGES.length - 1) SFX.fanfare(); break; // the last stage ends in the finale instead
     case 'stage':
       { const fresh = game.UPGRADES.filter(u => u.unlock(game) && !unlockedSeen.has(u.id)); fresh.forEach(u => unlockedSeen.add(u.id));
         banner(`π(${fmt(d.from)}) = ${fmt(game.prevStagePrimes())}`, '');
@@ -1009,7 +1031,7 @@ game.onEvent = (type, d) => {
       setTimeout(fitStage, 400);
       if (d.stage === 1) setTimeout(() => firstCard('rules'), 3000); // once the first stage is done, and the stage banner has gone
       break;
-    case 'win': $('winTime').textContent = t('winTime', fmtTime(game.wonAt)); $('win').style.display = 'flex'; SFX.fanfare(); break;
+    case 'win': showWon(true); break;
   }
 };
 
@@ -1138,7 +1160,7 @@ let last = performance.now(), uiT = 0;
 function frame(t) {
   const dt = Math.min(0.25, (t - last) / 1000); last = t;
   spawnBudget = 10; flashBudget = 160;
-  game.tick(dt);
+  game.tick(dt); stepCam(dt);
   upload(); render(); drawOverlay(dt);
   uiT += dt; if (uiT > 0.1) { refresh(uiT); uiT = 0; }
   requestAnimationFrame(frame);
@@ -1153,7 +1175,7 @@ resize();
   firstRun();
   fitStage();
   refresh();
-  if (game.won) $('winTime').textContent = t('winTime', fmtTime(game.wonAt));
+  if (game.won) showWon(false);
   requestAnimationFrame(frame);
 })();
 })();

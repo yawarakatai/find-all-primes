@@ -48,3 +48,7 @@ Two sounds had no limit on how often they start:
 Now the machines' special primes share one run of bells and one ticker line every half second, the automatic sieve's notes are held to one every 150 ms, and a limiter sits before the output so that anything else that piles up cannot clip. What the hand does always sounds.
 
 Measured in headless Chromium by counting the oscillators started in one frame: 300 twins found by machines 1,802 → 8; 50 palindromes 400 → 0 (inside the same half second); 200 primes put in by the automatic sieve 400 → 2; one prime put in by a click 2 → 2. Not listened to.
+
+## Clearing the game (2026-12-05)
+
+Clearing the game played the same six bells as clearing a stage. It now has a finale of its own: the whole progression once through (C – Am – F – G – C), each chord a run of six bells over a bass note, then the home chord held over two octaves for about four seconds; 80 oscillators against the 12 of a stage. The last stage no longer plays the stage fanfare first. Not listened to.
