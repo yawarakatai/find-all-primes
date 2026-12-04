@@ -30,54 +30,91 @@ All of them hold instead of clicking once holding is faster (capped at 30 hits/s
 
 These are guesses about people, not measurements. No play by a real first-time player has been recorded yet, so the absolute times are uncalibrated; trust the differences between runs more than the minutes.
 
+## Direction
+
+Decided by the author on 2026-12-04: **the hand leads the early game and then hands over.** From the middle of the game the player's manual job is the sieve, not trial division. The hand is not tuned to keep earning later; "What the hand can still do" below says why it could not.
+
 ## Targets
 
 Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 
 | target | value | why |
 | --- | --- | --- |
-| whole game, `casual` | 40–60 min | The game is free, so it should be finished in one sitting; it autosaves, so a break is not fatal. The game as it stood took 50 min, and nothing said that was wrong, so the length is kept and the shape is what gets tuned. |
+| whole game, `casual` | 40–60 min | The game is free, so it should be finished in one sitting; it autosaves, so a break is not fatal. |
 | whole game, `mash` / `target` | 25–45 min | A fast player should not finish in half the time of a slow one. |
 | longest time with nothing to buy | ≤ 1.0 min | Purchases are the heartbeat of the game. |
 | a stage against the one before | ≤ ×1.6 | Stages should lengthen smoothly, not in jumps. Not applied to stages 0–1, which are over in seconds. |
+| a new kind of machine | ≥ 50 % of the trial division by the end of the stage after it appears | A calculator or an electronic computer should be the strongest thing of its era. |
 
-## Where the game stands (2026-12-04)
+## Where the game stands (2026-12-04, after the first tuning)
 
-`casual`, 50.4 min. Stages are numbered from 0, as in `g.stage`.
+`casual`, 41.4 min. Stages are numbered from 0, as in `g.stage`.
 
-| stage | limit | min | longest wait | primes by hand | by computers | by sieve | pt by hand |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 0 | 25 | 0.4 | 0.3 | 100 % | | | 100 % |
-| 1 | 81 | 1.1 | 1.0 | 100 % | | | 100 % |
-| 2 | 169 | 0.6 | 0.2 | 100 % | | | 100 % |
-| 3 | 529 | 2.1 | 1.2 | 100 % | | | 100 % |
-| 4 | 1,521 | 3.7 | 0.8 | 57 % | 43 % | | 51 % |
-| 5 | 4,225 | 3.8 | 0.7 | 26 % | 74 % | | 18 % |
-| 6 | 11,881 | 4.4 | 0.8 | 11 % | 89 % | | 7 % |
-| 7 | 32,761 | 5.9 | 0.8 | 4 % | 39 % | 57 % | 6 % |
-| 8 | 91,809 | 5.8 | 0.9 | 1 % | 25 % | 75 % | 1 % |
-| 9 | 255,025 | 4.4 | 0.7 | 0 % | 11 % | 89 % | 0 % |
-| 10 | 714,025 | 5.5 | 0.6 | 0 % | 13 % | 87 % | 0 % |
-| 11 | 1,990,921 | 5.4 | 0.4 | 0 % | 55 % | 45 % | 0 % |
-| 12 | 5,555,449 | 5.6 | 0.7 | 0 % | 93 % | 7 % | 0 % |
-| 13 | 15,485,863 | 1.7 | 0.7 | 0 % | 25 % | 75 % | 0 % |
+| stage | limit | min | longest wait | primes by hand | by computers | by sieve | pt by hand | trial division: people / calculators / electronic |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 25 | 0.2 | 0.1 | 100 % | | | 100 % | |
+| 1 | 81 | 0.8 | 0.3 | 100 % | | | 100 % | |
+| 2 | 225 | 0.7 | 0.2 | 100 % | | | 100 % | |
+| 3 | 529 | 1.1 | 0.3 | 100 % | | | 100 % | |
+| 4 | 1,521 | 2.3 | 0.4 | 70 % | 30 % | | 62 % | 100 / 0 / 0 |
+| 5 | 4,225 | 3.5 | 0.5 | 38 % | 62 % | | 28 % | 100 / 0 / 0 |
+| 6 | 11,881 | 4.5 | 0.7 | 18 % | 82 % | | 11 % | 100 / 0 / 0 |
+| 7 | 32,761 | 5.4 | 0.8 | 6 % | 38 % | 56 % | 9 % | 100 / 0 / 0 |
+| 8 | 91,809 | 3.9 | 0.8 | 1 % | 27 % | 72 % | 2 % | 31 / 69 / 0 |
+| 9 | 255,025 | 3.7 | 0.7 | 0 % | 15 % | 85 % | 0 % | 20 / 80 / 0 |
+| 10 | 714,025 | 5.3 | 0.8 | 0 % | 14 % | 86 % | 0 % | 15 / 85 / 0 |
+| 11 | 1,990,921 | 3.6 | 1.0 | 0 % | 74 % | 26 % | 0 % | 0 / 4 / 96 |
+| 12 | 5,555,449 | 4.5 | 0.8 | 0 % | 100 % | 0 % | 0 % | 0 / 3 / 96 |
+| 13 | 15,485,863 | 1.7 | 0.7 | 0 % | 15 % | 85 % | 0 % | 0 / 4 / 96 |
 
-`mash` clears in 39.6 min and `target` in 37.4 min.
-Levels at the end (`casual`): hand 30/30, helper 44/120, helperSpeed 24/25, machine 16/60, eniac 5/30, sieveTool 9/40.
+`mash` clears in 30.5 min and `target` in 28.4 min.
+Levels at the end (`casual`): hand 30/30, helper 44/120, helperSpeed 8/8, machine 15/60, eniac 4/30, sieveTool 10/40.
 
-### What the numbers say
+Still off target: stage 4 takes ×2.2 the stage before (`casual`; ×2.3–2.7 for the fast bots, which are also over at stages 3 and 5). See "Undecided".
 
-1. **The hand stops mattering a third of the way in.** By stage 6 (from about 12 min) the hand earns 7 % of the points, in stage 8 (from about 22 min) 1 %, and after that nothing.
-   The sweep agrees: the price of `hand`, and the chain bonus (`rate.chainStep`, `rate.chainMax`), move the total by 0.0–0.7 min.
-   The bots still buy all 30 levels of `hand`, because it is cheap, not because it helps.
-2. **Training is the whole economy.** Moving `rate.helperSpeed` from 1.5 to 1.4 or 1.625 moves the total by about 15 min; its price growth by about 12 min. Nothing else moves it by more than 4.5 min.
-   A computer trained to level 22 does 1.5²² ≈ 7,500 divisions a second, against 1,000 for an electronic computer and 10 for a calculator, so `machine` and `eniac` change nothing: every number of theirs moves the total by 0.4 min or less.
-3. **The start is uneven.** Stages 1 and 3 are humps (1.1 and 2.1 min) around a short stage 2 (0.6 min), because stage 2 is a smaller step (81 → 169 is ×2.1; the others are about ×3). The two longest waits of the game are in stages 1 and 3, in the first four minutes.
-4. **Playing well saves little.** `target` beats `mash` by 6 %.
-5. **The end is short.** The last stage takes 1.7 min after three of about 5.5.
-6. The sieve a stage earlier (`up.sieve.stage` 6) makes the game 3.3 min *longer*, because sieved primes earn nothing and the bots move 60 % of the computers to it at once. This may be the bots' fixed share more than the game.
+Known and left alone:
 
-### What the hand can still do (2026-12-04)
+- The game is 9 min shorter than before (50.4 → 41.4 for `casual`), at the low end of its target. About 3 min of that is the start, the rest is machines earning more. Lengthening it was tried only through prices, and every way tried brought a wait over a minute back.
+- Stages 8 and 9 are shorter than stage 7, and for the fast bots stage 9 takes under 2 min: the calculators and the segmented sieve each make the next stage quick. The same dip was there before.
+- In stages 11–12 `casual` proves almost everything by trial division, because the electronic computers outrun a sieve that is clicked every 5 s. The fast bots still sieve 63–97 %.
+- The last stage is short (1.7 min).
+- Playing well saves little: `target` beats `mash` by 7 %.
+- The sieve a stage earlier (`up.sieve.stage` 6) makes the game 3.2 min *longer*, because sieved primes earn nothing and the bots move 60 % of the computers to it at once. This may be the bots' fixed share more than the game.
+- `rate.helperSpeed` is still the most sensitive number (1.4 or 1.625 moves the total by about 8 min, before: 15), since it now multiplies the machines too. Its price growth moves it by about 2 min (before: 12).
+
+## The first tuning (2026-12-04)
+
+What was wrong, measured before the change (`casual`, 50.4 min):
+
+1. **The start was uneven.** Stages 1 and 3 were humps (1.1 and 2.1 min) around a short stage 2 (0.6 min), and the two longest waits of the game (1.0 and 1.2 min) were in those two stages, in the first four minutes. `hand` was the only thing on sale and its price doubled each level; stage 3 was the only early stage with nothing new; stage 2 was a smaller step than the others (81 → 169 is ×2.1, the rest about ×2.8).
+2. **Training was the whole economy, and the machines were decoration.** A computer trained to level 22 did 1.5²² ≈ 7,500 divisions a second, against 1,000 for an electronic computer and 10 for a calculator. People did at least 94 % of the trial division in every stage; no number of `machine` or `eniac` moved the total by more than 0.4 min, while `rate.helperSpeed` moved it by 15.
+3. The hand earned 7 % of the points by stage 6 (from about 12 min) and nothing after stage 8.
+
+What was changed:
+
+| change | before | after | why |
+| --- | --- | --- | --- |
+| `hand` price growth | ×2.0 | ×1.5 | More levels within reach early, so no wait at the start. |
+| `table` | stage 5, 40,000 pt | stage 3, 8,000 pt | Stage 3 had nothing new. |
+| stage 2 | 169 (13²) | 225 (15²) | The steps are now ×3.2, ×2.8, ×2.4, ×2.9 instead of ×3.2, ×2.1, ×3.1, ×2.9. |
+| what a machine is worth | 10 / 1,000 untrained computers | 10 / 1,000 computers as trained as yours | The description ("1台で計算手10人分") is now true at every moment, and a machine can never be outgrown by training. This is a change of rule, not only of numbers. |
+| `helperSpeed` levels | 25 | 8 | Training now multiplies the machines as well, so it has to end; 8 levels (×25.6) are bought by stage 7, just before the calculators appear. |
+| `machine` first price | 5e6 | 1e7 | Stage 8 was too quick once a calculator was worth 256 divisions a second. |
+| `eniac` price | 5e9, ×3 | 2e9, ×5 | The first one within reach when stage 11 opens (the wait there was 1.2 min), later ones dearer so stages 11–12 are not over at once. |
+| `sieveTool` first price | 120,000 | 60,000 | With training finished in stage 7 there was a 1.0 min wait there. |
+
+Effect (`casual`): the longest wait in stages 0–3 went from 1.2 to 0.3 min; calculators do 69–85 % of the trial division in stages 8–10 and electronic computers 96 % from stage 11; the hand earns 62 % of the points in stage 4 (before: 51 %), 28 % in stage 5 (18 %) and 11 % in stage 6 (7 %).
+The calculators still move the total time little (a stage later: +0.6 min), because the sieve does most of the proving in their stages; the electronic computers now move it a lot (a stage later: +4.8 min).
+
+Tried and dropped:
+
+- `helperSpeed` with 7 levels: 45 min, but a 1.5 min wait in stage 7. With 6: a 2.1 min wait. With 10: 36 min.
+- `helperSpeed` price growth ×2.6 or ×3 to spread the 8 levels out: stages 6–7 swell to 6–7 min.
+- Stage 3 at 625 instead of 529: the jump only moves from stage 4 to stage 3 (×2.0).
+- `rate.sieve` 3 or `sieveTool` price growth ×4 for stage 7: they work, but the whole game drops below 40 min.
+- `machine` price growth ×2.6–3 and `eniac` at 3e9 ×6 to lengthen the end: 44 min, with waits of 1.1–1.5 min.
+
+### What the hand can still do (2026-12-04, before the tuning)
 
 Asked: even if the hand were made to matter, could a player go and collect primes by hand from the middle of the game on? Measured with `casual`:
 
@@ -106,11 +143,16 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - Moving the numbers into tables did not change the game: the previous `analyze.js` reported 42.3 min (`mash`) and 40.1 min (`target`) before and after.
 - **The bots' long press was slower than the game's.** They hit as a hold, which `g.handReady` limits by `g.elapsed`, and that only advances once a tick (0.1 s). Measured over 10 s: hand Lv.6 delivered 4.0 hits/s of 7, Lv.12 10.0 of 13, Lv.20 10.0 of 21. Both tools now keep their own time and hit as a click, and throw if a hit is refused. `mash` went from 42.3 to 39.6 min and `target` from 40.1 to 37.4, so every earlier report undervalued the hand.
 - The parallel sweep gives the same table as the sequential one it replaced (which took 6 min).
-- Not verified: the page was not opened in a browser after the change to `logic.js`. It uses `u.unlock`, `u.max`, `u.cat` and `game.cost`, which are unchanged.
+- The tuning was first tried on a copy with the numbers given on the command line; the game with the numbers written in gives the same report (41.4 / 30.5 / 28.4 min).
+- The new target for machines catches the old fault: with a machine worth a tenth as much (`rate.machine=1 rate.eniac=10`) the report marks both.
+- A save with `helperSpeed` above the new maximum loads with it at the maximum (checked in Node: 22 → 8).
+- The page's "appears at stage N" hint was a second copy of the stage numbers; it now reads them from the table.
+- Not verified: the page was not opened in a browser (none is installed here). Its script passes `node --check`, and the upgrade fields it reads (`unlock`, `max`, `cat`, `stage`, `game.cost`) were checked in Node.
 
 ## Undecided
 
-- **How long the hand should matter.** The game was first meant to automate early; since then clicking became satisfying and the prime collections were added, so there are more reasons to play by hand, but the numbers still take the hand out by stage 8, less than half way through. Volume is ruled out (see "What the hand can still do"). What is open is whether the hand gets a job in the middle of the game that does not depend on volume, such as picking out the named special primes, or simply hands over to the sieve. No target is checked for it.
-- Whether machines and electronic computers should be the strongest things in their era. Today they are decoration.
+- **The stage-against-the-one-before target.** Each early stage is ×2.8 the size of the last and they take one or two minutes, so ×1.6 may be asking too much there; the long waits it was meant to catch are gone. Either the target should start later (say from stage 5), or the early stage sizes should be redrawn.
+- Whether 41 min is too short. If it is, the lever that does not bring waits back has not been found yet.
+- Whether the electronic computers should outrun the sieve in stages 11–12 for a slow player.
 - The target values themselves are first guesses.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.

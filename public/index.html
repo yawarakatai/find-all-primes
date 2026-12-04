@@ -1049,8 +1049,7 @@ function refresh(dt) {
     const lv = game.up[u.id], maxed = lv >= u.max;
     el.classList.toggle('maxed', maxed);
     const [uname, udesc] = STR[lang].up[u.id];
-    const hv = ({ odd: 2, sqrt: 3, table: 6, helper: 5, helperSpeed: 5, sieve: 8, sieveTool: 8, machine: 9, segment: 10, mr: 11, eniac: 12, autoSieve: 'final' })[u.id] || 3;
-    const hint = typeof hv === 'number' ? t('hintStage', hv) : t('hint.' + hv);
+    const hint = u.stage === game.STAGES.length - 1 ? t('hint.final') : t('hintStage', u.stage + 1); // stages are shown from 1
     el.querySelector('.t span').textContent = locked ? '???' : uname + (u.max > 1 ? ` Lv.${lv}` : lv ? t('owned') : '');
     el.querySelector('.t span:last-child').textContent = locked ? '' : maxed ? (u.max > 1 ? 'MAX' : '✓') : fmtPt(game.cost(u.id)) + ' pt';
     const need = !locked && game.needs(u.id);

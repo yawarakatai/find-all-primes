@@ -14,6 +14,7 @@ const TARGET = {
   total: { casual: [40, 60], mash: [25, 45], target: [25, 45] }, // the whole game
   wait: 1.0, // longest time with nothing to buy
   stageRatio: 1.6, // a stage takes at most this many times the one before it
+  newest: 0.5, // a new kind of machine does at least this share of the trial division by the end of the stage after it appears
 };
 
 // cps: clicks a second by hand; once holding is faster than that, the bot holds instead
@@ -32,6 +33,7 @@ const GIVE_UP = 3 * 3600;
 function play(profile, tune = {}) {
   const pr = PROFILES[profile];
   const g = P.createGame(tune);
+  const rates = { ...P.RATES, ...tune.rate };
   // seconds of holding it takes to prove the largest prime of the stage, with what the player has when the stage opens
   const handSec = () => { let n = g.limit; while (T.spf[n] !== 0) n--; return g.remainingFor(n) / Math.min(HOLD_MAX, g.handRate()); };
   const newStage = () => ({ limit: g.limit, start: g.elapsed, time: 0, handSec: handSec(), buys: [], primes: { hand: 0, helper: 0, sieve: 0 }, pts: { hand: 0, helper: 0, sieve: 0 } });
@@ -39,7 +41,14 @@ function play(profile, tune = {}) {
   let st = newStage();
   g.onEvent = (t, d) => {
     if (t === 'prime') { st.primes[d.src]++; st.pts[d.src] += d.gain; }
-    else if (t === 'stage' || t === 'win') { st.time = g.elapsed - st.start; stages.push(st); st = newStage(); }
+    else if (t === 'stage' || t === 'win') {
+      st.time = g.elapsed - st.start;
+      // divisions a second each kind of worker gives to trial division as the stage ends (the set bonus is the same for all, so left out)
+      st.levels = { ...g.up };
+      const each = Math.pow(rates.helperSpeed, g.up.helperSpeed);
+      st.power = { people: g.helpers.length * each, machine: g.up.machine * rates.machine * each, eniac: g.up.eniac * rates.eniac * each };
+      stages.push(st); st = newStage();
+    }
   };
   const dt = 0.1;
   let cur = 2, acc = 0, sieveClock = 0, shopClock = 0;
@@ -124,6 +133,20 @@ function report(profile, tune) {
       + (notes.length ? `   ← ${notes.join(', ')}` : ''));
     for (const x of notes) off.push(`stage ${i}: ${x}`);
   });
+  console.log('as each stage ends  hand  people (on trial)  training  machines  electronic   divisions/s  people  machines  electronic');
+  r.stages.forEach((s, i) => {
+    const L = s.levels, w = s.power, all = w.people + w.machine + w.eniac;
+    if (!all) return;
+    console.log(`${String(i).padStart(5)} ${String(L.hand).padStart(17)} ${String(L.helper).padStart(8)} ${('(' + Math.round(w.people / Math.pow((tune.rate && tune.rate.helperSpeed) || P.RATES.helperSpeed, L.helperSpeed)) + ')').padStart(10)} ${String(L.helperSpeed).padStart(9)} ${String(L.machine).padStart(9)} ${String(L.eniac).padStart(11)}`
+      + `   ${all.toExponential(1).padStart(11)}   ${pct(w.people, all)}      ${pct(w.machine, all)}        ${pct(w.eniac, all)}`);
+  });
+  for (const id of ['machine', 'eniac']) {
+    const at = ((tune.up && tune.up[id] && tune.up[id].stage) ?? P.UPGRADES.find(u => u.id === id).stage) + 1;
+    const w = r.stages[at] && r.stages[at].power;
+    if (!w) continue;
+    const share = w[id] / (w.people + w.machine + w.eniac);
+    if (share < TARGET.newest) { console.log(`← ${id} does ${Math.round(100 * share)}% of the trial division as stage ${at} ends`); off.push(`${id} share`); }
+  }
   console.log('first bought (min): ' + Object.entries(r.first).map(([k, v]) => `${k} ${f1(min(v))}`).join(', '));
   console.log('levels at the end: ' + levels(r.levels));
   console.log(off.length ? `off target: ${off.length}` : 'on target');
@@ -221,5 +244,6 @@ function main() {
   for (const p of names.length ? names : Object.keys(PROFILES)) off += report(p, tune);
   process.exitCode = off ? 1 : 0;
 }
-if (isMainThread) main();
-else parentPort.on('message', (job) => parentPort.postMessage(play(job.profile, job.tune)));
+if (!isMainThread) parentPort.on('message', (job) => parentPort.postMessage(play(job.profile, job.tune)));
+else if (require.main === module) main();
+module.exports = { play, playAll, setKnob, PROFILES, TARGET };

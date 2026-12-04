@@ -5,9 +5,8 @@ const Pi3M = (function () {
   const TEX_H = Math.ceil(N / TEX_W);
   const SQRT_LIMIT = 3935; // floor(√N)
   const SIDE = 3937, HALF = 1968; // 3937² ≥ N: the spiral and the grid both fit in 3937 × 3937
-  // odd squares (the spiral closes into a square), about ×3 apart
-  // each stage is an odd square (the spiral closes into a square) whose side grows by the same factor, ≈ 1.64 (so the area by ≈ 2.7)
-  const STAGES = [25, 81, 169, 529, 1521, 4225, 11881, 32761, 91809, 255025, 714025, 1990921, 5555449, N];
+  // each stage is an odd square (the spiral closes into a square) whose side grows by about the same factor, ≈ 1.67 (so the area by ≈ 2.8)
+  const STAGES = [25, 81, 225, 529, 1521, 4225, 11881, 32761, 91809, 255025, 714025, 1990921, 5555449, N];
   const STAGE_BONUS = STAGES.map(() => 0);
   const ST = { UNKNOWN: 0, COMPOSITE: 1, ONE: 2, PRIME: 3, FAKE: 4, PROBABLE: 5, SIEVE: 6 };
 
@@ -92,23 +91,23 @@ const Pi3M = (function () {
   // stage: everything new appears when a stage begins (0 = the start). Hidden until then, except the next one in the list, shown as ??? with its hint.
   // req = must own that one first
   const UPGRADES = [
-    { id: 'hand', cat: 'hand', base: 10, mult: 2.0, max: 30, stage: 0 },
+    { id: 'hand', cat: 'hand', base: 10, mult: 1.5, max: 30, stage: 0 },
     { id: 'odd', cat: 'idea', base: 150, mult: 1, max: 1, stage: 1 },
     { id: 'sqrt', cat: 'idea', base: 600, mult: 1, max: 1, stage: 2 },
-    { id: 'table', cat: 'idea', base: 40000, mult: 1, max: 1, stage: 5 },
+    { id: 'table', cat: 'idea', base: 8000, mult: 1, max: 1, stage: 3 },
     { id: 'segment', cat: 'idea', base: 3e7, mult: 1, max: 1, stage: 9 },
     { id: 'mr', cat: 'idea', base: 3e8, mult: 1, max: 1, stage: 10 },
     { id: 'helper', cat: 'helper', base: 1500, mult: 1.6, max: 120, stage: 4 },
-    { id: 'helperSpeed', cat: 'helper', base: 15000, mult: 2.2, max: 25, req: 'helper', stage: 4 },
-    { id: 'machine', cat: 'helper', base: 5e6, mult: 2.2, max: 60, stage: 8 },
-    { id: 'eniac', cat: 'helper', base: 5e9, mult: 3, max: 30, stage: 11 },
+    { id: 'helperSpeed', cat: 'helper', base: 15000, mult: 2.2, max: 8, req: 'helper', stage: 4 },
+    { id: 'machine', cat: 'helper', base: 1e7, mult: 2.2, max: 60, stage: 8 },
+    { id: 'eniac', cat: 'helper', base: 2e9, mult: 5, max: 30, stage: 11 },
     { id: 'sieve', cat: 'sieve', base: 150000, mult: 1, max: 1, stage: 7 },
-    { id: 'sieveTool', cat: 'sieve', base: 120000, mult: 6, max: 40, req: 'sieve', stage: 7 },
+    { id: 'sieveTool', cat: 'sieve', base: 60000, mult: 6, max: 40, req: 'sieve', stage: 7 },
     { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, stage: STAGES.length - 1 },
   ];
   const RATES = {
     helperSpeed: 1.5, // each level of training multiplies a computer's speed by this
-    machine: 10, eniac: 1000, // machines are not trained: divisions a second, in untrained computers
+    machine: 10, eniac: 1000, // how many of your computers one machine is worth, trained as they are
     sieve: 2, sieveTool: 2, segment: 4, // numbers a second for each computer on the sieve; ×sieveTool for each level, ×segment once segmented
     chainStep: 0.1, chainMax: 3, // primes found by hand in a row: each one adds chainStep to the multiplier, up to chainMax
   };
@@ -496,9 +495,10 @@ const Pi3M = (function () {
         }
       };
       if (g.helpers.length) work(g.helpers, g.helperRate());
-      // machines are not trained: a calculator always works like R.machine untrained computers, an electronic computer like R.eniac
-      if (g.mSlots.length) work(g.mSlots, R.machine * setBoost('palindrome'));
-      if (g.eSlots.length) work(g.eSlots, R.eniac * setBoost('palindrome'));
+      // A machine is worth a fixed number of computers as they are now, training included. When it was worth that many
+      // untrained ones, training alone outgrew both machines within a few levels and they did under 6 % of the work (BALANCE.md).
+      if (g.mSlots.length) work(g.mSlots, R.machine * g.helperRate());
+      if (g.eSlots.length) work(g.eSlots, R.eniac * g.helperRate());
       if (g.clearing) return;
       stepWaves(dt);
       if (g.proofDirty && g.sieveOn()) updateProof();
@@ -523,6 +523,7 @@ const Pi3M = (function () {
     g.load = (s) => {
       if (!s || s.v !== 11 || !s.state || s.state.length !== g.state.length) return false;
       g.state.set(s.state); g.points = s.points; Object.assign(g.up, s.up);
+      for (const u of ups) g.up[u.id] = Math.min(g.up[u.id], u.max); // a save from before a maximum was lowered
       g.fakes = s.fakes || 0; g.elapsed = s.elapsed || 0; g.won = !!s.won; g.wonAt = s.wonAt || 0;
       g.stage = s.stage || 0; g.limit = STAGES[g.stage]; g.proven = s.proven || 1;
       g.nextMul.set(s.nextMul || []); g.helperCursor = s.helperCursor || 2;
