@@ -10,6 +10,7 @@ node analyze.js                       every bot against the targets (about 10 s)
 node analyze.js casual                one bot
 node analyze.js up.helper.base=3000   the same with a number changed, without editing logic.js
 node analyze.js sweep [profile]       every number a little lower and higher, one at a time (about 45 s on 16 cores)
+node sim.js                           one greedy bot with its purchases in order; also checks the layouts and the table of primes
 ```
 
 The numbers are the two tables at the top of `public/logic.js` (`UPGRADES`, `RATES`), named `up.<id>.<base|mult|max|stage>` and `rate.<name>`.
@@ -27,6 +28,8 @@ A sweep is still jumpy: the bots buy the cheapest thing, and a small change can 
 | `casual` | 3 clicks/s, every number in order | plays 15 s of every 20, looks at the shop and the sieve every 5 s |
 
 All of them hold instead of clicking once holding is faster (capped at 30 hits/s, the page's limit), buy the cheapest thing they can afford, and keep 60 % of the computers on the sieve.
+
+How often a bot looks at the sieve decides the late game, because each look can only add the one prime that has just become ready: `casual` clears in 49.9, 39.8 or 35.9 min when it looks every 5, 2 or 1 s (measured with the automatic sieve in the last stage only). A person clicks chips in bursts, which no bot models.
 
 These are guesses about people, not measurements. No play by a real first-time player has been recorded yet, so the absolute times are uncalibrated; trust the differences between runs more than the minutes.
 
@@ -46,9 +49,9 @@ Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 | a stage against the one before | ≤ ×1.6 | Stages should lengthen smoothly, not in jumps. Not applied to stages 0–1, which are over in seconds. |
 | a new kind of machine | ≥ 50 % of the trial division by the end of the stage after it appears | A calculator or an electronic computer should be the strongest thing of its era. |
 
-## Where the game stands (2026-12-04, after the first tuning)
+## Where the game stands (2026-12-04, limit at the 2,000,000th prime)
 
-`casual`, 41.4 min. Stages are numbered from 0, as in `g.stage`.
+`casual`, 42.6 min. Stages are numbered from 0, as in `g.stage`.
 
 | stage | limit | min | longest wait | primes by hand | by computers | by sieve | pt by hand | trial division: people / calculators / electronic |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -65,19 +68,20 @@ Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 | 10 | 714,025 | 5.3 | 0.8 | 0 % | 14 % | 86 % | 0 % | 15 / 85 / 0 |
 | 11 | 1,990,921 | 3.6 | 1.0 | 0 % | 74 % | 26 % | 0 % | 0 / 4 / 96 |
 | 12 | 5,555,449 | 4.5 | 0.8 | 0 % | 100 % | 0 % | 0 % | 0 / 3 / 96 |
-| 13 | 15,485,863 | 1.7 | 0.7 | 0 % | 15 % | 85 % | 0 % | 0 / 4 / 96 |
+| 13 | 15,499,969 | 1.7 | 0.7 | 0 % | 15 % | 85 % | 0 % | 0 / 4 / 96 |
+| 14 | 32,452,843 | 1.3 | 0.5 | 0 % | 11 % | 89 % | 0 % | 0 / 3 / 97 |
 
-`mash` clears in 30.5 min and `target` in 28.4 min.
-Levels at the end (`casual`): hand 30/30, helper 44/120, helperSpeed 8/8, machine 15/60, eniac 4/30, sieveTool 10/40.
+`mash` clears in 31.7 min and `target` in 29.6 min.
+Levels at the end (`casual`): hand 30/30, helper 46/120, helperSpeed 8/8, machine 16/60, eniac 5/30, sieveTool 10/40.
 
 Still off target: stage 4 takes ×2.2 the stage before (`casual`; ×2.3–2.7 for the fast bots, which are also over at stages 3 and 5). See "Undecided".
 
 Known and left alone:
 
-- The game is 9 min shorter than before (50.4 → 41.4 for `casual`), at the low end of its target. About 3 min of that is the start, the rest is machines earning more. Lengthening it was tried only through prices, and every way tried brought a wait over a minute back.
+- The first tuning made the game 9 min shorter (50.4 → 41.4 for `casual`), at the low end of its target. About 3 min of that is the start, the rest is machines earning more. Lengthening it was tried only through prices, and every way tried brought a wait over a minute back.
 - Stages 8 and 9 are shorter than stage 7, and for the fast bots stage 9 takes under 2 min: the calculators and the segmented sieve each make the next stage quick. The same dip was there before.
 - In stages 11–12 `casual` proves almost everything by trial division, because the electronic computers outrun a sieve that is clicked every 5 s. The fast bots still sieve 63–97 %.
-- The last stage is short (1.7 min).
+- The last two stages are short (1.7 and 1.3 min): both run on the automatic sieve.
 - Playing well saves little: `target` beats `mash` by 7 %.
 - The sieve a stage earlier (`up.sieve.stage` 6) makes the game 3.2 min *longer*, because sieved primes earn nothing and the bots move 60 % of the computers to it at once. This may be the bots' fixed share more than the game.
 - `rate.helperSpeed` is still the most sensitive number (1.4 or 1.625 moves the total by about 8 min, before: 15), since it now multiplies the machines too. Its price growth moves it by about 2 min (before: 12).
@@ -114,6 +118,15 @@ Tried and dropped:
 - `rate.sieve` 3 or `sieveTool` price growth ×4 for stage 7: they work, but the whole game drops below 40 min.
 - `machine` price growth ×2.6–3 and `eniac` at 3e9 ×6 to lengthen the end: 44 min, with waits of 1.1–1.5 min.
 
+## The limit raised (2026-12-04)
+
+The limit went from the 1,000,000th prime (15,485,863) to the 2,000,000th (32,452,843); `LIMIT.md` has the technical side. For the balance it means one more stage:
+
+- The old last stage became stage 13 at 3937² = 15,499,969, an odd square like the others, and the new last stage 14 runs to the limit (×2.1 in size, where the others are ×2.8).
+- **`autoSieve` stays at stage 13 and so covers the last two stages.** In the last stage only, stage 13 took `casual` 8.1 min with a 1.8 min wait (`mash`: 4.8 min), because it then needs 196 primes clicked into the sieve one after another; the game had already judged 127 (stage 12) the most to ask by hand.
+- So the game is only 1.2 min longer (41.4 → 42.6 for `casual`). The 45 min expected from one more stage did not come: an automatic stage of this size takes little over a minute.
+- Tried for stage 13 without the automatic sieve: `eniac` price growth ×3 or ×4 (6.2–7.2 min, waits of 1.5–1.7 min), and cheaper computers with it (the same).
+
 ### What the hand can still do (2026-12-04, before the tuning)
 
 Asked: even if the hand were made to matter, could a player go and collect primes by hand from the middle of the game on? Measured with `casual`:
@@ -147,12 +160,12 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - The new target for machines catches the old fault: with a machine worth a tenth as much (`rate.machine=1 rate.eniac=10`) the report marks both.
 - A save with `helperSpeed` above the new maximum loads with it at the maximum (checked in Node: 22 → 8).
 - The page's "appears at stage N" hint was a second copy of the stage numbers; it now reads them from the table.
-- Not verified: the page was not opened in a browser (none is installed here). Its script passes `node --check`, and the upgrade fields it reads (`unlock`, `max`, `cat`, `stage`, `game.cost`) were checked in Node.
+- The page was opened in headless Chromium (2026-12-04, after the limit was raised): it starts, plays to stage 6 through the debug handle, autosaves and comes back after a reload, with no console or WebGL error.
 
 ## Undecided
 
 - **The stage-against-the-one-before target.** Each early stage is ×2.8 the size of the last and they take one or two minutes, so ×1.6 may be asking too much there; the long waits it was meant to catch are gone. Either the target should start later (say from stage 5), or the early stage sizes should be redrawn.
-- Whether 41 min is too short. If it is, the lever that does not bring waits back has not been found yet.
+- Whether 43 min is too short, and what the last two stages should be. Raising the limit did not lengthen the game, and the lever that lengthens it without bringing waits back has not been found. Stage 13 could be made a stage of its own (something new to buy, or sieve clicks that come in batches) instead of a second automatic one.
 - Whether the electronic computers should outrun the sieve in stages 11–12 for a slow player.
 - The target values themselves are first guesses.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.

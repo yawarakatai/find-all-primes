@@ -1,12 +1,14 @@
-// π(10,000,000) — game logic (no DOM). Works in browser and Node.
+// π(32,452,843) — game logic (no DOM). Works in browser and Node.
 const Pi3M = (function () {
-  const N = 15485863; // the millionth prime: π(N) = 1,000,000
-  const TEX_W = 4096;
-  const TEX_H = Math.ceil(N / TEX_W);
-  const SQRT_LIMIT = 3935; // floor(√N)
-  const SIDE = 3937, HALF = 1968; // 3937² ≥ N: the spiral and the grid both fit in 3937 × 3937
+  const N = 32452843; // the 2,000,000th prime: π(N) = 2,000,000
+  // The state is one byte a number, and the page draws it from a texture holding TEX_C numbers in each texel (RGBA),
+  // so that the texture needs no larger a size than 4096, as before the limit was raised; that holds up to 67 million numbers.
+  const TEX_W = 4096, TEX_C = 4;
+  const TEX_H = Math.ceil(N / (TEX_W * TEX_C));
+  const SQRT_LIMIT = Math.floor(Math.sqrt(N));
+  const SIDE = Math.ceil(Math.sqrt(N)) | 1, HALF = SIDE >> 1; // the smallest odd square that holds N: the spiral and the grid both fit in SIDE × SIDE
   // each stage is an odd square (the spiral closes into a square) whose side grows by about the same factor, ≈ 1.67 (so the area by ≈ 2.8)
-  const STAGES = [25, 81, 225, 529, 1521, 4225, 11881, 32761, 91809, 255025, 714025, 1990921, 5555449, N];
+  const STAGES = [25, 81, 225, 529, 1521, 4225, 11881, 32761, 91809, 255025, 714025, 1990921, 5555449, 15499969, N];
   const STAGE_BONUS = STAGES.map(() => 0);
   const ST = { UNKNOWN: 0, COMPOSITE: 1, ONE: 2, PRIME: 3, FAKE: 4, PROBABLE: 5, SIEVE: 6 };
 
@@ -14,35 +16,44 @@ const Pi3M = (function () {
   let TRUTH = null;
   function truth() {
     if (TRUTH) return TRUTH;
-    const spf = new Uint16Array(N + 1); // smallest prime factor for composites, 0 for primes
-    const small = [];
-    for (let p = 2; p <= SQRT_LIMIT + 50; p++) {
-      if (spf[p] === 0) {
-        small.push(p);
-        if (p <= SQRT_LIMIT) for (let m = p * p; m <= N; m += p) if (spf[m] === 0) spf[m] = p;
-      }
+    // A sieve of one bit for each odd number: bit i stands for 2i + 1 and is set when that is composite.
+    // (A table of smallest prime factors, two bytes a number, took 30 times the memory.)
+    const half = (N + 1) >> 1, comp = new Uint8Array((half >> 3) + 1);
+    for (let i = 1; 2 * i + 1 <= SQRT_LIMIT; i++) {
+      if (comp[i >> 3] & (1 << (i & 7))) continue;
+      const p = 2 * i + 1;
+      for (let j = (p * p - 1) / 2; j < half; j += p) comp[j >> 3] |= 1 << (j & 7);
     }
-    const stagePrimes = STAGES.map(() => 0);
-    let count = 0, si = 0;
-    for (let n = 2; n <= N; n++) {
-      if (spf[n] === 0) count++;
-      if (n === STAGES[si]) stagePrimes[si++] = count;
-    }
-    const idx = new Int16Array(SQRT_LIMIT + 51).fill(-1);
-    small.forEach((p, i) => { idx[p] = i; });
-    // special primes (all ≤ N): small sets listed, palindromes computed; twins are checked on the fly
-    const isP = (n) => n >= 2 && n <= N && spf[n] === 0;
+    const isPrime = (n) => n === 2 || (n > 2 && n <= N && (n & 1) === 1 && !(comp[n >> 4] & (1 << ((n >> 1) & 7))));
+    const small = []; // the primes the sieve can use, and a few beyond √N
+    for (let p = 2; p <= SQRT_LIMIT + 50; p++) if (isPrime(p)) small.push(p);
+    // smallest prime factor of a composite, 0 for a prime; only needed now and then, to show a factor
+    const factor = (n) => { for (const p of small) { if (p * p > n) break; if (n % p === 0) return p; } return 0; };
+    // one pass over the primes: how many there are up to each stage's limit, the palindromes among them, and the twin pairs
+    // special primes (all ≤ N): small sets listed, palindromes found here; twins are checked on the fly in the game
     const special = {
       mersenne: [3, 7, 31, 127, 8191, 131071, 524287],
       fermat: [3, 5, 17, 257, 65537],
       fibonacci: [2, 3, 5, 13, 89, 233, 1597, 28657, 514229],
-      palindrome: [],
+      palindrome: [2],
     };
-    for (let n = 2; n <= N; n++) if (spf[n] === 0) { const t = String(n); if (t === t.split('').reverse().join('')) special.palindrome.push(n); }
-    let twinPairs = 0; for (let p = 3; p + 2 <= N; p += 2) if (isP(p) && isP(p + 2)) twinPairs++;
+    const stagePrimes = STAGES.map(() => 0);
+    let count = 1, si = 0, twinPairs = 0, last = 2; // 2 is counted; the loop takes the odd numbers
+    for (let n = 3; n <= N; n += 2) {
+      while (STAGES[si] < n) stagePrimes[si++] = count;
+      if (comp[n >> 4] & (1 << ((n >> 1) & 7))) continue;
+      count++;
+      if (n - last === 2) twinPairs++;
+      last = n;
+      let r = 0; for (let m = n; m > 0; m = (m - m % 10) / 10) r = r * 10 + m % 10;
+      if (r === n) special.palindrome.push(n);
+    }
+    while (si < STAGES.length) stagePrimes[si++] = count;
+    const idx = new Int16Array(SQRT_LIMIT + 51).fill(-1);
+    small.forEach((p, i) => { idx[p] = i; });
     const specialOf = new Map();
     for (const [k, list] of Object.entries(special)) for (const n of list) { if (!specialOf.has(n)) specialOf.set(n, []); specialOf.get(n).push(k); }
-    TRUTH = { spf, small, stagePrimes, total: count, idx, special, specialOf, twinPairs, isP };
+    TRUTH = { isPrime, factor, small, stagePrimes, total: count, idx, special, specialOf, twinPairs };
     return TRUTH;
   }
 
@@ -103,7 +114,7 @@ const Pi3M = (function () {
     { id: 'eniac', cat: 'helper', base: 2e9, mult: 5, max: 30, stage: 11 },
     { id: 'sieve', cat: 'sieve', base: 150000, mult: 1, max: 1, stage: 7 },
     { id: 'sieveTool', cat: 'sieve', base: 60000, mult: 6, max: 40, req: 'sieve', stage: 7 },
-    { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, stage: STAGES.length - 1 },
+    { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, stage: 13 }, // the last two stages: by hand, stage 13 alone would be 196 primes to click one after another
   ];
   const RATES = {
     helperSpeed: 1.5, // each level of training multiplies a computer's speed by this
@@ -125,7 +136,7 @@ const Pi3M = (function () {
     const R = { ...RATES, ...tune.rate };
     const g = {
       N, TEX_W, TEX_H, SQRT_LIMIT, ST, UPGRADES: ups, CATEGORIES, STAGES, TOTAL_PRIMES: T.total,
-      state: new Uint8Array(TEX_W * TEX_H),
+      state: new Uint8Array(TEX_W * TEX_C * TEX_H),
       points: 0, found: 0, probable: 0, fakes: 0, elapsed: 0, won: false, wonAt: 0,
       stage: 0, limit: STAGES[0],
       up: Object.fromEntries(ups.map(u => [u.id, 0])),
@@ -228,7 +239,7 @@ const Pi3M = (function () {
       const prev = g.state[n - 1];
       if (prev === ST.PROBABLE) {
         g.probable--; g.fakes++; setSt(n, ST.FAKE); addPoints(-10 * digits(n));
-        emit('fake', { n, factor: factor || T.spf[n] });
+        emit('fake', { n, factor: factor || T.factor(n) });
         return true;
       }
       if (prev !== ST.UNKNOWN) return false;
@@ -344,7 +355,7 @@ const Pi3M = (function () {
       const end = Math.min(r.to, r.cur + per - 1);
       for (; r.cur <= end; r.cur++) {
         const n = r.cur, st = g.state[n - 1];
-        if ((st === ST.UNKNOWN || st === ST.PROBABLE) && T.spf[n] === 0) {
+        if ((st === ST.UNKNOWN || st === ST.PROBABLE) && T.isPrime(n)) {
           g.partial.delete(n); if (g.hand && g.hand.n === n) g.hand = null;
           confirmPrime(n, 'sieve');
           emit('proved', { n });
@@ -380,7 +391,7 @@ const Pi3M = (function () {
           job.sub = 0;
           const b = MR_BASES[job.mr];
           job.divs++;
-          if (T.spf[job.n] !== 0 && b === 2 || (job.n % b === 0 && job.n !== b)) { job.factor = T.spf[job.n] || b; emit('div', { n: job.n, d: b, hit: true, src }); return 'composite'; }
+          if (!T.isPrime(job.n) && b === 2 || (job.n % b === 0 && job.n !== b)) { job.factor = T.factor(job.n) || b; emit('div', { n: job.n, d: b, hit: true, src }); return 'composite'; }
           emit('div', { n: job.n, d: b, hit: false, src });
           if (++job.mr >= MR_BASES.length) return 'prime';
         }
@@ -521,11 +532,13 @@ const Pi3M = (function () {
       helperCursor: g.helperCursor, proven: g.proven, sieveWorkers: g.sieveWorkers, chain: g.chain, bestChain: g.bestChain,
     });
     g.load = (s) => {
-      if (!s || s.v !== 11 || !s.state || s.state.length !== g.state.length) return false;
-      g.state.set(s.state); g.points = s.points; Object.assign(g.up, s.up);
+      // a shorter state is a save from before the limit was raised: it holds the first numbers, and the rest are still unknown
+      if (!s || s.v !== 11 || !s.state || s.state.length > g.state.length) return false;
+      g.state.fill(0); g.state.set(s.state); g.points = s.points; Object.assign(g.up, s.up);
       for (const u of ups) g.up[u.id] = Math.min(g.up[u.id], u.max); // a save from before a maximum was lowered
-      g.fakes = s.fakes || 0; g.elapsed = s.elapsed || 0; g.won = !!s.won; g.wonAt = s.wonAt || 0;
-      g.stage = s.stage || 0; g.limit = STAGES[g.stage]; g.proven = s.proven || 1;
+      g.fakes = s.fakes || 0; g.elapsed = s.elapsed || 0; g.wonAt = s.wonAt || 0;
+      g.stage = s.stage || 0; g.limit = STAGES[g.stage];
+      g.won = !!s.won && g.stage === STAGES.length - 1; // won under a lower limit: there is more to do g.proven = s.proven || 1;
       g.nextMul.set(s.nextMul || []); g.helperCursor = s.helperCursor || 2;
       g.sieveWorkers = Math.min(s.sieveWorkers || 0, g.up.helper);
       g.helpers = new Array(g.up.helper - g.sieveWorkers).fill(null); g.mSlots = new Array(g.up.machine || 0).fill(null); g.eSlots = new Array(g.up.eniac || 0).fill(null); g.hand = null; g.partial.clear(); g.reserved.clear();
@@ -550,6 +563,6 @@ const Pi3M = (function () {
     return g;
   }
 
-  return { createGame, ST, N, TEX_W, TEX_H, SIDE, HALF, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, digits, truth };
+  return { createGame, ST, N, TEX_W, TEX_C, TEX_H, SIDE, HALF, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, digits, truth };
 })();
 if (typeof module !== 'undefined' && module && module.exports) module.exports = Pi3M;

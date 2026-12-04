@@ -35,7 +35,7 @@ function play(profile, tune = {}) {
   const g = P.createGame(tune);
   const rates = { ...P.RATES, ...tune.rate };
   // seconds of holding it takes to prove the largest prime of the stage, with what the player has when the stage opens
-  const handSec = () => { let n = g.limit; while (T.spf[n] !== 0) n--; return g.remainingFor(n) / Math.min(HOLD_MAX, g.handRate()); };
+  const handSec = () => { let n = g.limit; while (!T.isPrime(n)) n--; return g.remainingFor(n) / Math.min(HOLD_MAX, g.handRate()); };
   const newStage = () => ({ limit: g.limit, start: g.elapsed, time: 0, handSec: handSec(), buys: [], primes: { hand: 0, helper: 0, sieve: 0 }, pts: { hand: 0, helper: 0, sieve: 0 } });
   const stages = [], first = {};
   let st = newStage();

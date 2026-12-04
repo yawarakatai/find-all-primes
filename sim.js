@@ -3,6 +3,12 @@ const P = require('./public/logic.js');
 for (const L of [0, 1]) for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
   const [x, y] = P.nToCell(L, n); if (P.cellToN(L, x, y) !== n) throw new Error(`layout ${L} n=${n}`);
 }
+{
+  // the sieve of truth against plain trial division, and the count the title promises
+  const T = P.truth(), slow = (n) => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+  for (let n = 0; n <= P.N + 2; n += (n < 20000 || n > P.N - 20000 ? 1 : 9973)) if (T.isPrime(n) !== (n <= P.N && slow(n))) throw new Error(`isPrime(${n})`);
+  if (T.total !== 2000000 || !T.isPrime(P.N)) throw new Error(`π(${P.N}) = ${T.total}`);
+}
 const t0 = Date.now();
 const g = P.createGame();
 console.log('truth+init ms', Date.now() - t0, 'total primes', g.TOTAL_PRIMES);
