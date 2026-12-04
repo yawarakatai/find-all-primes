@@ -25,6 +25,8 @@
   #overlay { cursor: crosshair; touch-action: none; }
   #tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); padding: 4px 8px; font: 13px var(--mono); border-radius: 4px; display: none; white-space: nowrap; }
   #mapctl { position: absolute; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+  body.photo #panel, body.photo #ticker, body.photo #tip, body.photo #note, body.photo #bLayout, body.photo #bStage, body.photo #bFit { display: none !important; }
+  body.photo #bPhoto { opacity: 0; } body.photo #bPhoto:hover, body.photo #bPhoto:focus-visible { opacity: 1; } /* still there to leave by, where there is no keyboard */
   .ib { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
   .ib svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #menu { position: absolute; right: 18px; bottom: 58px; width: 260px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: none; z-index: 5; }
@@ -43,16 +45,17 @@
   #first .seg button.on { background: var(--track); border-color: var(--dim); }
   #volpop { position: absolute; bottom: 52px; left: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 8px; display: none; z-index: 6; }
   #volpop input { writing-mode: vertical-lr; direction: rtl; height: 110px; width: 24px; accent-color: var(--sieve); }
-  #note { position: fixed; left: 14px; top: 14px; width: min(340px, 60vw); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.6; z-index: 8; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; }
-  #note.on { opacity: .96; transform: none; }
-  #note .nt { font-weight: 600; margin-bottom: 4px; }
-  #note .nb p { margin: 0 0 6px; } #note .nb .demo { font: 12px var(--mono); }
+  #note { position: fixed; left: 14px; top: 14px; max-width: min(360px, 70vw); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.5; z-index: 8; pointer-events: none; cursor: pointer; opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; }
+  #note.on { opacity: .96; transform: none; pointer-events: auto; }
+  #note b { color: var(--prime); font-weight: 600; }
   #bNotes { position: relative; }
   #bNotes.unread::after { content: ''; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--prime); }
   #modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,6,9,.55); z-index: 20; }
   #modal .card { width: min(440px, 92vw); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
   #modal h3 { margin: 0 0 8px; font-size: 18px; }
   #modal p { margin: 0 0 10px; font-size: 14px; line-height: 1.7; }
+  #modal p.g { color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); padding-top: 8px; } /* what the note's subject does in this game */
+  #modal .card { max-height: 88vh; overflow-y: auto; }
   #modal .demo { font: 14px var(--mono); letter-spacing: 1px; margin: 6px 0 12px; line-height: 1.8; }
   #modal .demo b { color: var(--prime); } #modal .demo s { color: var(--dim); }
   .chip.r { background: var(--prime); color: var(--panel); animation: pulse 1.2s ease-in-out infinite; }
@@ -163,6 +166,7 @@
     <div id="mapctl">
       <button class="ib" id="bLayout" data-i18n-tip="tipLayout"><svg viewBox="0 0 24 24"><path d="M12 12h3v-3h-6v6h9v-9h-12v12h15"/></svg></button>
       <button class="ib" id="bStage" data-i18n-tip="tipStage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button class="ib" id="bPhoto" data-i18n-tip="tipPhoto"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="ib" id="bFit" data-i18n-tip="tipAll"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></button>
     </div>
     <div id="tip"></div>
@@ -196,7 +200,7 @@
     </div>
   </div>
 </div>
-<div id="note"><div class="nt"></div><div class="nb"></div></div>
+<div id="note"></div>
 <div id="modal"><div class="card">
   <div id="notes"></div>
   <div class="cnt" id="cardCnt"></div>
@@ -241,9 +245,9 @@ const fmtPt = (n) => {
 const STR = {
   ja: {
     sub: '', rule: '素数は、1 とその数でしか割り切れない数。マスを叩くたびに 2, 3, 4… と1回ずつ割ってみる。n − 1 まで割り切れなければ素数。連打でも、押しっぱなしでも叩ける。見つけた素数は、その数だけ pt になる。合成数だと思うマスには、右クリックで目印をつけられる。', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
-    tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示',
+    tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示', tipPhoto: '撮影モード（P）', photoOn: '撮影モード：P か Esc で戻る', noteAdded: 'ノートに追加：{0}',
     help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
-    mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', thanks: '遊んでくれてありがとう！', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
+    mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
     mLang: '言語', mLegend: '凡例', mSieve: 'エラトステネスの篩とは', dark: 'ダーク', light: 'ライト', save: '保存', reset: '最初から', resetConfirm: 'もう一度押すとリセット', ok: 'わかった', close: '閉じる',
     nogl: 'このブラウザではWebGL2が使えないため表示できません。',
     kinds: { twin: '双子素数', palindrome: '回文素数', fibonacci: 'フィボナッチ素数', mersenne: 'メルセンヌ素数', fermat: 'フェルマー素数' },
@@ -253,16 +257,21 @@ const STR = {
     recent: '最近：{0}',
     gallery: '図鑑', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
     cards: {
-      primes: ['素数と試し割り', '<p>素数は、1 とその数自身でしか割り切れない数。それ以外でも割り切れる数は合成数（1 はどちらでもない）。</p><p>マスをクリックすると、2、3、5…と小さい数から順に割ってみる（試し割り）。割り切れたら合成数。ステージの素数を全部見つけると次へ進む。</p><p>合成数だと思うマスは、右クリックで目印をつけておける。目印のマスは叩いても割らないので、素数だけを狙って連鎖を伸ばすときに使える。もう一度右クリックで外れる。</p>'],
-      rules: ['合成数の見分け方', '<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class="demo">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>平方数の差も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p>見分けた合成数には、右クリックで目印をつけておける。</p>'],
-      sqrt: ['なぜ √n で止まるのか', '<p>n = a × b と分けられるなら、a と b のどちらかは必ず √n 以下になる。だから √n までのどの数でも割り切れなければ、n は素数。</p><p>例えば 29 は √29 ≈ 5.4 なので、2、3、5 で割り切れなければ素数と分かる。</p>'],
-      table: ['素数だけで割ればいい', '<p>9 で割り切れる数は、3 でも割り切れる。合成数で割り切れるなら、その素因数でもう割り切れているはず。</p><p>だから試し割りは素数だけで割れば十分。「素数表」を使うと、合成数と分かっている数を飛ばして割る。</p>'],
-      sieve: ['エラトステネスの篩', '<p>素数 p が見つかったら、p の倍数は素数ではない。小さい素数から順に倍数を消していくと、最後に残った数が素数になる。</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>素数を1つ篩にかけるたびに、その倍数を消す篩係を1人雇う。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。</p>'],
-      segment: ['区間篩', '<p>大きな範囲を一度に篩うと、全部の数を手元に並べておく必要がある。区間に分けて、篩の素数を区間ごとに通していけば、手元に置くのは区間ひとつ分で済む。実際の計算機で大きな素数表を作るときの定番の方法。</p>'],
-      mr: ['ミラー–ラビン判定', '<p>フェルマーの小定理では、素数 p なら aᵖ⁻¹ を p で割った余りは 1 になる。ミラー–ラビン判定はこれを強めたもので、いくつかの a で確かめるだけで素数かどうかが分かる。2, 3, 5, 7 の4つで確かめれば、32億未満のどんな数も正しく判定できる。</p>'],
-      ulam: ['ウラムの螺旋', '<p>数を渦巻きに並べると、素数が斜めの線に集まる。n² + n + 41 のような式が素数を多く生むためだが、なぜこうなるのかは今も完全には分かっていない。</p>'],
-      pix: ['π(x) ≈ x / ln x', '<p>ガウスが10代で予想した、x 以下の素数の個数の近似。x = 32,452,843 なら x / ln x ≈ 1,876,397、より良い近似の対数積分 Li(x) ≈ 2,000,352、実際はちょうど 2,000,000。この誤差がどれだけ小さいかを決めるのがリーマン予想。</p>'],
-      p2: ['p² から消せばいい', '<p>p の倍数のうち p² より小さいもの（2p, 3p, …）は、p より小さい素数がもう消している。だから p の倍数は p² から消せばいい。</p><p>素数 p は、篩が p² のマスまで進むと光って使えるようになる。盤面の丸印が、次の素数が使えるようになる場所。</p>'],
+      primes: ["素数と試し割り", "<p>素数は、1 とその数自身でしか割り切れない数（2, 3, 5, 7, 11, …）。ほかの数でも割り切れる数は合成数という。1 はどちらでもない。</p><p>ある数が素数かどうかを確かめるいちばん素朴な方法が試し割り。2, 3, 4, … と小さい数から順に割ってみて、どれかで割り切れたら合成数、最後まで割り切れなければ素数。</p><p class=\"g\">このゲームでは：マスを叩くたびに1回割る。連打でも、押しっぱなしでもいい。見つけた素数は、その数だけ pt になる。合成数だと思うマスに右クリックで目印をつけておくと、叩いても割らない。</p>"],
+      rules: ["合成数の見分け方", "<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class=\"demo\">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>2つの平方数の差になっている数も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p class=\"g\">このゲームでは：素数だけを続けて見つけると、連鎖で pt が増える。見分けた合成数に右クリックで目印をつけておけば、うっかり叩いて連鎖を切らずに済む。</p>"],
+      sqrt: ["なぜ √n で止めていいのか", "<p>n が合成数なら、n = a × b と2つの数の積に分けられる。a も b も √n より大きいとすると、積は n を超えてしまう。だから、どちらかは必ず √n 以下になる。</p><p>つまり √n まで割って割り切れなければ、その先を調べなくても n は素数。例えば 97 は √97 ≈ 9.8 なので、9 まで割れば足りる。96 まで割る 95 回が、8 回になる。</p><p class=\"g\">このゲームでは：「√n まででいい」を取ると、手も計算手も √n で割るのをやめる。</p>"],
+      table: ["素数だけで割ればいい", "<p>ある数が 9 で割り切れるなら、3 でも割り切れる。合成数で割り切れる数は、その合成数の素因数でも必ず割り切れる。素因数のほうが小さいので、先に試している。</p><p>だから合成数で割ってみる必要はなく、素数だけで割れば十分。97 なら 2, 3, 5, 7 の 4 回で済む。</p><p class=\"g\">このゲームでは：「素数だけで割ればいい」を取ると、合成数と分かっているマスの数では割らなくなる。小さい数を先に調べておくほど効く。</p>"],
+      computers: ["計算手（コンピューター）", "<p>「コンピューター」は、もともと計算を仕事にする人のことだった。機械ができる前、天文や航海や測量に使う数表は、大勢の計算手が手分けして作っていた。</p><p>1790年代のフランスでは、技師ド・プロニーが対数表を作るために数十人の計算手を集めた。計算を足し算と引き算だけの手順に分けたので、数学を知らない人でも務まった。革命で仕事を失った理髪師が多かったという。</p><p>素数の表も人の手で作られた。プラハの数学者クーリクは約20年をかけて1億までの数の約数表を書き上げ、アメリカの D. N. レーマーは1914年に約1000万までの素数表を出版した。</p><p class=\"g\">このゲームでは：計算手は、盤面の外側から内側へ、1つずつ試し割りをしていく。篩は内側から外側へ進むので、両方が出会うまで仕事が重ならない。</p>"],
+      sieve: ["エラトステネスの篩", "<p>1つずつ割って確かめる代わりに、合成数のほうをまとめて消していく方法。素数 p が分かったら、その倍数 2p, 3p, … は素数ではないので消す。小さい素数から順にこれを繰り返すと、最後まで残った数が素数。</p><div class=\"demo\"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>割り算を1回もしないのが強み。調べる範囲が広いほど、試し割りとの差が開く。</p><p class=\"g\">このゲームでは：光っている素数（盤面でも、右の一覧でも）を押すと、その素数の倍数を消す篩係を1人雇う。雇うたびに pt がかかる。篩で確定した素数からは pt は出ない。</p>"],
+      eratos: ["エラトステネス", "<p>篩を考えた、紀元前3世紀のギリシアの学者。エジプトのアレクサンドリアにあった大図書館の館長を務めた。篩の方法は、のちの数学者ニコマコスが本に書き残したことで伝わっている。</p><p>地球の大きさを初めて測った人でもある。夏至の正午、南の町シエネでは太陽が真上に来るのに、アレクサンドリアでは影ができる。その影の角度と2つの町の距離から、地球一周の長さを割り出した。</p>"],
+      p2: ["p² から消せばいい", "<p>p の倍数のうち p² より小さいもの（2p, 3p, …）は、p より小さい素数の倍数でもあるので、もう消えている。例えば 5 の倍数 10, 15, 20 は、2 と 3 が先に消している。だから 5 は 25 から消せばいい。</p><p>裏返すと、p² より小さい数で消えずに残っているものは、もう素数と確定している。</p><p class=\"g\">このゲームでは：素数 p は、篩が p² まで届くと光って使えるようになる。盤面の点線の丸が、次の素数が使えるようになる場所。</p>"],
+      calculator: ["機械式計算機", "<p>歯車で計算する機械。1642年にパスカルが足し算の機械を、1670年代にライプニッツが掛け算もできる機械を作った。広く売られるようになったのは19世紀、トマ・ド・コルマのアリスモメーターから。20世紀の半ばまで、事務所や研究所で使われ続けた。</p><p>素数のための機械もあった。D. H. レーマー（素数表を作ったレーマーの息子）は1927年、自転車のチェーンを組み合わせた「篩の機械」を作り、1932年には歯車と光電管を使って毎秒数千の数を調べる改良版を作った。</p><p class=\"g\">このゲームでは：1台で計算手10人分の試し割りをする。</p>"],
+      segment: ["区間篩", "<p>篩は、調べる数をすべて手元に並べておく必要があり、範囲が大きいと場所が足りなくなる。そこで範囲をいくつかの区間に分け、区間ひとつずつ篩う。消すのに使う素数は √N までで足りるので、覚えておくのはそれだけでいい。</p><p>今の計算機で大きな素数表を作るときも、この方法が使われる。区間が計算機の速い記憶（キャッシュ）に収まるので、速くもなる。</p><p class=\"g\">このゲームでは：篩係の速さが4倍になる。</p>"],
+      mr: ["ミラー–ラビン判定", "<p>割り算を1回もせずに、素数かどうかを見分ける方法。素数 p には「p で割り切れない a を p − 1 回掛け合わせて p で割ると、余りが 1 になる」という性質がある（フェルマーの小定理）。この性質を満たさない数は、約数が1つも分からなくても合成数と言い切れる。</p><p>合成数なのにこの検査をすり抜ける数もまれにあるので、検査を少し厳しくして、a をいくつか変えて試す。a = 2, 3, 5, 7 の4つで試せば、約32億までのどんな数でも間違えない。</p><p>1976年にゲイリー・ミラーが考え、1980年にマイケル・ラビンが今の形にした。暗号に使う巨大な素数は、今もこの方法で探している。</p><p class=\"g\">このゲームでは：計算手と計算機は、どんな数も4回の検査で判定するようになる（1回の検査は、数の大きさに応じた回数の掛け算）。手の試し割りは変わらない。</p>"],
+      eniac: ["電子計算機", "<p>歯車の代わりに真空管で計算する機械。1945年に完成した ENIAC は、真空管を約18,000本使い、重さは約30トン、足し算を毎秒5,000回こなした。それまでの機械の1,000倍ほど速かった。</p><p>ENIAC の最初のプログラマーは、それまで計算手として弾道の計算をしていた6人の女性だった。「コンピューター」という言葉が人から機械へ移ったのは、このころ。</p><p>素数にもすぐ使われた。1876年から75年間、知られているいちばん大きい素数は、手計算で確かめた 2¹²⁷ − 1 だった。電子計算機が現れると記録はすぐに塗り替えられ、1952年には計算機 SWAC が 2⁵²¹ − 1 など5つのメルセンヌ素数を見つけた。</p><p class=\"g\">このゲームでは：1台で計算手1,000人分の試し割りをする。</p>"],
+      moore: ["ムーアの法則", "<p>真空管はやがてトランジスタに、トランジスタは1枚の板に何個も作り込む集積回路に置き換わった。1965年、ゴードン・ムーアは「1枚の集積回路に載る部品の数は毎年2倍になっている」と書き、1975年に「2年ごとに2倍」と改めた。</p><p>これは自然の法則ではなく業界の目標のようなものだが、その後およそ50年にわたってほぼ当たり続けた。2倍を25回くり返すと、約3,300万倍になる。</p><p class=\"g\">このゲームでは：1段階ごとに電子計算機が1.5倍速くなる。</p>"],
+      ulam: ["ウラムの螺旋", "<p>1 を中心に、数を渦巻きの形に並べて素数だけに印をつけると、素数が斜めの線に沿って並ぶ。1963年、数学者スタニスワフ・ウラムが退屈な会議中の落書きで気づいた。</p><p>斜めの線は n² + n + 41 のような2次式に対応している。この式は n = 0 から 39 まで続けて素数になる（オイラーが見つけた）。素数を多く生む式と少ない式があることは分かっているが、どの式がどれだけ生むかは今も証明されていない。</p><p class=\"g\">このゲームでは：盤面がそのままウラムの螺旋になっている。右下のボタンで、格子の並びにも切り替えられる。</p>"],
+      pix: ["π(x) と素数定理", "<p>π(x) は「x 以下の素数の個数」を表す記号（円周率とは関係ない）。π(10) = 4、π(100) = 25。このゲームの右上の式もこれで、最後は π(32,452,843) = 2,000,000 になる。</p><p>素数は不規則に現れるのに、個数はおよそ x / ln x になる。ガウスが15歳のころ素数表を数えて予想し、約100年後の1896年に証明された（素数定理）。x = 32,452,843 なら x / ln x ≈ 1,876,397、より良い近似の対数積分 Li(x) ≈ 2,000,352、実際はちょうど 2,000,000。</p><p>この誤差がどこまで小さいかを言い当てるのがリーマン予想で、今も解けていない。</p>"],
     },
     introTitle: 'エラトステネスの篩',
     introP1: '素数 p が見つかったら、p の倍数（2p, 3p, …）は素数ではない。小さい素数から順に倍数を消していくと、最後まで残った数が素数になる。',
@@ -297,9 +306,9 @@ const STR = {
   },
   en: {
     sub: '', rule: 'A prime can be divided only by 1 and itself. Each hit on a cell tries the next divisor: 2, 3, 4, … If nothing up to n − 1 divides it, it is prime. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click marks a cell you believe is composite.', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
-    tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything',
+    tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything', tipPhoto: 'Photo mode (P)', photoOn: 'Photo mode: P or Esc to leave', noteAdded: 'Added to the notes: {0}',
     help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
-    mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', thanks: 'Thank you for playing!', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
+    mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
     mLang: 'Language', mLegend: 'Legend', mSieve: 'About the sieve', dark: 'Dark', light: 'Light', save: 'Save', reset: 'Start over', resetConfirm: 'Click again to reset', ok: 'Got it', close: 'Close',
     nogl: 'This browser has no WebGL2, so the board cannot be shown.',
     kinds: { twin: 'Twin primes', palindrome: 'Palindromic primes', fibonacci: 'Fibonacci primes', mersenne: 'Mersenne primes', fermat: 'Fermat primes' },
@@ -309,16 +318,21 @@ const STR = {
     recent: 'latest: {0}',
     gallery: 'Collection', complete: '{0} complete', chain: 'chain {0}  ×{1}',
     cards: {
-      primes: ['Primes and trial division', '<p>A prime can be divided only by 1 and itself. A number that something else divides is composite (1 is neither).</p><p>Click a cell to divide it by 2, 3, 5, … in turn (trial division). If one divides it, it is composite. Find every prime in the stage to move on.</p><p>Right-click a cell you believe is composite to mark it. A marked cell is not divided when you hit it, which helps when you go for primes only to keep a chain. Right-click again to unmark.</p>'],
-      rules: ['Spotting composites', '<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class="demo">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p>Right-click marks a composite you have spotted.</p>'],
-      sqrt: ['Why stop at √n?', '<p>If n = a × b, one of a and b is at most √n. So if nothing up to √n divides n, n is prime.</p><p>For 29, √29 ≈ 5.4, so once 2, 3 and 5 fail, 29 is prime.</p>'],
-      table: ['Dividing by primes is enough', '<p>Anything 9 divides, 3 divides too. If a composite divides n, so do its prime factors, which you tried earlier.</p><p>So trial division only needs primes. The prime table skips divisors already known to be composite.</p>'],
-      sieve: ['The Sieve of Eratosthenes', '<p>Once p is prime, its multiples are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>Each prime you put in gets a sieve worker of its own, hired on the spot. Devised by the Greek scholar Eratosthenes in the 3rd century BC.</p>'],
-      segment: ['Segmented sieve', '<p>Sieving a huge range at once means keeping every number at hand. Cut it into blocks and pass the sieving primes through one block at a time, and you only ever hold one block. This is how real computers build big tables of primes.</p>'],
-      mr: ['Miller–Rabin test', '<p>By Fermat’s little theorem, if p is prime then aᵖ⁻¹ leaves remainder 1 when divided by p. The Miller–Rabin test sharpens this so that a few values of a tell primes apart. Checking a = 2, 3, 5 and 7 decides every number below 3.2 billion correctly.</p>'],
-      ulam: ['The Ulam spiral', '<p>Lay the numbers out in a spiral and the primes gather on diagonal lines. Polynomials like n² + n + 41 produce many primes, but why the pattern is so strong is still not fully understood.</p>'],
-      pix: ['π(x) ≈ x / ln x', '<p>Gauss guessed this count of primes up to x as a teenager. For x = 32,452,843, x / ln x ≈ 1,876,397, the better logarithmic integral Li(x) ≈ 2,000,352, and the truth is exactly 2,000,000. How small this error stays is exactly what the Riemann hypothesis is about.</p>'],
-      p2: ['Start at p²', '<p>The multiples of p below p² (2p, 3p, …) were already crossed out by smaller primes. So crossing out can start at p².</p><p>A prime p lights up and can join the sieve once the sieve reaches the cell p². The ring on the board marks where the next prime becomes usable.</p>'],
+      primes: ["Primes and trial division", "<p>A prime is a number that only 1 and itself divide (2, 3, 5, 7, 11, …). A number that something else divides is composite. 1 is neither.</p><p>The plainest way to find out which a number is: trial division. Divide it by 2, 3, 4, … in turn. If one of them divides it, it is composite; if none does, it is prime.</p><p class=\"g\">In this game: each hit on a cell is one division. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click a cell you believe is composite to mark it, and hits will leave it alone.</p>"],
+      rules: ["Spotting composites", "<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class=\"demo\">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p class=\"g\">In this game: finding primes one after another builds a chain that pays more. Mark the composites you spot with a right-click, and a stray hit cannot break the chain on them.</p>"],
+      sqrt: ["Why stopping at √n is enough", "<p>If n is composite, it is a product n = a × b. If both a and b were larger than √n, the product would be larger than n. So one of them is at most √n.</p><p>That means: if nothing up to √n divides n, n is prime, and nothing beyond needs trying. For 97, √97 ≈ 9.8, so dividing up to 9 is enough: 8 divisions instead of the 95 it takes to reach 96.</p><p class=\"g\">In this game: with “Up to √n is enough”, the hand and the computers stop dividing at √n.</p>"],
+      table: ["Dividing by primes is enough", "<p>Anything 9 divides, 3 divides too. If a composite divides a number, so do that composite’s prime factors, and those are smaller, so they were tried first.</p><p>So there is no need to try composites at all: dividing by primes is enough. For 97 that is 2, 3, 5 and 7, four divisions.</p><p class=\"g\">In this game: with “Primes are enough”, divisors whose cells are known to be composite are skipped. It helps more the more small numbers you have settled.</p>"],
+      computers: ["Computers, the people", "<p>A “computer” used to be a person whose job was to compute. Before there were machines, the tables used in astronomy, navigation and surveying were made by rooms full of computers sharing out the work.</p><p>In France in the 1790s the engineer de Prony gathered dozens of computers to make tables of logarithms. He broke the work down into steps of adding and subtracting only, so that people who knew no mathematics could do it. Many are said to have been hairdressers put out of work by the Revolution.</p><p>Tables of primes were made by hand too. Kulik, a mathematician in Prague, spent some twenty years writing out a table of factors for the numbers up to 100 million, and D. N. Lehmer in America published a list of the primes up to about 10 million in 1914.</p><p class=\"g\">In this game: computers trial-divide one number at a time, from the edge of the board inwards. The sieve works from the centre outwards, so the two never do the same work until they meet.</p>"],
+      sieve: ["The Sieve of Eratosthenes", "<p>Instead of testing numbers one by one, cross out the composites in bulk. Once p is known to be prime, its multiples 2p, 3p, … are not, so cross them out. Do this for each prime, smallest first, and the numbers left standing are the primes.</p><div class=\"demo\"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>Its strength is that it never divides. The wider the range, the further it pulls ahead of trial division.</p><p class=\"g\">In this game: click a glowing prime (on the board or in the list on the right) to hire a sieve worker who crosses out its multiples. Each one costs pt. Primes proven by the sieve earn no pt.</p>"],
+      eratos: ["Eratosthenes", "<p>The Greek scholar of the 3rd century BC who devised the sieve. He was head of the great library at Alexandria in Egypt. The method has come down to us because a later mathematician, Nicomachus, wrote it up.</p><p>He was also the first to measure the size of the Earth. At noon on midsummer’s day the sun stood overhead at Syene, to the south, while at Alexandria things cast a shadow. From the angle of that shadow and the distance between the two towns he worked out the distance round the Earth.</p>"],
+      p2: ["Start at p²", "<p>The multiples of p below p² (2p, 3p, …) are also multiples of a smaller prime, so they are already crossed out. The multiples of 5 below 25, for instance (10, 15, 20), were crossed out by 2 and 3. So 5 can start at 25.</p><p>Turned round: a number below p² that is still standing is already proven prime.</p><p class=\"g\">In this game: a prime p lights up and can be used once the sieve has reached p². The dashed ring on the board marks where the next prime becomes usable.</p>"],
+      calculator: ["Mechanical calculators", "<p>Machines that calculate with gears. Pascal built one that adds in 1642, Leibniz one that also multiplies in the 1670s. They were first sold widely in the 19th century, beginning with Thomas de Colmar’s Arithmometer, and stayed in offices and laboratories until the middle of the 20th.</p><p>There were machines for primes too. D. H. Lehmer (the son of the Lehmer of the list of primes) built a “sieve machine” out of bicycle chains in 1927, and in 1932 a better one of gears and a photoelectric cell that checked several thousand numbers a second.</p><p class=\"g\">In this game: each one divides like 10 computers.</p>"],
+      segment: ["The segmented sieve", "<p>A sieve needs every number it covers laid out at hand, and for a large range there is no room. So the range is cut into blocks and sieved one block at a time. The primes used for crossing out only go up to √N, so those are all that has to be remembered.</p><p>This is how large tables of primes are made on today’s computers. It is faster as well, because a block fits in the computer’s fast memory (the cache).</p><p class=\"g\">In this game: sieve workers get 4× faster.</p>"],
+      mr: ["The Miller–Rabin test", "<p>A way to tell whether a number is prime without dividing at all. Primes have this property: take any a that p does not divide, multiply p − 1 copies of it together, divide by p, and the remainder is 1 (Fermat’s little theorem). A number that fails this is certainly composite, even though not one of its factors is known.</p><p>A few composites slip through, so the test is made a little stricter and tried with several values of a. With a = 2, 3, 5 and 7 it is never wrong for any number up to about 3.2 billion.</p><p>Gary Miller devised it in 1976 and Michael Rabin gave it its present form in 1980. The huge primes used in cryptography are still found this way.</p><p class=\"g\">In this game: computers and machines decide any number in 4 tests (one test is a number of multiplications that grows with the size of the number). The hand’s trial division does not change.</p>"],
+      eniac: ["Electronic computers", "<p>Machines that calculate with vacuum tubes instead of gears. ENIAC, finished in 1945, had about 18,000 tubes, weighed about 30 tons and did 5,000 additions a second, about a thousand times faster than the machines before it.</p><p>ENIAC’s first programmers were six women who until then had worked as computers, calculating the paths of shells. It was around this time that the word “computer” passed from people to machines.</p><p>It was soon put to work on primes. For 75 years from 1876 the largest prime known was 2¹²⁷ − 1, checked by hand. Electronic computers broke the record at once, and in 1952 the computer SWAC found five Mersenne primes, 2⁵²¹ − 1 among them.</p><p class=\"g\">In this game: each one divides like 1,000 computers.</p>"],
+      moore: ["Moore’s law", "<p>Vacuum tubes gave way to transistors, and transistors to integrated circuits, with many of them made on one chip. In 1965 Gordon Moore wrote that the number of components on a chip was doubling every year; in 1975 he changed that to every two years.</p><p>It is not a law of nature, more a target the industry set itself, but it held roughly for some fifty years. Doubling 25 times over is about 33 million times.</p><p class=\"g\">In this game: each level makes the electronic computers 1.5× faster.</p>"],
+      ulam: ["The Ulam spiral", "<p>Write the numbers in a spiral with 1 in the middle, mark only the primes, and they line up along diagonals. The mathematician Stanisław Ulam noticed it in 1963 while doodling in a dull meeting.</p><p>The diagonals correspond to quadratic formulas such as n² + n + 41, which is prime for every n from 0 to 39 (Euler found it). It is known that some formulas yield many primes and others few, but how many each one yields is still unproven.</p><p class=\"g\">In this game: the board is the Ulam spiral. The button at the lower right switches to a plain grid and back.</p>"],
+      pix: ["π(x) and the prime number theorem", "<p>π(x) stands for “the number of primes up to x” (it has nothing to do with the circle). π(10) = 4, π(100) = 25. The equation at the top right of this game is the same thing, and ends as π(32,452,843) = 2,000,000.</p><p>Primes turn up irregularly, and yet their number is about x / ln x. Gauss guessed this at about fifteen, by counting through tables of primes, and it was proved about a hundred years later, in 1896 (the prime number theorem). For x = 32,452,843, x / ln x ≈ 1,876,397, the better logarithmic integral Li(x) ≈ 2,000,352, and the truth is exactly 2,000,000.</p><p>How small that error stays is what the Riemann hypothesis says, and it is still unsolved.</p>"],
     },
     introTitle: 'The Sieve of Eratosthenes',
     introP1: 'Once you know p is prime, its multiples (2p, 3p, …) are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.',
@@ -849,6 +863,14 @@ $('ups').addEventListener('click', (e) => {
   const r = game.clickCell(p); if (r) toast(msgText(r));
 });
 $('bFit').onclick = fitAll;
+// photo mode: only the board (and what moves on it), for screenshots; there at any time
+function setPhoto(on) { document.body.classList.toggle('photo', on); $('ptip').style.display = 'none'; resize(); if (on) toast(t('photoOn'), 2200); }
+$('bPhoto').onclick = () => setPhoto(!document.body.classList.contains('photo'));
+document.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input, textarea'))) return;
+  const on = document.body.classList.contains('photo');
+  if (e.key === 'p' || e.key === 'P') setPhoto(!on); else if (e.key === 'Escape' && on) setPhoto(false);
+});
 const setTheme = (n) => { themeName = n; try { localStorage.setItem('pi-theme', n); } catch (e) {} applyTheme(); };
 $('thDark').onclick = () => setTheme('dark'); $('thLight').onclick = () => setTheme('light');
 const setLang = (l) => { lang = l; try { localStorage.setItem('pi-lang', l); } catch (e) {} applyLang(); refresh(); };
@@ -859,7 +881,7 @@ $('vol').value = SFX.volume; $('vol').oninput = () => SFX.setVolume(+$('vol').va
 { let hide = 0; const show = () => { clearTimeout(hide); $('volpop').style.display = 'block'; }, later = () => { hide = setTimeout(() => $('volpop').style.display = 'none', 400); };
   for (const el of [$('bSound'), $('volpop')]) { el.addEventListener('mouseenter', show); el.addEventListener('mouseleave', later); } }
 // ---------- concept cards ("notes") ----------
-const CARD_ORDER = ['primes', 'rules', 'sqrt', 'table', 'sieve', 'p2', 'segment', 'mr', 'ulam', 'pix'];
+const CARD_ORDER = ['primes', 'rules', 'sqrt', 'table', 'computers', 'sieve', 'eratos', 'p2', 'calculator', 'segment', 'mr', 'eniac', 'moore', 'ulam', 'pix'];
 const ALWAYS = ['rules']; // in the notes from the start, whether or not it has been shown yet
 let seenCards = [];
 try { seenCards = JSON.parse(localStorage.getItem('pi-cards') || '[]'); } catch (e) {}
@@ -899,19 +921,24 @@ function showCard(id) {
   $('cardBody').innerHTML = STR[lang].cards[id][1];
   $('modal').style.display = 'flex';
 }
-let noteTimer = 0;
-// a concept appears for the first time: show it briefly in a corner, without stopping play; it stays in the notes
+// A note is added: say so in the corner, by name, without stopping play. (The corner used to show the whole text, which
+// nobody can read while playing; the notes are where it is read.) A click on the notice, or on the notes button, opens it.
+let noteTimer = 0, newNotes = [];
 const firstCard = (id) => {
   if (seenCards.includes(id)) return;
   seenCards.push(id); try { localStorage.setItem('pi-cards', JSON.stringify(seenCards)); } catch (e) {}
   if (id === 'primes') return; // the first-run card already says this
-  const n = $('note'); n.querySelector('.nt').textContent = STR[lang].cards[id][0]; n.querySelector('.nb').innerHTML = STR[lang].cards[id][1];
+  newNotes.push(id);
+  const n = $('note');
+  n.innerHTML = t('noteAdded', newNotes.map(c => `<b>${STR[lang].cards[c][0]}</b>`).join(lang === 'ja' ? '、' : ', '));
   n.classList.add('on'); $('bNotes').classList.add('unread');
-  clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 9000);
+  clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 6000);
 };
+const openNotes = () => { const id = newNotes.pop(); newNotes = []; $('bNotes').classList.remove('unread'); $('note').classList.remove('on'); showCard(id || 'gallery'); };
+$('note').onclick = openNotes;
 $('notes').addEventListener('click', (e) => { const b = e.target.closest('[data-card]'); if (b) showCard(b.dataset.card); });
 $('bCardClose').onclick = () => { $('modal').style.display = 'none'; };
-$('bNotes').onclick = () => { $('bNotes').classList.remove('unread'); $('note').classList.remove('on'); showCard('gallery'); };
+$('bNotes').onclick = openNotes;
 // ---------- first run: language and look ----------
 function firstRun() {
   let done = false; try { done = !!localStorage.getItem('pi-first'); } catch (e) {}
@@ -953,11 +980,10 @@ function showWon(now) {
   $('won').style.display = 'flex';
   $('winTime').textContent = t('winTime', fmtTime(game.wonAt));
   if (!now) return;
-  banner(`π(${fmt(P.N)}) = ${fmt(game.TOTAL_PRIMES)}`, t('thanks') + '\n' + t('winTime', fmtTime(game.wonAt)), 9000);
+  banner(`π(${fmt(P.N)}) = ${fmt(game.TOTAL_PRIMES)}`, t('winTime', fmtTime(game.wonAt)), 9000);
   SFX.finale();
   camTo = layout === 0 ? { x: 0.5, y: 0.5, scale: 2 * dpr } : { x: cam.x, y: cam.y, scale: 2 * dpr };
-  if (!seenCards.includes('pix')) seenCards.push('pix');
-  setTimeout(() => firstCard('ulam'), 6000);
+  setTimeout(() => { firstCard('ulam'); firstCard('pix'); }, 6000);
 }
 // a slow move of the view to camTo; any drag or scroll takes the view back
 let camTo = null;
@@ -1020,7 +1046,7 @@ game.onEvent = (type, d) => {
     case 'cross': addFlash(d.n, d.fresh ? d.p : -1); crossCount++; if (crossRate < 5) SFX.cross(); break;
     case 'ring': if (crossRate >= 5) SFX.ring(d.primes); break;
     case 'proved': addFlash(d.n, 0); SFX.sparkle(); break;
-    case 'sieve': SFX.note(d.p, d.auto); break;
+    case 'sieve': SFX.note(d.p, d.auto); firstCard('eratos'); break;
     case 'ready': if (game.sieveOn() && !game.up.autoSieve) { SFX.ready(d.p); if (d.p >= 3) setTimeout(() => firstCard('p2'), 600); } break;
     case 'stageComplete': if (d.stage < game.STAGES.length - 1) SFX.fanfare(); break; // the last stage ends in the finale instead
     case 'stage':
@@ -1036,6 +1062,7 @@ game.onEvent = (type, d) => {
 };
 
 let chipKey = '';
+const NOTE_FOR = { sqrt: 'sqrt', table: 'table', helper: 'computers', sieve: 'sieve', machine: 'calculator', segment: 'segment', mr: 'mr', eniac: 'eniac', moore: 'moore' }; // buying this adds that note
 const upEls = {}, catEls = {};
 for (const [cid, cname] of game.CATEGORIES) {
   const box = document.createElement('div'); box.style.display = 'none';
@@ -1048,7 +1075,7 @@ for (const [cid, cname] of game.CATEGORIES) {
 for (const u of game.UPGRADES) {
   const b = document.createElement('button'); b.className = 'up'; b.style.display = 'none';
   b.innerHTML = `<div class="t"><span></span><span></span></div><div class="s"></div>`;
-  b.onclick = () => { if (game.buy(u.id)) { SFX.buy(); refresh(); if (['sieve', 'sqrt', 'table', 'segment', 'mr'].includes(u.id)) firstCard(u.id); } };
+  b.onclick = () => { if (game.buy(u.id)) { SFX.buy(); refresh(); const note = NOTE_FOR[u.id]; if (note) firstCard(note); } };
   catEls[u.cat].appendChild(b); upEls[u.id] = b;
 }
 { const n = document.createElement('div'); n.id = 'sieveNote'; catEls.sieve.appendChild(n); const c = document.createElement('div'); c.id = 'chips'; catEls.sieve.appendChild(c); }
@@ -1172,6 +1199,9 @@ resize();
   initGL();
   applyLang();
   for (const u of game.UPGRADES) if (u.unlock(game)) unlockedSeen.add(u.id); // already there when the game opens
+  // a game saved before a note existed has it in its notes without being told: whatever it already owns
+  for (const [up, note] of Object.entries(NOTE_FOR)) if (game.up[up] && !seenCards.includes(note)) seenCards.push(note);
+  if (game.sieved && !seenCards.includes('eratos')) seenCards.push('eratos');
   firstRun();
   fitStage();
   refresh();

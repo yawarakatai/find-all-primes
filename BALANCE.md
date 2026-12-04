@@ -296,9 +296,9 @@ A hand that only ever hits primes keeps its chain (up to ×3), so some players p
 
 Clearing the game used to put a box over the board: the equation, thanks, the time, two paragraphs (the Ulam spiral, π(x) ≈ x / ln x) and two buttons. The author: it looks careless, and with no box the pattern of the primes could be looked at.
 
-- **No box.** The equation, the thanks and the time appear over the board for 9 s and fade; the time stays in the header, with the button that copies the result beside it (it was in the box).
+- **No box.** The equation and the time appear over the board for 9 s and fade (the thanks were dropped the same day); the time stays in the header, with the button that copies the result beside it (it was in the box).
 - **The view draws back to two pixels a number**, centred on 1, over a few seconds; a drag or a scroll stops it. Not to the whole board: with all 32 million numbers on screen the primes are an even grain and no line can be seen, while at two pixels (about 460 numbers across) the diagonals of the Ulam spiral show.
-- **The two paragraphs are notes now** ("ウラムの螺旋", "π(x) ≈ x / ln x"), shown in the corner after the clear and kept in the notes; a game cleared before this has them in its notes too.
+- **The two paragraphs are notes now** ("ウラムの螺旋", "π(x) と素数定理"), added after the clear; a game cleared before this has them in its notes too.
 - The sound is in `SOUND.md`.
 
 Found on the way: **seen from far away the board broke up into light and dark squares.** A pixel that covers several numbers is drawn from up to 4 × 4 samples, and on a square grid those could all fall on one colour of the chessboard, on which every prime but 2 has the same colour. Every other row of samples is now shifted by half a step.
