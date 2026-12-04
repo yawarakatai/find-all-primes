@@ -67,7 +67,7 @@
   #modal .demo b { color: var(--prime); } #modal .demo s { color: var(--dim); }
   .chip.r { background: var(--prime); color: var(--panel); animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--prime) 35%, transparent); } }
-  #eq { font: 300 34px var(--mono); letter-spacing: .01em; white-space: nowrap; }
+  #eq { font: 300 34px var(--mono); letter-spacing: .01em; white-space: nowrap; } /* fitEq() lowers the size when the numbers get long */
   #eq .lhs { color: var(--dim); }
   #eq.done #eqR { color: var(--prime); }
   .barw { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
@@ -148,7 +148,7 @@
   #foot { position: relative; padding: 10px 18px; border-top: 1px solid var(--line); display: flex; gap: 6px; justify-content: flex-start; }
   #win { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,6,9,.72); }
   #win .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 28px 34px; text-align: center; }
-  #win .eq { font: 600 34px var(--mono); color: var(--prime); }
+  #win .eq { font: 600 min(30px, 4.6vw) var(--mono); color: var(--prime); white-space: nowrap; } /* 25 characters have to fit the box */
   #ticker { position: absolute; left: 12px; bottom: 14px; font: 13px var(--mono); color: var(--dim); pointer-events: none; display: flex; flex-direction: column-reverse; gap: 2px; text-shadow: 0 1px 4px var(--bg); }
   #ticker div { transition: opacity 1s; }
   #ticker .good { color: var(--prime); }
@@ -469,10 +469,9 @@ const SFX = (() => {
     ready(p) { if (!ok() || !gate('ready', 300)) return; const t = ac.currentTime, i = primeIx(p); bell(chordTone(i % 3, 0), t, 0.06, 0.8); bell(chordTone((i + 1) % 3, 0), t + 0.12, 0.05, 0.8); },
     unlock() { if (!on) return; init(); if (ac && ac.state === 'suspended') ac.resume(); },
     toggle() { on = !on; try { localStorage.setItem('pi-sound', on ? 'on' : 'off'); } catch (e) {} if (on) this.unlock(); return on; },
-    // trial division: a soft wooden tap, low register
-    // ---- rhythm section: hand and computers, snapped to a 16th-note grid so they groove ----
-    // a division played by the machine (auto or computers): on the grid
-    tick(v = 1) { const t = slot(v < 1 ? 'tickC' : 'tick'); if (t < 0) return; knock(t, (v < 1 ? 440 : 520) + Math.random() * 260, 1.0 * v, 0.07, 2.5); tone((v < 1 ? 104 : 118) + Math.random() * 14, t, 0.07, 'sine', 0.3 * v); },
+    // a division by a computer: a faint tap now and then, at uneven times and off the grid, so that many computers
+    // make a murmur and not a beat (a tap for every division on the 16th notes turned the whole game into a drum track)
+    work() { if (!ok() || !gate('work', 260 + Math.random() * 520)) return; knock(ac.currentTime, 620 + Math.random() * 500, 0.22, 0.05, 3); },
     // a division you hit yourself: right now, not on the grid; one that divides lands a little heavier
     knock(hit) { if (!ok()) return; const t = ac.currentTime; knock(t, hit ? 380 : 560 + Math.random() * 220, 1.0, hit ? 0.1 : 0.07, 2.5); tone(hit ? 92 : 120 + Math.random() * 12, t, hit ? 0.12 : 0.07, 'sine', hit ? 0.36 : 0.3); },
     // a composite: one deeper, rounder knock (same family as the tick)
@@ -491,7 +490,9 @@ const SFX = (() => {
     gem(mult) { if (!ok()) return; const t = ac.currentTime, steps = mult >= 20 ? 6 : mult >= 10 ? 5 : mult >= 5 ? 4 : 3; for (let i = 0; i < steps; i++) bell(chordTone(i, 1), t + 0.35 + i * 0.06, 0.05, 1.0); },
     chainBreak() { if (!ok()) return; const t = ac.currentTime; tone(hz(CHORDS[chord][0], -1), t, 0.25, 'sine', 0.08, 0.01); tone(hz(CHORDS[chord][0], -2), t + 0.08, 0.3, 'sine', 0.08, 0.01); },
     buy() { if (!ok()) return; const t = ac.currentTime; knock(t, 380, 0.8, 0.08, 2); tone(147, t, 0.14, 'triangle', 0.28, 0.003); knock(t + 0.07, 260, 0.5, 0.09, 2); tone(110, t + 0.07, 0.16, 'triangle', 0.22, 0.003); },
-    prime(n, loud) { if (!ok() || !gate('prime', loud ? 60 : 200)) return; const t = ac.currentTime, v = loud ? 0.16 : 0.05; bell(chordTone(0, 0), t, v, 1.2); bell(chordTone(1, 0), t + 0.07, v * 0.7, 1.1); bell(chordTone(2, 0), t + 0.14, v * 0.5, 1.0); },
+    // a prime found by a computer: one soft bell on the next eighth note. The prime picks the tone and the chord moves on
+    // every few seconds, so the finds make a slow line like the sieve's (they used to be the same three notes every time)
+    prime(n) { const t = slot('prime', 2); if (t < 0) return; nextChord(); bell(chordTone((n % 7 + 5) % 6, -1), t, 0.05, 1.4); },
     // one multiple crossed out (only used while the sieve is slow)
     cross() { if (!ok() || !gate('cross', 110)) return; bell(chordTone(toneIx++ % 6, 0), ac.currentTime, 0.05, 1.0); },
     // the sieve fronts passed into the next ring of the spiral: one chord, a voice per wave (at most four)
@@ -970,7 +971,7 @@ game.onEvent = (type, d) => {
         SFX.knock(d.hit);
       } else {
         if (cam.scale >= 14) { const i = game.helpers.findIndex(j => j && j.n === d.n); addPop(d.n, String(d.d), HCOL[(i < 0 ? 0 : i) % HCOL.length]); }
-        SFX.tick(0.55);
+        SFX.work();
       }
       break;
     case 'jobPrime': break;
@@ -986,7 +987,7 @@ game.onEvent = (type, d) => {
         log(sp ? `${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}` : txt, sp ? 'gem' : 'good');
         SFX.handPrime(d.chain);
         if (d.chain >= 2) { const c = $('chain'); c.textContent = t('chain', d.chain, game.chainMult().toFixed(1)); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 160); }
-      } else { SFX.prime(d.n, false); if (sp) log(`${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}`, 'gem'); }
+      } else { SFX.prime(d.n); if (sp) log(`${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}`, 'gem'); }
       if (sp) SFX.gem(d.special);
       for (const k of d.kinds) if (recentKinds[k]) { const a = recentKinds[k]; a.push(k === 'twin' ? d.n : d.n); if (a.length > 3) a.shift(); }
       break;
@@ -1044,11 +1045,21 @@ function refreshSieve() {
   const list = need.length <= 60 ? need : need.filter(p => !game.used(p)).slice(0, 40);
   $('chips').innerHTML = list.map(p => `<span class="chip ${cls(p)}" data-p="${p}">${p}</span>`).join('') + (need.length > 60 && list.length < need.length - used ? ' …' : '');
 }
+// The equation in the header is one line; from π(32,761) = 1,423 on it is wider than the panel at full size, so it is scaled down to fit.
+let eqKey = '';
+function fitEq() {
+  const el = $('eq'), key = el.textContent.length + ':' + el.clientWidth;
+  if (key === eqKey) return; eqKey = key;
+  el.style.fontSize = '';
+  if (el.scrollWidth > el.clientWidth) el.style.fontSize = Math.floor(34 * el.clientWidth / el.scrollWidth) + 'px';
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { eqKey = ''; }); // the web font is wider or narrower than the fallback
 function refresh(dt) {
   const L = game.limit, sp = game.stagePrimes();
   $('eqL').textContent = `π(${fmt(L)})`;
   $('eqR').textContent = fmt(game.found);
   $('eq').classList.toggle('done', game.found >= sp);
+  fitEq();
   $('eqGoal').textContent = fmt(sp);
   const prev = game.prevStagePrimes();
   $('stBar').style.width = (100 * Math.min(1, (game.found - prev) / (sp - prev))) + '%';

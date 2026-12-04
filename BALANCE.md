@@ -258,6 +258,7 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - `sim.js` checks the marks each time it runs: the hand refuses a marked number, a marked prime is not found by hand, marks survive a save and go when the stage is cleared.
 - The page in headless Chromium (2026-12-05, software WebGL, pointer events sent by script): a right click marks and unmarks, a left click on a marked cell shows why nothing happens, the tooltip names the mark, a right drag marks nothing, the cross is drawn, and `hand` reads 100 pt, 1.0 → 3.0 a second; no console error. Not tried with a real mouse.
 - The new note in headless Chromium (2026-12-05): nothing is shown at the start, it appears in the corner once stage 0 is cleared, and it opens from the notes as 2 / 8; no console error.
+- The equation in the header in headless Chromium (2026-12-05, panel 323 px wide inside): 34 px at the start, 31 px for π(32,761) = 3,512, 21 px for π(32,452,843) = 1,999,999, never wider than the panel; before, it stayed at 34 px and stuck out from π(32,761) = 1,423 on. The equation in the win box fits at 30 px.
 - The new targets catch the old fault: before the change the report marked stage 0 for every bot (3–7 purchases in one look, 36–57 a minute).
 - The page was opened in headless Chromium (2026-12-04, after the limit was raised): it starts, plays to stage 6 through the debug handle, autosaves and comes back after a reload, with no console or WebGL error.
 
@@ -267,5 +268,6 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - Whether 43 min is too short, and what the last two stages should be. Raising the limit did not lengthen the game, and the lever that lengthens it without bringing waits back has not been found. Stage 13 could be made a stage of its own (something new to buy, or sieve clicks that come in batches) instead of a second automatic one.
 - Whether the electronic computers should outrun the sieve in stages 11–12 for a slow player.
 - The target values themselves are first guesses.
+- **When the sieve should appear.** The author, 2026-12-05: appearing as late as stage 7, it asks for many clicks from the start (42 primes are waiting, up to √32,761 = 181) and what it does is hard to see. Measured with the price left at 150,000 pt: in stage 6 it is 0.5–0.6 min longer in all (33.4 / 31.2 / 44.4 min); in stage 5, 1.0–1.1 min longer (33.8 / 31.7 / 44.9 min) with no wait over 1.0 min, and 18 primes to click in that stage (up to √4,225 = 65). At that price it cannot be afforded in stage 4, so stage 4 gives the same result as stage 5; for 12 primes (√1,521 = 39) the price would have to come down too. Not changed yet.
 - Whether the first purchase should come later than the third prime, and so whether the special primes among the first nine should pay less.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.
