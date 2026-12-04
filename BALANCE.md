@@ -54,7 +54,7 @@ Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 
 ## Where the game stands (2026-12-05, limit at the 2,000,000th prime)
 
-`casual`, 42.6 min. Stages are numbered from 0, as in `g.stage`; the page shows them from 1.
+`casual`, 43.9 min. Stages are numbered from 0, as in `g.stage`; the page shows them from 1.
 
 | stage | limit | min | longest wait | primes by hand | by computers | by sieve | pt by hand | trial division: people / calculators / electronic |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -62,22 +62,22 @@ Provisional, set on 2026-12-04. They live in `TARGET` in `analyze.js`.
 | 1 | 81 | 1.1 | 0.7 | 100 % | | | 100 % | |
 | 2 | 225 | 0.8 | 0.4 | 100 % | | | 100 % | |
 | 3 | 529 | 1.2 | 0.6 | 100 % | | | 100 % | |
-| 4 | 1,521 | 2.5 | 0.4 | 64 % | 36 % | | 57 % | 100 / 0 / 0 |
-| 5 | 4,225 | 3.4 | 0.5 | 35 % | 65 % | | 25 % | 100 / 0 / 0 |
-| 6 | 11,881 | 4.2 | 0.8 | 16 % | 84 % | | 9 % | 100 / 0 / 0 |
-| 7 | 32,761 | 5.2 | 1.0 | 6 % | 38 % | 55 % | 9 % | 100 / 0 / 0 |
-| 8 | 91,809 | 3.9 | 0.8 | 1 % | 27 % | 72 % | 2 % | 31 / 69 / 0 |
+| 4 | 1,521 | 2.8 | 0.5 | 71 % | 29 % | | 64 % | 100 / 0 / 0 |
+| 5 | 4,225 | 3.8 | 0.5 | 38 % | 62 % | | 28 % | 100 / 0 / 0 |
+| 6 | 11,881 | 4.5 | 0.8 | 17 % | 83 % | | 10 % | 100 / 0 / 0 |
+| 7 | 32,761 | 5.6 | 1.0 | 7 % | 36 % | 57 % | 10 % | 100 / 0 / 0 |
+| 8 | 91,809 | 3.9 | 0.8 | 1 % | 24 % | 75 % | 2 % | 31 / 69 / 0 |
 | 9 | 255,025 | 3.7 | 0.7 | 0 % | 15 % | 85 % | 0 % | 20 / 80 / 0 |
-| 10 | 714,025 | 5.3 | 0.8 | 0 % | 14 % | 86 % | 0 % | 15 / 85 / 0 |
-| 11 | 1,990,921 | 3.6 | 1.0 | 0 % | 74 % | 26 % | 0 % | 0 / 4 / 96 |
-| 12 | 5,555,449 | 4.5 | 0.8 | 0 % | 100 % | 0 % | 0 % | 0 / 3 / 96 |
-| 13 | 15,499,969 | 1.7 | 0.7 | 0 % | 15 % | 85 % | 0 % | 0 / 4 / 96 |
-| 14 | 32,452,843 | 1.3 | 0.5 | 0 % | 11 % | 89 % | 0 % | 0 / 3 / 97 |
+| 10 | 714,025 | 5.2 | 0.8 | 0 % | 13 % | 87 % | 0 % | 17 / 83 / 0 |
+| 11 | 1,990,921 | 3.6 | 0.7 | 0 % | 74 % | 26 % | 0 % | 1 / 5 / 94 |
+| 12 | 5,555,449 | 4.4 | 0.9 | 0 % | 100 % | 0 % | 0 % | 0 / 3 / 96 |
+| 13 | 15,499,969 | 1.7 | 0.8 | 0 % | 16 % | 84 % | 0 % | 0 / 4 / 96 |
+| 14 | 32,452,843 | 1.2 | 0.7 | 0 % | 11 % | 89 % | 0 % | 0 / 3 / 97 |
 
-`mash` clears in 31.6 min and `target` in 29.7 min.
-Levels at the end (`casual`): hand 15/15, helper 46/120, helperSpeed 8/8, machine 16/60, eniac 5/30, sieveTool 10/40.
+`mash` clears in 32.8 min and `target` in 30.6 min.
+Levels at the end (`casual`): hand 15/15, helper 50/120, helperSpeed 8/8, machine 16/60, eniac 5/30, sieveTool 10/40.
 
-Still off target: stage 4 takes ×2.1 the stage before (`casual`; ×2.2–2.6 for the fast bots, which are also over at stage 3 or 5), and 4 computers are hired in one look when they appear in stage 4 (`target`, `casual`). See "Undecided".
+Still off target: stage 4 takes ×2.4 the stage before (`casual` and `mash`; ×2.8 for `target`; the fast bots are also over at stage 3 or 5). See "Undecided".
 
 Known and left alone:
 
@@ -173,7 +173,34 @@ Tried and dropped:
 - **Only a higher first price.** Every way tried made stage 1 a hump with a long wait, because the early stages are built on a hand of about 10 hits a second and stage 1 earns only 1,500 pt: 350 pt ×1.5 gives `casual` 2.7 min in stage 1 with a wait of 1.3 min (and 50.8 min in all); 300 pt ×1.33 gives 2.2 min and a wait of 1.5 min; 100 pt ×1.5 gives 1.6 min and 1.2 min; 200 pt ×1.4 gives 2.0 and 1.5 min.
 - +2 a level at 150 pt ×2: a wait of 1.1 min in stage 1 (`casual`). At 60 pt ×2.1: the first purchase after 0.3 s. +3 a level, 150 pt ×2.8, 10 levels: the same times, but only two purchases in each of stages 0–3.
 - **A first purchase later than a second or two.** It would need a price above 330 pt (what 2, 3, 5 and 7 pay), which is the hump above; or smaller bonuses for the special primes among the first nine, which was not tried.
-- **`helper` dearer at first** (3,000 ×1.57, 4,000 ×1.56, 5,000 ×1.5, 2,500 ×1.6) so that not three or four are hired at once in stage 4: 5,000 ×1.5 brings it down to 2, but every one of them lengthens stage 4 (2.5 → 2.6–2.8 min for `casual`), which is already the stage that takes too long against the one before.
+- **`helper` dearer at first** (3,000 ×1.57, 4,000 ×1.56, 5,000 ×1.5, 2,500 ×1.6) so that not three or four are hired at once in stage 4: 5,000 ×1.5 brings it down to 2, but every one of them lengthens stage 4 (2.5 → 2.6–2.8 min for `casual`), which is already the stage that takes too long against the one before. Dropped here, and taken up the same day after the author played it: see "The computers" below.
+
+### The computers (2026-12-05)
+
+The author, after playing: several computers can be hired the moment they appear, which feels too fast.
+
+| change | before | after | why |
+| --- | --- | --- | --- |
+| `helper` price | 1,500 pt, ×1.6 | 5,000 pt, ×1.5 | A player reaches stage 4 with about 14,000 pt, which bought four at once (1,500 + 2,400 + 3,840 + 6,144). Now it buys two, and the stage ends with 6 computers instead of 8. |
+
+Effect: at most 2 are hired in one look in stage 4 (before: 3–4), and the stage has 9 purchases instead of 11. The game is 1.2 min longer (32.8 / 30.6 / 43.9 min). The price paid: stage 4 takes ×2.4 the stage before for `casual` (before: ×2.1), further from a target that is itself undecided. The slower growth makes later computers cheaper, so the game ends with 50 instead of 46.
+
+Tried and dropped:
+
+- 6,000 ×1.5 and 8,000 ×1.45: one at a time in stage 4, but 44.9–45.2 min and stage 4 at ×2.5.
+- 5,000 ×1.5 with cheaper training (`helperSpeed` from 10,000): gives the 1.2 min back, but a third level of training arrives in stage 4 for `target`, and training was the other thing felt to be fast.
+- Dearer training (`helperSpeed` 20,000 ×2.5): 48.4 min for `casual` with waits of 1.1–1.6 min in stages 6–8. The same result as every earlier try at spreading the training out ("The first tuning").
+
+Asked at the same time, and measured:
+
+- **Do the computers start from the large numbers on purpose?** Yes. They work from the edge of the stage inwards, and the sieve from 1 outwards, so the two meet instead of doing the same numbers twice; and the largest primes are worth the most.
+- **Hitting the numbers the computers are about to take.** A computer carries on from the work the hand left on a number, and a hit on the number a computer is on counts as one of its divisions. That adds the hand's speed to theirs; it multiplies nothing. A `mash` bot that always hits the highest open number, just ahead of the computers, clears in 31.2 min against 31.6 from the bottom up (measured before the price change), with the same training levels at the end of every stage. It feels strong in stage 4 because it is: the hand does 19 hits a second there, the 8 computers 18 between them.
+- **Training** comes at two levels a stage (2, 4, 6–7 and 8 by the end of stages 4–7), one about every 1.5 min. Not changed; making it dearer is the try above.
+- **Bonuses.** A prime found by a computer already pays its special bonus (twin ×2 to Mersenne ×20) and the doubling for the Mersenne set. It gets no chain: that is the hand's alone.
+
+### Spotting composites (2026-12-05)
+
+A note, "合成数の見分け方" / "Spotting composites", gives the tests for 2, 3, 5, 7 and 11 and the difference of two squares. It is in the notes from the start and is shown in the corner when the first stage is done. The game checks none of it: it is for the player who marks composites and goes for primes.
 
 ### Marking composites (2026-12-05)
 
@@ -230,6 +257,7 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - The page's "appears at stage N" hint was a second copy of the stage numbers; it now reads them from the table.
 - `sim.js` checks the marks each time it runs: the hand refuses a marked number, a marked prime is not found by hand, marks survive a save and go when the stage is cleared.
 - The page in headless Chromium (2026-12-05, software WebGL, pointer events sent by script): a right click marks and unmarks, a left click on a marked cell shows why nothing happens, the tooltip names the mark, a right drag marks nothing, the cross is drawn, and `hand` reads 100 pt, 1.0 → 3.0 a second; no console error. Not tried with a real mouse.
+- The new note in headless Chromium (2026-12-05): nothing is shown at the start, it appears in the corner once stage 0 is cleared, and it opens from the notes as 2 / 8; no console error.
 - The new targets catch the old fault: before the change the report marked stage 0 for every bot (3–7 purchases in one look, 36–57 a minute).
 - The page was opened in headless Chromium (2026-12-04, after the limit was raised): it starts, plays to stage 6 through the debug handle, autosaves and comes back after a reload, with no console or WebGL error.
 
@@ -239,6 +267,5 @@ Asked: even if the hand were made to matter, could a player go and collect prime
 - Whether 43 min is too short, and what the last two stages should be. Raising the limit did not lengthen the game, and the lever that lengthens it without bringing waits back has not been found. Stage 13 could be made a stage of its own (something new to buy, or sieve clicks that come in batches) instead of a second automatic one.
 - Whether the electronic computers should outrun the sieve in stages 11–12 for a slow player.
 - The target values themselves are first guesses.
-- Whether four computers hired at once in stage 4 matters. A dearer first computer fixes it and lengthens the stage (see "The pace of the shop").
 - Whether the first purchase should come later than the third prime, and so whether the special primes among the first nine should pay less.
 - Calibration against real play: a log of stage and purchase times from a few first-time players would show how far the bots are from people.

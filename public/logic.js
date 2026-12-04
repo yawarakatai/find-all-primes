@@ -108,7 +108,7 @@ const Pi3M = (function () {
     { id: 'table', cat: 'idea', base: 8000, mult: 1, max: 1, stage: 3 },
     { id: 'segment', cat: 'idea', base: 3e7, mult: 1, max: 1, stage: 9 },
     { id: 'mr', cat: 'idea', base: 3e8, mult: 1, max: 1, stage: 10 },
-    { id: 'helper', cat: 'helper', base: 1500, mult: 1.6, max: 120, stage: 4 },
+    { id: 'helper', cat: 'helper', base: 5000, mult: 1.5, max: 120, stage: 4 },
     { id: 'helperSpeed', cat: 'helper', base: 15000, mult: 2.2, max: 8, req: 'helper', stage: 4 },
     { id: 'machine', cat: 'helper', base: 1e7, mult: 2.2, max: 60, stage: 8 },
     { id: 'eniac', cat: 'helper', base: 2e9, mult: 5, max: 30, stage: 11 },

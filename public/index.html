@@ -273,6 +273,7 @@ const STR = {
     gallery: '図鑑', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
     cards: {
       primes: ['素数と試し割り', '<p>素数は、1 とその数自身でしか割り切れない数。それ以外でも割り切れる数は合成数（1 はどちらでもない）。</p><p>マスをクリックすると、2、3、5…と小さい数から順に割ってみる（試し割り）。割り切れたら合成数。ステージの素数を全部見つけると次へ進む。</p><p>合成数だと思うマスは、右クリックで目印をつけておける。目印のマスは叩いても割らないので、素数だけを狙って連鎖を伸ばすときに使える。もう一度右クリックで外れる。</p>'],
+      rules: ['合成数の見分け方', '<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class="demo">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>平方数の差も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p>見分けた合成数には、右クリックで目印をつけておける。</p>'],
       sqrt: ['なぜ √n で止まるのか', '<p>n = a × b と分けられるなら、a と b のどちらかは必ず √n 以下になる。だから √n までのどの数でも割り切れなければ、n は素数。</p><p>例えば 29 は √29 ≈ 5.4 なので、2、3、5 で割り切れなければ素数と分かる。</p>'],
       table: ['素数だけで割ればいい', '<p>9 で割り切れる数は、3 でも割り切れる。合成数で割り切れるなら、その素因数でもう割り切れているはず。</p><p>だから試し割りは素数だけで割れば十分。「素数表」を使うと、合成数と分かっている数を飛ばして割る。</p>'],
       sieve: ['エラトステネスの篩', '<p>素数 p が見つかったら、p の倍数は素数ではない。小さい素数から順に倍数を消していくと、最後に残った数が素数になる。</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>篩を回すのは計算手。計算手を篩係に回すほど速く進む。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。</p>'],
@@ -327,6 +328,7 @@ const STR = {
     gallery: 'Collection', complete: '{0} complete', chain: 'chain {0}  ×{1}',
     cards: {
       primes: ['Primes and trial division', '<p>A prime can be divided only by 1 and itself. A number that something else divides is composite (1 is neither).</p><p>Click a cell to divide it by 2, 3, 5, … in turn (trial division). If one divides it, it is composite. Find every prime in the stage to move on.</p><p>Right-click a cell you believe is composite to mark it. A marked cell is not divided when you hit it, which helps when you go for primes only to keep a chain. Right-click again to unmark.</p>'],
+      rules: ['Spotting composites', '<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class="demo">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p>Right-click marks a composite you have spotted.</p>'],
       sqrt: ['Why stop at √n?', '<p>If n = a × b, one of a and b is at most √n. So if nothing up to √n divides n, n is prime.</p><p>For 29, √29 ≈ 5.4, so once 2, 3 and 5 fail, 29 is prime.</p>'],
       table: ['Dividing by primes is enough', '<p>Anything 9 divides, 3 divides too. If a composite divides n, so do its prime factors, which you tried earlier.</p><p>So trial division only needs primes. The prime table skips divisors already known to be composite.</p>'],
       sieve: ['The Sieve of Eratosthenes', '<p>Once p is prime, its multiples are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>Your computers turn the sieve: the more you put on it, the faster it goes. Devised by the Greek scholar Eratosthenes in the 3rd century BC.</p>'],
@@ -857,7 +859,8 @@ $('vol').value = SFX.volume; $('vol').oninput = () => SFX.setVolume(+$('vol').va
 { let hide = 0; const show = () => { clearTimeout(hide); $('volpop').style.display = 'block'; }, later = () => { hide = setTimeout(() => $('volpop').style.display = 'none', 400); };
   for (const el of [$('bSound'), $('volpop')]) { el.addEventListener('mouseenter', show); el.addEventListener('mouseleave', later); } }
 // ---------- concept cards ("notes") ----------
-const CARD_ORDER = ['primes', 'sqrt', 'table', 'sieve', 'p2', 'segment', 'mr'];
+const CARD_ORDER = ['primes', 'rules', 'sqrt', 'table', 'sieve', 'p2', 'segment', 'mr'];
+const ALWAYS = ['rules']; // in the notes from the start, whether or not it has been shown yet
 let seenCards = [];
 try { seenCards = JSON.parse(localStorage.getItem('pi-cards') || '[]'); } catch (e) {}
 // the collection on screen: a kind appears once you have found one; its rule is shown after three
@@ -888,7 +891,7 @@ function galleryHTML() {
 }
 function showCard(id) {
   if (!seenCards.includes(id)) { seenCards.push(id); try { localStorage.setItem('pi-cards', JSON.stringify(seenCards)); } catch (e) {} }
-  const list = CARD_ORDER.filter(c => seenCards.includes(c));
+  const list = CARD_ORDER.filter(c => seenCards.includes(c) || ALWAYS.includes(c));
   $('notes').innerHTML = `<button data-card="gallery" class="${id === 'gallery' ? 'on' : ''}">${t('gallery')}</button>` + list.map(c => `<button data-card="${c}" class="${c === id ? 'on' : ''}">${STR[lang].cards[c][0]}</button>`).join('');
   if (id === 'gallery') { $('cardCnt').textContent = ''; $('cardTitle').textContent = t('gallery'); $('cardBody').innerHTML = galleryHTML(); $('modal').style.display = 'flex'; return; }
   $('cardCnt').textContent = `${list.indexOf(id) + 1} / ${CARD_ORDER.length}`;
@@ -1000,6 +1003,7 @@ game.onEvent = (type, d) => {
         const seq = ++bannerSeq;
         fresh.forEach((u, i) => setTimeout(() => { if (seq !== bannerSeq) return; $('bannerB').textContent += (i ? '\n' : '') + t('newTool', STR[lang].up[u.id][0]); SFX.buy(); }, 700 + i * 450)); }
       setTimeout(fitStage, 400);
+      if (d.stage === 1) setTimeout(() => firstCard('rules'), 3000); // once the first stage is done, and the stage banner has gone
       break;
     case 'win': $('winTime').textContent = t('winTime', fmtTime(game.wonAt)); $('win').style.display = 'flex'; SFX.fanfare(); break;
   }
