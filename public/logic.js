@@ -1,0 +1,541 @@
+// π(10,000,000) — game logic (no DOM). Works in browser and Node.
+const ENV = typeof process !== 'undefined' && process.env ? process.env : {};
+const Pi3M = (function () {
+  const N = 15485863; // the millionth prime: π(N) = 1,000,000
+  const TEX_W = 4096;
+  const TEX_H = Math.ceil(N / TEX_W);
+  const SQRT_LIMIT = 3935; // floor(√N)
+  const SIDE = 3937, HALF = 1968; // 3937² ≥ N: the spiral and the grid both fit in 3937 × 3937
+  // odd squares (the spiral closes into a square), about ×3 apart
+  // each stage is an odd square (the spiral closes into a square) whose side grows by the same factor, ≈ 1.64 (so the area by ≈ 2.7)
+  const STAGES = [25, 81, 169, 529, 1521, 4225, 11881, 32761, 91809, 255025, 714025, 1990921, 5555449, N];
+  const STAGE_BONUS = STAGES.map(() => 0);
+  const ST = { UNKNOWN: 0, COMPOSITE: 1, ONE: 2, PRIME: 3, FAKE: 4, PROBABLE: 5, SIEVE: 6 };
+
+  // ---- truth (computed once) ----
+  let TRUTH = null;
+  function truth() {
+    if (TRUTH) return TRUTH;
+    const spf = new Uint16Array(N + 1); // smallest prime factor for composites, 0 for primes
+    const small = [];
+    for (let p = 2; p <= SQRT_LIMIT + 50; p++) {
+      if (spf[p] === 0) {
+        small.push(p);
+        if (p <= SQRT_LIMIT) for (let m = p * p; m <= N; m += p) if (spf[m] === 0) spf[m] = p;
+      }
+    }
+    const stagePrimes = STAGES.map(() => 0);
+    let count = 0, si = 0;
+    for (let n = 2; n <= N; n++) {
+      if (spf[n] === 0) count++;
+      if (n === STAGES[si]) stagePrimes[si++] = count;
+    }
+    const idx = new Int16Array(SQRT_LIMIT + 51).fill(-1);
+    small.forEach((p, i) => { idx[p] = i; });
+    // special primes (all ≤ N): small sets listed, palindromes computed; twins are checked on the fly
+    const isP = (n) => n >= 2 && n <= N && spf[n] === 0;
+    const special = {
+      mersenne: [3, 7, 31, 127, 8191, 131071, 524287],
+      fermat: [3, 5, 17, 257, 65537],
+      fibonacci: [2, 3, 5, 13, 89, 233, 1597, 28657, 514229],
+      palindrome: [],
+    };
+    for (let n = 2; n <= N; n++) if (spf[n] === 0) { const t = String(n); if (t === t.split('').reverse().join('')) special.palindrome.push(n); }
+    let twinPairs = 0; for (let p = 3; p + 2 <= N; p += 2) if (isP(p) && isP(p + 2)) twinPairs++;
+    const specialOf = new Map();
+    for (const [k, list] of Object.entries(special)) for (const n of list) { if (!specialOf.has(n)) specialOf.set(n, []); specialOf.get(n).push(k); }
+    TRUTH = { spf, small, stagePrimes, total: count, idx, special, specialOf, twinPairs, isP };
+    return TRUTH;
+  }
+
+  function digits(n) { let d = 1; while (n >= 10) { n = Math.floor(n / 10); d++; } return d; }
+  function powmod(b, e, m) {
+    let r = 1; b %= m;
+    while (e > 0) { if (e & 1) r = (r * b) % m; b = (b * b) % m; e = Math.floor(e / 2); }
+    return r;
+  }
+
+  // ---- layouts: n <-> cell (cell y grows downward) ----
+  function spiralN(x, yDown) {
+    const y = -yDown;
+    const k = Math.max(Math.abs(x), Math.abs(y));
+    if (k === 0) return 1;
+    const b = (2 * k - 1) * (2 * k - 1);
+    if (x === k && y > -k) return b + (y + k);
+    if (y === k && x < k) return b + 2 * k + (k - x);
+    if (x === -k && y < k) return b + 4 * k + (k - y);
+    return b + 6 * k + (x + k);
+  }
+  function spiralXY(n) {
+    if (n === 1) return [0, 0];
+    const k = Math.ceil((Math.sqrt(n) - 1) / 2);
+    const b = (2 * k - 1) * (2 * k - 1);
+    const off = n - b;
+    let x, y;
+    if (off <= 2 * k) { x = k; y = -k + off; }
+    else if (off <= 4 * k) { x = k - (off - 2 * k); y = k; }
+    else if (off <= 6 * k) { x = -k; y = k - (off - 4 * k); }
+    else { x = -k + (off - 6 * k); y = -k; }
+    return [x, -y];
+  }
+  function gridN(x, y) {
+    const col = x + HALF, row = y + HALF;
+    if (col < 0 || row < 0 || col >= SIDE || row >= SIDE) return -1;
+    return row * SIDE + col + 1;
+  }
+  function gridXY(n) { return [((n - 1) % SIDE) - HALF, Math.floor((n - 1) / SIDE) - HALF]; }
+  function cellToN(layout, x, y) { const n = layout === 0 ? spiralN(x, y) : gridN(x, y); return n >= 1 && n <= N ? n : -1; }
+  function nToCell(layout, n) { return layout === 0 ? spiralXY(n) : gridXY(n); }
+
+  // ---- upgrades ----
+  // unlock: when it can be bought. Hidden until then, except the next one in the list, shown as ??? with its hint.
+  const CATEGORIES = [['hand', '試し割り'], ['idea', 'ひらめき'], ['helper', '計算手'], ['sieve', '篩']];
+  // everything new appears when a stage begins (stage 0 = the start); req = must own that one first
+  const UPGRADES = [
+    { id: 'hand', cat: 'hand', base: 10, mult: 2.0, max: 30, unlock: g => true },
+    { id: 'odd', cat: 'idea', base: 150, mult: 1, max: 1, unlock: g => g.stage >= 1 },
+    { id: 'sqrt', cat: 'idea', base: 600, mult: 1, max: 1, unlock: g => g.stage >= 2 },
+    { id: 'table', cat: 'idea', base: 40000, mult: 1, max: 1, unlock: g => g.stage >= 5 },
+    { id: 'segment', cat: 'idea', base: 3e7, mult: 1, max: 1, unlock: g => g.stage >= 9 },
+    { id: 'mr', cat: 'idea', base: 3e8, mult: 1, max: 1, unlock: g => g.stage >= 10 },
+    { id: 'helper', cat: 'helper', base: 1500, mult: 1.6, max: 120, unlock: g => g.stage >= 4 },
+    { id: 'helperSpeed', cat: 'helper', base: 15000, mult: 2.2, max: 25, req: 'helper', unlock: g => g.stage >= 4 },
+    { id: 'machine', cat: 'helper', base: 5e6, mult: 2.2, max: 60, unlock: g => g.stage >= 8 },
+    { id: 'eniac', cat: 'helper', base: 5e9, mult: 3, max: 30, unlock: g => g.stage >= 11 },
+    { id: 'sieve', cat: 'sieve', base: 150000, mult: 1, max: 1, unlock: g => g.stage >= 7 },
+    { id: 'sieveTool', cat: 'sieve', base: 120000, mult: 6, max: 40, req: 'sieve', unlock: g => g.stage >= 7 },
+    { id: 'autoSieve', cat: 'sieve', base: 2e10, mult: 1, max: 1, unlock: g => g.stage >= STAGES.length - 1 },
+  ];
+  const SPECIAL_MULT = { twin: 2, palindrome: 5, fibonacci: 10, mersenne: 20, fermat: 20 };
+  const UP_BY_ID = Object.fromEntries(UPGRADES.map(u => [u.id, u]));
+
+  function createGame() {
+    const T = truth();
+    const g = {
+      N, TEX_W, TEX_H, SQRT_LIMIT, ST, UPGRADES, CATEGORIES, STAGES, TOTAL_PRIMES: T.total,
+      state: new Uint8Array(TEX_W * TEX_H),
+      points: 0, found: 0, probable: 0, fakes: 0, elapsed: 0, won: false, wonAt: 0,
+      stage: 0, limit: STAGES[0],
+      up: Object.fromEntries(UPGRADES.map(u => [u.id, 0])),
+      // sieve: for each prime, the next multiple still to cross (0 = never used)
+      nextMul: new Float64Array(SQRT_LIMIT + 51), waves: [], autoT: 0, crosses: 0,
+      proven: 1, proofDirty: false, reveal: null, clearing: null, readyIdx: 0,
+      hand: null, lastHit: -9, partial: new Map(), mSlots: [], eSlots: [], helpers: [], sieveWorkers: 0, helperCursor: 2, helperIdle: 0, reserved: new Set(),
+      dirtyMin: Infinity, dirtyMax: -1,
+      chain: 0, bestChain: 0,
+      found_special: { twin: 0, palindrome: 0, fibonacci: 0, mersenne: 0, fermat: 0 }, complete: {},
+      onEvent: null,
+    };
+    g.state[0] = ST.ONE;
+    mark(0);
+
+    function emit(type, data) { if (g.onEvent) g.onEvent(type, data); }
+    function mark(i) { if (i < g.dirtyMin) g.dirtyMin = i; if (i > g.dirtyMax) g.dirtyMax = i; }
+    function setSt(n, s) { g.state[n - 1] = s; mark(n - 1); }
+
+    // rates
+    g.handRate = (lv = g.up.hand) => (1 + lv) * setBoost('fibonacci'); // hits per second, however you hit (click, hold or sweep)
+    g.helperRate = (lv = g.up.helperSpeed) => Math.pow(1.5, lv) * setBoost('palindrome');
+    g.perSieveWorker = (lv = g.up.sieveTool) => 2 * Math.pow(2, lv) * setBoost('fermat') * (g.up.segment ? 4 : 1);
+    g.waveRate = (lv = g.up.sieveTool, w = g.sieveWorkers) => w * g.perSieveWorker(lv); // numbers each wave advances per second: computers on the sieve do the work
+        g.sieveOn = () => g.up.sieve > 0;
+    g.stagePrimes = () => T.stagePrimes[g.stage];
+    g.SPECIAL_MULT = SPECIAL_MULT;
+    g.specialTotals = () => ({ twin: T.twinPairs, palindrome: T.special.palindrome.length, fibonacci: T.special.fibonacci.length, mersenne: T.special.mersenne.length, fermat: T.special.fermat.length });
+    g.specialList = (k) => T.special[k];
+    g.chainMult = (c = g.chain) => Math.min(3, 1 + 0.1 * Math.max(0, c - 1));
+    // collected sets keep helping: Mersenne doubles all pt, Fermat doubles the sieve, Fibonacci doubles your hold speed, palindromes double the computers
+    const setBoost = (k) => g.complete[k] ? 2 : 1;
+    g.prevStagePrimes = () => g.stage ? T.stagePrimes[g.stage - 1] : 0;
+    g.primeAt = (k) => T.small[k];
+    g.used = (p) => g.nextMul[p] > 0;
+    g.cost = (id) => { const u = UP_BY_ID[id]; return Math.ceil(u.base * Math.pow(u.mult, g.up[id])); };
+    g.isUnlocked = (id) => UP_BY_ID[id].unlock(g);
+    g.needs = (id) => { const r = UP_BY_ID[id].req; return r && !g.up[r] ? r : null; };
+    g.canBuy = (id) => g.isUnlocked(id) && !g.needs(id) && g.up[id] < UP_BY_ID[id].max && g.points >= g.cost(id);
+    g.visibleUpgrades = () => {
+      const out = []; let teased = false;
+      for (const u of UPGRADES) {
+        if (u.unlock(g)) out.push({ u, locked: false });
+        else if (!teased) { out.push({ u, locked: true }); teased = true; }
+      }
+      return out; // the next locked one is shown as ???
+    };
+    g.buy = (id) => {
+      if (!g.canBuy(id)) return false;
+      g.points -= g.cost(id); g.up[id]++;
+      if (id === 'helper') g.helpers.push(null);
+      if (id === 'machine') g.mSlots.push(null);
+      if (id === 'eniac') g.eSlots.push(null);
+      if (id === 'sieve') { g.proofDirty = true; if (g.helpers.length) g.moveWorker(1); }
+      emit('buy', { id, level: g.up[id] });
+      return true;
+    };
+
+    // computers: g.helpers holds the ones doing trial division; g.sieveWorkers counts the ones turning the sieve
+    g.workers = () => g.helpers.length + g.sieveWorkers;
+    g.moveWorker = (dir) => { // +1: trial division → sieve, -1: sieve → trial division
+      if (dir > 0) {
+        if (!g.sieveOn() || !g.helpers.length) return false;
+        let i = g.helpers.findIndex(j => !j); if (i < 0) i = g.helpers.length - 1;
+        const j = g.helpers[i]; if (j) g.reserved.delete(j.n);
+        g.helpers.splice(i, 1); g.sieveWorkers++;
+      } else {
+        if (!g.sieveWorkers) return false;
+        g.sieveWorkers--; g.helpers.push(null);
+      }
+      emit('workers', {});
+      return true;
+    };
+    function addPoints(x) { g.points = Math.max(0, g.points + x); }
+
+    function confirmPrime(n, src) {
+      const prev = g.state[n - 1];
+      if (prev === ST.PRIME || prev === ST.SIEVE) return;
+      if (prev === ST.PROBABLE) g.probable--;
+      setSt(n, ST.PRIME);
+      g.found++;
+      // which special kinds this prime is (a twin counts when it completes a pair)
+      const kinds = (T.specialOf.get(n) || []).slice();
+      const isF = (m) => m >= 2 && m <= N && (g.state[m - 1] === ST.PRIME || g.state[m - 1] === ST.SIEVE);
+      if (isF(n - 2) || isF(n + 2)) kinds.push('twin');
+      for (const k of kinds) {
+        g.found_special[k] += (k === 'twin' && isF(n - 2) && isF(n + 2)) ? 2 : 1;
+        const tot = g.specialTotals()[k];
+        if (!g.complete[k] && g.found_special[k] >= tot) { g.complete[k] = true; emit('setComplete', { kind: k }); }
+      }
+      const special = kinds.reduce((m, k) => Math.max(m, SPECIAL_MULT[k]), 1);
+      let chain = 0;
+      if (src === 'hand') { g.chain++; chain = g.chain; if (g.chain > g.bestChain) g.bestChain = g.chain; }
+      const gain = src === 'sieve' ? 0 : n * special * (src === 'hand' ? g.chainMult() : 1) * setBoost('mersenne');
+      addPoints(gain); // a prime dug by trial division is worth its value (more if special, more in a chain); the sieve earns nothing
+      emit('prime', { n, src, gain, kinds, special, chain });
+      if (g.found === T.stagePrimes[g.stage] && !g.clearing) startClear();
+    }
+    function eliminate(n, src, factor) {
+      const prev = g.state[n - 1];
+      if (prev === ST.PROBABLE) {
+        g.probable--; g.fakes++; setSt(n, ST.FAKE); addPoints(-10 * digits(n));
+        emit('fake', { n, factor: factor || T.spf[n] });
+        return true;
+      }
+      if (prev !== ST.UNKNOWN) return false;
+      setSt(n, ST.COMPOSITE);
+      return true;
+    }
+
+    // ---- stages: when every prime is found, the rest must be composite; they darken, then the next stage opens ----
+    function startClear() {
+      g.clearing = { cur: 2, to: g.limit, t: 0, dur: Math.min(1.2, 0.4 + g.limit / 2e6) };
+      emit('stageComplete', { stage: g.stage, limit: g.limit });
+    }
+    function stepClear(dt) {
+      const c = g.clearing;
+      c.t += dt;
+      const target = c.t >= c.dur ? c.to : Math.floor(2 + (c.to - 2) * c.t / c.dur);
+      for (; c.cur <= target; c.cur++) {
+        const st = g.state[c.cur - 1];
+        if (st === ST.UNKNOWN || st === ST.PROBABLE) { g.partial.delete(c.cur); eliminate(c.cur, 'clear'); }
+      }
+      if (c.cur > c.to) {
+        g.clearing = null;
+        if (g.hand && g.state[g.hand.n - 1] !== ST.UNKNOWN) g.hand = null;
+        for (let i = 0; i < g.helpers.length; i++) if (g.helpers[i] && g.state[g.helpers[i].n - 1] !== ST.UNKNOWN) g.helpers[i] = null;
+        const L = g.limit;
+        addPoints(STAGE_BONUS[g.stage]);
+        if (g.stage === STAGES.length - 1) { g.won = true; g.wonAt = g.elapsed; emit('win', {}); return; }
+        g.stage++; g.limit = STAGES[g.stage]; g.helperCursor = g.limit;
+        emit('stage', { stage: g.stage, from: L, limit: g.limit, bonus: STAGE_BONUS[g.stage - 1] });
+        // primes already used in the sieve carry on into the new area
+        for (const p of T.small) { if (p > SQRT_LIMIT) break; if (g.used(p) && g.nextMul[p] <= g.limit) startWave(p, true); }
+        g.proofDirty = true;
+        checkReady();
+      }
+    }
+
+    // ---- sieve: a prime's multiples are crossed out in increasing order (on the spiral: from the centre outwards) ----
+    function startWave(p, cont) {
+      if (g.waves.some(w => w.p === p)) return;
+      g.waves.push({ p, front: g.nextMul[p] - p });
+      emit('wave', { p, cont: !!cont });
+    }
+    // a prime can join the sieve once the sieve has settled everything below p² (its multiples start there)
+    g.isReady = (p) => p >= 2 && p <= SQRT_LIMIT && !g.used(p) && g.state[p - 1] === ST.PRIME && p * p <= g.limit && p * p - 1 <= g.proven;
+    function checkReady() {
+      while (g.readyIdx < T.small.length) {
+        const p = T.small[g.readyIdx];
+        if (p > SQRT_LIMIT || p * p > g.limit || p * p - 1 > g.proven) break;
+        if (!g.used(p)) emit('ready', { p });
+        g.readyIdx++;
+      }
+    }
+    function applySieve(p, auto) {
+      if (!g.sieveOn() || !g.isReady(p)) return false;
+      g.nextMul[p] = p * p;
+      setSt(p, ST.SIEVE);
+      startWave(p);
+      emit('sieve', { p, auto: !!auto });
+      g.proofDirty = true;
+      return true;
+    }
+    g.applySieve = applySieve;
+    const ringOf = (n) => Math.ceil((Math.sqrt(n) - 1) / 2);
+    // every wave sweeps the numbers at the same speed, so they move outwards together (and the proof follows evenly)
+    function stepWaves(dt) {
+      if (!g.waves.length) return;
+      const v = g.waveRate() * dt, L = g.limit;
+      const rang = [];
+      for (let i = g.waves.length - 1; i >= 0; i--) {
+        const w = g.waves[i], p = w.p;
+        const before = w.front;
+        w.front = Math.min(L, w.front + v);
+        let m = g.nextMul[p];
+        while (m <= w.front) {
+          emit('cross', { n: m, p, fresh: eliminate(m, 'sieve', p) });
+          m += p; g.crosses++;
+        }
+        g.nextMul[p] = m;
+        if (ringOf(Math.max(2, before)) !== ringOf(Math.max(2, w.front))) rang.push(p);
+        if (m > L) { g.waves.splice(i, 1); emit('waveDone', { p, limit: L }); }
+      }
+      if (rang.length) emit('ring', { primes: rang.sort((a, b) => a - b), n: Math.floor(g.waves.length ? g.waves[0].front : L) });
+      g.proofDirty = true;
+    }
+    // largest X such that every n ≤ X is settled: all primes ≤ √n have crossed their multiples past n
+    function computeProven() {
+      const L = g.limit;
+      let X = Math.min(3, L), M = Infinity;
+      for (let k = 0; k < T.small.length; k++) {
+        const p = T.small[k];
+        if (p * p > L) return L;
+        M = Math.min(M, g.used(p) ? g.nextMul[p] - 1 : 0);
+        const q = T.small[k + 1];
+        const segEnd = Math.min(q * q - 1, L);
+        if (M >= segEnd) { X = segEnd; if (X >= L) return L; continue; }
+        return M >= p * p ? M : X;
+      }
+      return X;
+    }
+    function updateProof() {
+      g.proofDirty = false;
+      const X = computeProven();
+      if (X <= g.proven) return;
+      if (!g.reveal) g.reveal = { cur: g.proven + 1, to: X };
+      else g.reveal.to = X;
+      g.proven = X;
+      checkReady();
+    }
+    // proven cells turn into primes a little at a time, so the gold spreads outwards behind the waves
+    function stepReveal(dt) {
+      const r = g.reveal;
+      const per = Math.max(60, Math.ceil((r.to - r.cur + 1) * Math.min(1, dt * 2.5)));
+      const end = Math.min(r.to, r.cur + per - 1);
+      for (; r.cur <= end; r.cur++) {
+        const n = r.cur, st = g.state[n - 1];
+        if ((st === ST.UNKNOWN || st === ST.PROBABLE) && T.spf[n] === 0) {
+          g.partial.delete(n); if (g.hand && g.hand.n === n) g.hand = null;
+          confirmPrime(n, 'sieve');
+          emit('proved', { n });
+        }
+      }
+      if (r.cur > r.to) g.reveal = null;
+    }
+    g.provenBound = () => g.proven;
+    // which primes ≤ √n has the sieve not yet carried past n (for the tooltip)
+    g.missingFor = (n) => {
+      const out = [];
+      for (const p of T.small) { if (p * p > n) break; if (!g.used(p) || g.nextMul[p] <= n) { out.push(p); if (out.length >= 4) break; } }
+      return out;
+    };
+
+    // ---- trial division jobs ----
+    function newJob(n) { return { n, d: 2, divs: 0, acc: 0, vis: 0 }; }
+    // the largest divisor still worth trying: n − 1 at first, √n once you know why
+    const lastDivisor = (n) => g.up.sqrt ? Math.floor(Math.sqrt(n)) : n - 1;
+    function nextDivisor(job, d) {
+      let x = d === 2 ? 3 : g.up.odd ? d + 2 : d + 1;
+      if (g.up.table) while (x <= lastDivisor(job.n)) { const s = g.state[x - 1]; if (s !== ST.COMPOSITE && s !== ST.FAKE && s !== ST.ONE) break; x += g.up.odd ? 2 : 1; }
+      return x;
+    }
+    const MR_BASES = [2, 3, 5, 7]; // enough to decide every n below 3.2 billion
+    function stepJob(job, ops, src) {
+      if (job.mr !== undefined) {
+        // one round with base b costs about log₂ n multiplications (square-and-multiply)
+        const per = Math.ceil(Math.log2(job.n));
+        while (ops-- > 0) {
+          job.sub = (job.sub || 0) + 1;
+          if (job.sub < per) continue;
+          job.sub = 0;
+          const b = MR_BASES[job.mr];
+          job.divs++;
+          if (T.spf[job.n] !== 0 && b === 2 || (job.n % b === 0 && job.n !== b)) { job.factor = T.spf[job.n] || b; emit('div', { n: job.n, d: b, hit: true, src }); return 'composite'; }
+          emit('div', { n: job.n, d: b, hit: false, src });
+          if (++job.mr >= MR_BASES.length) return 'prime';
+        }
+        return null;
+      }
+      while (ops-- > 0) {
+        const d = job.d;
+        if (d > lastDivisor(job.n)) return 'prime';
+        job.divs++;
+        if (job.n % d === 0) { job.factor = d; emit('div', { n: job.n, d, hit: true, src }); return 'composite'; }
+        emit('div', { n: job.n, d, hit: false, src });
+        job.d = nextDivisor(job, d);
+      }
+      return job.d > lastDivisor(job.n) ? 'prime' : null;
+    }
+    function finishJob(job, res, src) {
+      g.reserved.delete(job.n);
+      const st = g.state[job.n - 1];
+      if (st !== ST.UNKNOWN && st !== ST.PROBABLE) return;
+      if (res === 'prime') { emit('jobPrime', { n: job.n, divs: job.divs, src }); confirmPrime(job.n, src); }
+      else { eliminate(job.n, src, job.factor); if (src === 'hand' && g.chain) { emit('chainBreak', { chain: g.chain }); g.chain = 0; } emit('jobComposite', { n: job.n, factor: job.factor, divs: job.divs, src }); }
+    }
+    // progress in whole steps, by how far the divisor has got towards √n
+    g.jobProgress = (j) => { const m = lastDivisor(j.n); return m < 2 ? 1 : Math.min(1, (j.d - 2) / (m - 1)); };
+    // how many divisions a prime n would need, without and with the 素数表
+    // divisions still to go on n before it is known to be prime (counting from where its work has got to), with what you know now
+    g.remainingFor = (n) => {
+      const j = g.partial.get(n) || g.helpers.find(x => x && x.n === n);
+      let d = j ? j.d : 2, c = 0;
+      const m = lastDivisor(n);
+      while (d <= m) { c++; d = nextDivisor({ n }, d); }
+      return c;
+    };
+
+    // returns null, or { code, a: [args] } for the page to show as a message
+    g.clickCell = (n) => {
+      if (n < 1 || n > N) return null;
+      if (n > g.limit) return { code: 'locked', a: [n, g.limit] };
+      const st = g.state[n - 1];
+      if (st === ST.PRIME || st === ST.SIEVE) {
+        if (!g.sieveOn()) return { code: 'isPrime', a: [n] };
+        if (n > SQRT_LIMIT) return { code: 'tooBig', a: [n] };
+        if (g.used(n)) return { code: 'used', a: [n] };
+        if (n * n > g.limit) return { code: 'noMultiples', a: [n, g.limit] };
+        if (n * n - 1 > g.proven) return { code: 'notReady', a: [n, n * n] };
+        applySieve(n);
+        return null;
+      }
+      if (st === ST.UNKNOWN || st === ST.PROBABLE) {
+        g.hit(n, true);
+        return null;
+      }
+      if (st === ST.ONE) return { code: 'one', a: [] };
+      return null;
+    };
+
+    // one manual division of n (a click, one beat of a long press, or a cell swept over); work on each cell is kept,
+    // and hitting a cell a computer is on just helps that computer along
+    // clicks are never limited (mash away); holding and sweeping hit at most handRate times a second
+    g.handReady = () => g.elapsed - g.lastHit >= 1 / g.handRate() - 1e-6;
+    g.hit = (n, click) => {
+      if (n < 2 || n > g.limit) return false;
+      if (!click) { if (!g.handReady()) return false; g.lastHit = g.elapsed; }
+      const st = g.state[n - 1];
+      if (st !== ST.UNKNOWN && st !== ST.PROBABLE) return false;
+      const hi = g.reserved.has(n) ? g.helpers.findIndex(j => j && j.n === n) : -1;
+      if (hi >= 0) {
+        const j = g.helpers[hi], r = stepJob(j, 1, 'hand');
+        if (r) { g.helpers[hi] = null; finishJob(j, r, 'hand'); }
+        return true;
+      }
+      let j = g.partial.get(n);
+      if (!j) { j = newJob(n); g.partial.set(n, j); }
+      g.hand = j;
+      const r = stepJob(j, 1, 'hand');
+      if (r) { g.partial.delete(n); if (g.hand === j) g.hand = null; finishJob(j, r, 'hand'); }
+      return true;
+    };
+
+    // ---- tick ----
+    g.tick = (dt) => {
+      if (g.won) return;
+      g.elapsed += dt;
+      if (g.clearing) { stepClear(dt); return; }
+      if (g.partial.size > 0 && Math.random() < dt * 2) for (const [n] of g.partial) { const st = g.state[n - 1]; if (st !== ST.UNKNOWN && st !== ST.PROBABLE) g.partial.delete(n); }
+      // hand
+      // computers (people), mechanical calculators (×10) and electronic computers (×1000) all work the same way
+      const pick = () => {
+        // they work from the outer edge of the stage inwards, the opposite way to the sieve
+        if (g.helperCursor > g.limit) g.helperCursor = g.limit;
+        while (g.helperCursor > g.proven && g.helperCursor >= 2 && (g.state[g.helperCursor - 1] !== ST.UNKNOWN || g.reserved.has(g.helperCursor))) g.helperCursor--;
+        if (g.helperCursor <= g.proven || g.helperCursor < 2) { g.helperIdle += dt; if (g.helperIdle > 2) { g.helperCursor = g.limit; g.helperIdle = 0; } return null; }
+        const c = g.helperCursor, j = g.partial.get(c) || newJob(c); g.partial.delete(c); if (g.hand === j) g.hand = null; g.reserved.add(c); g.helperCursor--;
+        if (g.up.mr) j.mr = 0;
+        return j;
+      };
+      let budget = 300000; // work per tick, so a huge farm cannot freeze the page
+      const work = (slots, rate) => {
+        for (let i = 0; i < slots.length && !g.clearing; i++) {
+          let j = slots[i];
+          if (j) { const st = g.state[j.n - 1]; if (st !== ST.UNKNOWN && st !== ST.PROBABLE) { g.reserved.delete(j.n); j = slots[i] = null; } }
+          if (!slots.acc) slots.acc = [];
+          const acc = (slots.acc[i] || 0) + rate * dt;
+          let ops = Math.floor(acc);
+          slots.acc[i] = acc - ops;
+          while (ops > 0 && budget > 0 && !g.clearing) {
+            if (!j) { j = slots[i] = pick(); if (!j) break; }
+            ops--; budget--;
+            const r = stepJob(j, 1, 'helper');
+            if (r) { slots[i] = null; finishJob(j, r, 'helper'); j = null; }
+          }
+        }
+      };
+      if (g.helpers.length) work(g.helpers, g.helperRate());
+      // machines are not trained: a calculator always works like 10 untrained computers, an electronic computer like 1000
+      if (g.mSlots.length) work(g.mSlots, 10 * setBoost('palindrome'));
+      if (g.eSlots.length) work(g.eSlots, 1000 * setBoost('palindrome'));
+      if (g.clearing) return;
+      stepWaves(dt);
+      if (g.proofDirty && g.sieveOn()) updateProof();
+      if (g.reveal && !g.clearing) stepReveal(dt);
+      if (g.clearing) return;
+      // automatic sieving
+      if (g.up.autoSieve) {
+        g.autoT += dt;
+        if (g.autoT > 0.3) {
+          g.autoT = 0;
+          for (const p of T.small) { if (p * p > g.limit) break; if (g.isReady(p)) applySieve(p, true); }
+        }
+      }
+    };
+
+    // ---- save / load ----
+    g.serialize = () => ({
+      v: 11, state: g.state.slice(), points: g.points, up: { ...g.up }, fakes: g.fakes,
+      elapsed: g.elapsed, won: g.won, wonAt: g.wonAt, stage: g.stage, nextMul: Array.from(g.nextMul),
+      helperCursor: g.helperCursor, proven: g.proven, sieveWorkers: g.sieveWorkers, chain: g.chain, bestChain: g.bestChain,
+    });
+    g.load = (s) => {
+      if (!s || s.v !== 11 || !s.state || s.state.length !== g.state.length) return false;
+      g.state.set(s.state); g.points = s.points; Object.assign(g.up, s.up);
+      g.fakes = s.fakes || 0; g.elapsed = s.elapsed || 0; g.won = !!s.won; g.wonAt = s.wonAt || 0;
+      g.stage = s.stage || 0; g.limit = STAGES[g.stage]; g.proven = s.proven || 1;
+      g.nextMul.set(s.nextMul || []); g.helperCursor = s.helperCursor || 2;
+      g.sieveWorkers = Math.min(s.sieveWorkers || 0, g.up.helper);
+      g.helpers = new Array(g.up.helper - g.sieveWorkers).fill(null); g.mSlots = new Array(g.up.machine || 0).fill(null); g.eSlots = new Array(g.up.eniac || 0).fill(null); g.hand = null; g.partial.clear(); g.reserved.clear();
+      g.waves = []; g.reveal = null; g.clearing = null;
+      for (const p of T.small) { if (p > SQRT_LIMIT) break; if (g.used(p) && g.nextMul[p] <= g.limit) g.waves.push({ p, front: g.nextMul[p] - p }); }
+      g.found = 0; g.probable = 0;
+      for (let n = 1; n <= N; n++) {
+        const st = g.state[n - 1];
+        if (st === ST.PROBABLE) g.probable++;
+        else if (st === ST.PRIME || st === ST.SIEVE) g.found++;
+      }
+      g.chain = s.chain || 0; g.bestChain = s.bestChain || 0;
+      { const isF = (m) => m >= 2 && m <= N && (g.state[m - 1] === ST.PRIME || g.state[m - 1] === ST.SIEVE);
+        for (const k in g.found_special) g.found_special[k] = 0;
+        for (const [k, list] of Object.entries(T.special)) g.found_special[k] = list.filter(isF).length;
+        for (let p = 3; p + 2 <= N; p += 2) if (isF(p) && isF(p + 2)) g.found_special.twin++;
+        const tot = g.specialTotals(); g.complete = {}; for (const k in tot) if (g.found_special[k] >= tot[k]) g.complete[k] = true; }
+      g.proofDirty = true; g.readyIdx = 0;
+      g.dirtyMin = 0; g.dirtyMax = g.state.length - 1;
+      return true;
+    };
+    return g;
+  }
+
+  return { createGame, ST, N, TEX_W, TEX_H, SIDE, HALF, SQRT_LIMIT, STAGES, cellToN, nToCell, digits, truth };
+})();
+if (typeof module !== 'undefined' && module && module.exports) module.exports = Pi3M;

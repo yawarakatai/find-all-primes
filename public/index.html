@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>π(15,485,863)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme: dark;
+    --bg: #0b0d11; --panel: #12151c; --line: #232836; --text: #e6e8ee; --dim: #8a91a3; --btn: #1a1f2b; --btnh: #212736; --track: #1d2230;
+    --prime: #ffd166; --gem: #7fd8ff; --sieve: #ff9f43; --unk: #283041; --comp: #11141a; --lock: #0f1116; --chip: #1d2230; --chipf: #3a3218; --chips: #3a2714;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  :root.light { color-scheme: light;
+    --bg: #efebe2; --panel: #f8f5ee; --line: #ddd6c8; --text: #2b2822; --dim: #7d7668; --btn: #fffdf8; --btnh: #f1ece2; --track: #e4ded2;
+    --prime: #d49a00; --gem: #1f8fc4; --sieve: #e2702a; --unk: #cfc8b8; --comp: #f6f3ec; --lock: #e3ddd1; --chip: #e9e3d7; --chipf: #f6e3ad; --chips: #f3d2b6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "IBM Plex Sans JP", system-ui, -apple-system, "Hiragino Sans", sans-serif; overflow: hidden; }
+  #app { display: flex; height: 100%; }
+  #view { position: relative; flex: 1; min-width: 0; }
+  #view canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #overlay { cursor: crosshair; touch-action: none; }
+  #tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); padding: 4px 8px; font: 13px var(--mono); border-radius: 4px; display: none; white-space: nowrap; }
+  #mapctl { position: absolute; right: 12px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .ib { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
+  .ib svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #menu { position: absolute; right: 18px; bottom: 58px; width: 260px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.35); display: none; z-index: 5; }
+  #menu .mi { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 4px; font-size: 13px; }
+  #menu .mi + .mi { border-top: 1px solid var(--line); }
+  #menu .seg button { padding: 4px 8px; }
+  #menu .seg button.on { background: var(--track); border-color: var(--dim); }
+  #menu input[type=range] { width: 120px; accent-color: var(--sieve); }
+  .card .cnt { font: 12px var(--mono); color: var(--dim); margin-bottom: 6px; letter-spacing: .1em; }
+  .card .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; gap: 8px; }
+  #notes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  #notes button { font-size: 12px; padding: 4px 8px; }
+  #notes button.on { background: var(--track); border-color: var(--dim); }
+  #first .seg { display: flex; gap: 8px; margin: 6px 0 14px; }
+  #first .seg button { flex: 1; padding: 10px; }
+  #first .seg button.on { background: var(--track); border-color: var(--dim); }
+  #volpop { position: absolute; bottom: 52px; left: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 8px; display: none; z-index: 6; }
+  #volpop input { writing-mode: vertical-lr; direction: rtl; height: 110px; width: 24px; accent-color: var(--sieve); }
+  .alloc { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 6px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 6px; font-size: 13px; }
+  .alloc .side { font: 13px var(--mono); color: var(--dim); }
+  .alloc .side b { color: var(--text); font-weight: 600; }
+  .alloc .mv { display: flex; gap: 4px; }
+  .alloc .mv button { padding: 2px 10px; font: 14px var(--mono); }
+  #win .box { max-width: min(560px, 92vw); text-align: left; }
+  #win .eq { text-align: center; }
+  #win .ty { text-align: center; font-size: 15px; margin: 6px 0 16px; }
+  #win .ex { font-size: 13px; line-height: 1.7; color: var(--dim); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+  #win .ex b { color: var(--text); }
+  #note { position: fixed; left: 14px; top: 14px; width: min(340px, 60vw); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 13px; line-height: 1.6; z-index: 8; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; }
+  #note.on { opacity: .96; transform: none; }
+  #note .nt { font-weight: 600; margin-bottom: 4px; }
+  #note .nb p { margin: 0 0 6px; } #note .nb .demo { font: 12px var(--mono); }
+  #bNotes { position: relative; }
+  #bNotes.unread::after { content: ''; position: absolute; right: 6px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--prime); }
+  #modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,6,9,.55); z-index: 20; }
+  #modal .card { width: min(440px, 92vw); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+  #modal h3 { margin: 0 0 8px; font-size: 18px; }
+  #modal p { margin: 0 0 10px; font-size: 14px; line-height: 1.7; }
+  #modal .demo { font: 14px var(--mono); letter-spacing: 1px; margin: 6px 0 12px; line-height: 1.8; }
+  #modal .demo b { color: var(--prime); } #modal .demo s { color: var(--dim); }
+  .chip.r { background: var(--prime); color: var(--panel); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--prime) 35%, transparent); } }
+  #eq { font: 300 34px var(--mono); letter-spacing: .01em; white-space: nowrap; }
+  #eq .lhs { color: var(--dim); }
+  #eq.done #eqR { color: var(--prime); }
+  .barw { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .barw .bar { flex: 1; margin: 0; }
+  #eqGoal { font: 13px var(--mono); color: var(--dim); }
+  .meta2 { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; }
+  #chain { font: 500 14px var(--mono); color: var(--sieve); transition: transform .15s; }
+  #chain.bump { transform: scale(1.25); }
+  #gstrip { margin-top: 10px; display: grid; gap: 6px; }
+  #gstrip:empty { display: none; }
+  #gstrip .r { font-size: 12px; line-height: 1.5; }
+  #gstrip .r .h { display: flex; justify-content: space-between; color: var(--gem); font-weight: 600; }
+  #gstrip .r .h span:last-child { font: 12px var(--mono); color: var(--dim); font-weight: 400; }
+  #gstrip .r .v { font: 13px var(--mono); color: var(--dim); letter-spacing: .02em; }
+  #gstrip .r .v b { color: var(--text); font-weight: 500; }
+  #gstrip .r .v i { font-style: normal; opacity: .45; letter-spacing: .12em; }
+  .gal { display: grid; gap: 10px; }
+  .gal .k { display: flex; justify-content: space-between; font-size: 14px; }
+  .gal .k b { font-weight: 600; }
+  .gal .k span { font: 13px var(--mono); color: var(--dim); }
+  .gal .ns { font: 12px var(--mono); color: var(--dim); line-height: 1.7; }
+  .gal .ns b { color: var(--prime); font-weight: 500; }
+  .gal .ef { font-size: 12px; color: var(--dim); }
+  .gal .ef.on { color: var(--sieve); }
+  #head .range { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; font-size: 13px; }
+  #head .range b { font: 600 15px var(--mono); }
+  #head .stc { font: 600 22px var(--mono); margin-top: 6px; }
+  #head .stc small { font-size: 13px; color: var(--dim); font-weight: 400; }
+  #head .meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+  #head .meta span:last-child { font: 13px var(--mono); color: var(--dim); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  #toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); font: 14px var(--mono); background: var(--panel); border: 1px solid var(--line); padding: 8px 14px; border-radius: 6px; opacity: 0; transition: opacity .3s; pointer-events: none; text-align: center; max-width: 90%; }
+  #banner { position: absolute; left: 50%; top: 22%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; opacity: 0; transition: opacity .5s; }
+  #banner .a { font: 300 44px var(--mono); color: var(--prime); letter-spacing: .01em; }
+  #banner .b { font: 400 15px var(--mono); color: var(--text); margin-top: 8px; white-space: pre-line; }
+  #banner .b em { font-style: normal; color: var(--prime); }
+  #banner { text-shadow: 0 0 12px var(--bg), 0 0 24px var(--bg); }
+  button { background: var(--btn); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--dim); background: var(--btnh); }
+  button:disabled { opacity: .45; cursor: default; }
+  .mode.on { background: #2b3550; border-color: #5b6c99; }
+  .chip { cursor: pointer; }
+  .up .req { color: #c98b8b; }
+  #panel { width: 360px; flex: none; background: var(--panel); border-left: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; }
+  #head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font: 600 28px var(--mono); letter-spacing: .5px; }
+  .sub { color: var(--dim); font-size: 13px; margin-top: 2px; }
+  #count { font: 600 22px var(--mono); margin-top: 10px; }
+  #count small { color: var(--dim); font-weight: 400; font-size: 13px; }
+  .bar { height: 6px; background: var(--track); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--prime); width: 0; }
+  .bar.st > div { background: var(--prime); transition: width .3s; }
+  #stage { font: 13px var(--mono); margin-top: 10px; color: var(--text); }
+  .stats { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font: 13px var(--mono); color: var(--dim); margin-top: 10px; }
+  .stats b { color: var(--text); font-weight: 500; text-align: right; }
+  #pts { font: 600 18px var(--mono); color: var(--prime); }
+  #scroll { flex: 1; overflow-y: auto; padding: 12px 18px; }
+  h2 { font-size: 13px; color: var(--dim); margin: 12px 0 6px; font-weight: 600; }
+  .job { font: 13px var(--mono); color: var(--text); min-height: 18px; }
+  #chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .chip { font: 13px var(--mono); padding: 2px 6px; border-radius: 4px; background: var(--chip); color: var(--dim); border: 1px solid transparent; }
+  .chip.f { background: var(--chipf); color: var(--prime); }
+  .chip.s { background: var(--chips); color: var(--sieve); border-color: var(--sieve); }
+  .chip.d { background: var(--sieve); color: var(--panel); }
+  .chip.n { outline: 2px solid var(--text); }
+  .up.locked .t span:first-child { color: var(--dim); }
+  #sieveNote { font-size: 13px; color: var(--dim); line-height: 1.55; margin-top: 6px; }
+  .up { width: 100%; text-align: left; display: block; margin-bottom: 6px; padding: 8px 10px; }
+  .up .t { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
+  .up .t span:last-child { font-family: var(--mono); color: var(--prime); }
+  .up .d { color: var(--dim); font-size: 13px; margin-top: 3px; line-height: 1.45; }
+  .up.maxed .t span:last-child { color: var(--dim); }
+  #log { font: 13px var(--mono); color: var(--dim); line-height: 1.6; }
+  #log .fake { color: var(--fake); }
+  #log .good { color: var(--prime); }
+  .legend { display: grid; grid-template-columns: 12px 1fr 12px 1fr; gap: 4px 6px; font-size: 13px; color: var(--dim); align-items: center; }
+  .sw { width: 12px; height: 12px; border-radius: 2px; }
+  #foot { position: relative; padding: 10px 18px; border-top: 1px solid var(--line); display: flex; gap: 6px; justify-content: flex-start; }
+  #win { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(5,6,9,.72); }
+  #win .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 28px 34px; text-align: center; }
+  #win .eq { font: 600 34px var(--mono); color: var(--prime); }
+  #ticker { position: absolute; left: 12px; bottom: 14px; font: 13px var(--mono); color: var(--dim); pointer-events: none; display: flex; flex-direction: column-reverse; gap: 2px; text-shadow: 0 1px 4px var(--bg); }
+  #ticker div { transition: opacity 1s; }
+  #ticker .good { color: var(--prime); }
+  #ticker .gem { color: var(--gem); }
+  .cat { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--dim); margin: 14px 0 6px; font-weight: 600; }
+  .cat:first-child { margin-top: 4px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+  .row #sTime { font: 13px var(--mono); color: var(--dim); }
+  .info { display: inline-block; width: 16px; height: 16px; line-height: 16px; text-align: center; border-radius: 50%; background: var(--track); color: var(--dim); font-size: 11px; cursor: help; margin-left: 4px; }
+  .up .s { font: 13px var(--mono); color: var(--dim); margin-top: 3px; }
+  #ptip { position: fixed; z-index: 10; max-width: 300px; pointer-events: none; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; font-size: 13px; line-height: 1.55; color: var(--text); display: none; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+  #ptip .lg { display: grid; grid-template-columns: 12px 1fr; gap: 4px 8px; align-items: center; }
+  #ptip .sw { width: 12px; height: 12px; border-radius: 2px; }
+  #nogl { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--dim); }
+  @media (max-width: 700px) { #app { flex-direction: column; } #panel { width: auto; height: 46%; border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view">
+    <canvas id="gl"></canvas>
+    <canvas id="overlay"></canvas>
+    <div id="mapctl">
+      <button class="ib" id="bLayout" data-i18n-tip="tipLayout"><svg viewBox="0 0 24 24"><path d="M12 12h3v-3h-6v6h9v-9h-12v12h15"/></svg></button>
+      <button class="ib" id="bStage" data-i18n-tip="tipStage"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+      <button class="ib" id="bFit" data-i18n-tip="tipAll"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></button>
+    </div>
+    <div id="tip"></div>
+    <div id="banner"><div class="a" id="bannerA"></div><div class="b" id="bannerB"></div></div>
+    <div id="toast"></div>
+    <div id="ticker"></div>
+    <div id="win"><div class="box">
+      <div class="eq">π(15,485,863) = 1,000,000</div>
+      <div class="ty" data-i18n="thanks"></div>
+      <div class="sub" id="winTime" style="text-align:center"></div>
+      <div class="ex" data-i18n-html="exUlam"></div>
+      <div class="ex" data-i18n-html="exPi"></div>
+      <div class="nav" style="margin-top:14px"><button id="bShare" data-i18n="share"></button><button id="bWinClose" data-i18n="close"></button></div>
+    </div></div>
+    <div id="nogl" data-i18n="nogl"></div>
+  </div>
+  <div id="panel">
+    <div id="head">
+      <div id="eq"><span class="lhs" id="eqL"></span> = <span id="eqR"></span></div>
+      <div class="barw"><div class="bar st"><div id="stBar"></div></div><span id="eqGoal"></span></div>
+      <div class="meta2"><span id="pts">0 pt</span><span id="chain"></span></div>
+      <div id="gstrip"></div>
+    </div>
+    <div id="scroll">
+      <div id="ups"></div>
+    </div>
+    <div id="foot">
+      <button class="ib" id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+      <div id="volpop"><input type="range" id="vol" min="0" max="1" step="0.05"></div>
+      <button class="ib" id="bNotes" data-i18n-tip="tipNotes"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 5.5v14C9.5 18 6.5 18 4 19.5zM20 5.5C17.5 4 14.5 4 12 5.5v14c2.5-1.5 5.5-1.5 8 0z"/></svg></button>
+      <span style="flex:1"></span>
+      <button class="ib" id="bMenu" data-i18n-tip="tipSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <div id="menu">
+        <div class="mi"><span data-i18n="mTheme"></span><span class="seg"><button id="thDark" data-i18n="dark"></button> <button id="thLight" data-i18n="light"></button></span></div>
+        <div class="mi"><span data-i18n="mLang"></span><span class="seg"><button id="lgJa">日本語</button> <button id="lgEn">English</button></span></div>
+        <div class="mi"><span class="sub" data-i18n="autosave"></span><button id="bReset" data-i18n="reset"></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="note"><div class="nt"></div><div class="nb"></div></div>
+<div id="modal"><div class="card">
+  <div id="notes"></div>
+  <div class="cnt" id="cardCnt"></div>
+  <h3 id="cardTitle"></h3>
+  <div id="cardBody"></div>
+  <div class="nav"><span></span><button id="bCardClose" data-i18n="close"></button></div>
+</div></div>
+<div id="first" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:color-mix(in srgb, var(--bg) 55%, transparent);backdrop-filter:blur(2px);z-index:30"><div class="card" style="width:min(380px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px">
+  <h1 style="font-size:26px">π(15,485,863)</h1>
+  <p class="sub" style="margin:6px 0 16px;line-height:1.7;font-size:14px" data-i18n="rule"></p>
+  <div class="sub">Language / 言語</div>
+  <div class="seg"><button id="fJa">日本語</button><button id="fEn">English</button></div>
+  <div class="sub" data-i18n="mTheme"></div>
+  <div class="seg"><button id="fDark" data-i18n="dark"></button><button id="fLight" data-i18n="light"></button></div>
+  <div style="text-align:right"><button id="fStart" data-i18n="start"></button></div>
+</div></div>
+<div id="ptip"></div>
+<script src="logic.js"></script>
+<script>
+(() => {
+const P = Pi3M;
+const ST = P.ST;
+const game = P.createGame();
+if (location.hash === '#debug') window.__pi3m = game; // for testing only
+const $ = (id) => document.getElementById(id);
+const glc = $('gl'), ov = $('overlay'), ctx = ov.getContext('2d');
+let layout = 0; // 0 spiral, 1 grid
+const cam = { x: 0.5, y: 0.5, scale: 40 };
+let dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+const fmt = (n) => Math.floor(n).toLocaleString('en-US');
+// points and prices: short forms once they get big (1.2億 / 120M)
+const fmtPt = (n) => {
+  n = Math.floor(n);
+  if (n < 1e6) return n.toLocaleString('en-US');
+  const units = lang === 'ja' ? [[1e16, '京'], [1e12, '兆'], [1e8, '億'], [1e4, '万']] : [[1e15, 'Q'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M']];
+  for (const [v, u] of units) if (n >= v) { const x = n / v; return (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)) + u; }
+  return n.toLocaleString('en-US');
+};
+
+// ---------- language ----------
+const STR = {
+  ja: {
+    sub: '', rule: '素数は、1 とその数でしか割り切れない数。マスを叩くたびに 2, 3, 4… と1回ずつ割ってみる。n − 1 まで割り切れなければ素数。連打でも、押しっぱなしでも叩ける。見つけた素数は、その数だけ pt になる。', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
+    tipLayout: '螺旋と格子を切り替える', tipStage: '視点をリセット', tipAll: '全体を表示',
+    help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
+    mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', thanks: '遊んでくれてありがとう！', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(15,485,863) = 1,000,000 を {0} でクリアした',
+    trialW: '試し割り', sieveW: '篩', allocTip: '計算手を試し割り係と篩係に振り分ける。試し割りは pt を稼ぎ、篩は素数を確定させる。',
+    exUlam: '<b>ウラムの螺旋</b>　数を渦巻きに並べると、素数が斜めの線に集まる。n² + n + 41 のような式が素数を多く生むためだが、なぜこうなるのかは今も完全には分かっていない。',
+    exPi: '<b>π(x) ≈ x / ln x</b>　ガウスが10代で予想した、x 以下の素数の個数の近似。x = 15,485,863 なら x / ln x ≈ 935,394、より良い近似の対数積分 Li(x) ≈ 1,000,409、実際はちょうど 1,000,000。この誤差がどれだけ小さいかを決めるのがリーマン予想。', mLang: '言語', mLegend: '凡例', mSieve: 'エラトステネスの篩とは', dark: 'ダーク', light: 'ライト', save: '保存', reset: '最初から', resetConfirm: 'もう一度押すとリセット', ok: 'わかった', close: '閉じる',
+    nogl: 'このブラウザではWebGL2が使えないため表示できません。',
+    kinds: { twin: '双子素数', palindrome: '回文素数', fibonacci: 'フィボナッチ素数', mersenne: 'メルセンヌ素数', fermat: 'フェルマー素数' },
+    kindInfo: { twin: '差が 2 の素数の組（11 と 13 など）。組が揃うと ×2', palindrome: '前から読んでも後ろから読んでも同じ（131 など）。×5', fibonacci: 'フィボナッチ数列 1, 1, 2, 3, 5, 8, … に現れる素数。×10', mersenne: '2ⁿ − 1 の形の素数（31 = 2⁵ − 1 など）。×20', fermat: '2^(2ⁿ) + 1 の形の素数（17 = 2⁴ + 1 など）。×20' },
+    setEffect: { twin: '', palindrome: '揃えると計算手が2倍速', fibonacci: '揃えると押しっぱなしが2倍速', mersenne: '揃えると pt がすべて2倍', fermat: '揃えると篩が2倍速' },
+    forms: { mersenne: '2ⁿ − 1', fermat: '2^(2ⁿ) + 1', fibonacci: '前の2つの和', palindrome: '逆から読んでも同じ', twin: 'p と p + 2' },
+    recent: '最近：{0}',
+    gallery: '図鑑', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
+    cards: {
+      primes: ['素数と試し割り', '<p>素数は、1 とその数自身でしか割り切れない数。それ以外でも割り切れる数は合成数（1 はどちらでもない）。</p><p>マスをクリックすると、2、3、5…と小さい数から順に割ってみる（試し割り）。割り切れたら合成数。ステージの素数を全部見つけると次へ進む。</p>'],
+      sqrt: ['なぜ √n で止まるのか', '<p>n = a × b と分けられるなら、a と b のどちらかは必ず √n 以下になる。だから √n までのどの数でも割り切れなければ、n は素数。</p><p>例えば 29 は √29 ≈ 5.4 なので、2、3、5 で割り切れなければ素数と分かる。</p>'],
+      table: ['素数だけで割ればいい', '<p>9 で割り切れる数は、3 でも割り切れる。合成数で割り切れるなら、その素因数でもう割り切れているはず。</p><p>だから試し割りは素数だけで割れば十分。「素数表」を使うと、合成数と分かっている数を飛ばして割る。</p>'],
+      sieve: ['エラトステネスの篩', '<p>素数 p が見つかったら、p の倍数は素数ではない。小さい素数から順に倍数を消していくと、最後に残った数が素数になる。</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>篩を回すのは計算手。計算手を篩係に回すほど速く進む。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。</p>'],
+      segment: ['区間篩', '<p>大きな範囲を一度に篩うと、全部の数を手元に並べておく必要がある。区間に分けて、篩の素数を区間ごとに通していけば、手元に置くのは区間ひとつ分で済む。実際の計算機で大きな素数表を作るときの定番の方法。</p>'],
+      mr: ['ミラー–ラビン判定', '<p>フェルマーの小定理では、素数 p なら aᵖ⁻¹ を p で割った余りは 1 になる。ミラー–ラビン判定はこれを強めたもので、いくつかの a で確かめるだけで素数かどうかが分かる。2, 3, 5, 7 の4つで確かめれば、32億未満のどんな数も正しく判定できる。</p>'],
+      p2: ['p² から消せばいい', '<p>p の倍数のうち p² より小さいもの（2p, 3p, …）は、p より小さい素数がもう消している。だから p の倍数は p² から消せばいい。</p><p>素数 p は、篩が p² のマスまで進むと光って使えるようになる。盤面の丸印が、次の素数が使えるようになる場所。</p>'],
+    },
+    introTitle: 'エラトステネスの篩',
+    introP1: '素数 p が見つかったら、p の倍数（2p, 3p, …）は素数ではない。小さい素数から順に倍数を消していくと、最後まで残った数が素数になる。',
+    introP2: 'p の倍数は p² から消せばよい（それより小さい倍数は、もっと小さい素数がもう消している）。だから素数 p は、篩が p² に届いたときに光り、篩にかけられるようになる。紀元前3世紀のギリシアの学者エラトステネスが考えた方法。',
+    sieveTip: '篩にかけた素数の倍数は、1から外側へ順に消えていく。√n 以下の素数がすべて n を通り過ぎれば、残った n は素数と確定する。光っているチップ（または盤面の素数）をクリックすると篩にかける。灰＝未発見、黄＝まだ使えない、光＝使える、茶＝消している途中、橙＝消し終えた。',
+    sieveCount: '√{0} 以下の素数 {1} / {2}',
+    cats: { idea: 'ひらめき', hand: '試し割り', helper: '計算手', sieve: '篩' },
+    up: {
+      hand: ['割り算を速く', '押しっぱなしで叩く速さが毎秒1回ずつ上がる'],
+      sqrt: ['√n まででいい', 'n = a × b と分けられるなら、a と b のどちらかは √n 以下。だから √n まで割り切れなければ素数。n − 1 まで割らなくていい'],
+      odd: ['偶数で割らなくていい', '2 で割り切れない数は、4 でも 6 でも割り切れない。2 の次からは奇数だけで割る'],
+      table: ['素数だけで割ればいい', '9 で割り切れるなら 3 でも割り切れる。合成数と分かっている数では割らない'],
+      segment: ['区間篩', '篩を区間に分けて、手元に収まる大きさずつ回す。篩が4倍速くなる'],
+      mr: ['ミラー–ラビン判定', '割り算をやめて、累乗の余りで素数かどうかを見分ける。計算手と計算機は、どんな数も4回の計算で判定できるようになる'],
+      machine: ['機械式計算機', '歯車で四則演算をする機械。1台で計算手10人分の試し割りをする'],
+      eniac: ['電子計算機', '真空管で動く最初期の電子計算機。1台で計算手1000人分の試し割りをする'],
+      helper: ['計算手を雇う', '計算手は、篩がまだ届いていない数を試し割りして pt を稼ぐ人。篩を手に入れたら、篩を回す係にも回せる'],
+      helperSpeed: ['計算手の訓練', '計算手の試し割りが1.5倍速くなる'],
+      sieve: ['エラトステネスの篩', '素数の倍数を1から外側へ順に消していく道具。篩係の計算手が回す。篩が通り過ぎた場所に残った数は素数と確定する（篩で確定した素数からは pt は出ない）'],
+      sieveTool: ['篩の改良', '篩係1人あたりの速さが2倍になる'],
+      autoSieve: ['篩の自動化', '光った素数を自動で篩にかける'],
+    },
+    hint: { 2: 'ステージ2で出現', 3: 'ステージ3で出現', 4: 'ステージ4で出現', 5: 'ステージ5で出現', 6: 'ステージ6で出現', helper: '計算手を雇うと出現', sieve: 'エラトステネスの篩を買うと出現', final: '最終ステージで出現' },
+    units: '{0} → {1} 台', hintStage: 'ステージ{0}で出現', owned: '（取得済み）', needs: '{0} が必要', perSec: '{0} → {1} 回/秒', people: '{0} → {1} 人', each: '各 {0} → {1} 回/秒', numPerSec: '1人 {0} → {1} 数/秒',
+    st: ['未調査', '合成数', '1（素数ではない）', '素数', '偽素数', 'たぶん素数', '素数（篩にかけた）'], locked: '未開放',
+    tipNeed: '篩：あと {0} の倍数が必要', tipDiv: 'あと最大{0}回', tipDivT: '（素数表で{0}回）', tipReady: 'クリックで篩にかける', tipWait: '篩が {0} に届いたら使える',
+    msg: { locked: '{0} はまだ開放されていない（上限 {1}）', isPrime: '{0} は素数', tooBig: '{0} は篩には大きすぎる（√N ≈ 3935 まで）', used: '{0} はもう篩にかけてある',
+      noMultiples: '{0}² がこのステージの上限 {1} を超えるので、まだ使えない', notReady: '{0} は篩が {1}（= {0}²）に届いたら使える', helperBusy: '{0} は計算手が調べている', one: '1 は素数ではない', notFound: '{0} はまだ素数と確定していない' },
+    logPrime: '{0} は素数', logComp: '{0} = {1} × {2}', logSieve: '{0} の倍数を消していく', logReady: '{0} が篩に使えるようになった', newTool: '{0} が使えるようになった', logStageDone: '{0} までの素数を全部見つけた。残りは全部合成数',
+    bannerA: 'ステージ {0} クリア（+{1} pt）', bannerB: '{0} まで開放', toastNew: '新しい道具が買えるようになった', saved: '保存しました', saveFail: '保存できませんでした', resumed: '続きから再開', winTime: 'クリア時間 {0}',
+  },
+  en: {
+    sub: '', rule: 'A prime can be divided only by 1 and itself. Each hit on a cell tries the next divisor: 2, 3, 4, … If nothing up to n − 1 divides it, it is prime. Click as fast as you like, or hold the button. A prime is worth its own value in pt.', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
+    tipLayout: 'Switch spiral / grid', tipStage: 'Reset view', tipAll: 'Show everything',
+    help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
+    mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', thanks: 'Thank you for playing!', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(15,485,863) = 1,000,000 in {0}',
+    trialW: 'Trial', sieveW: 'Sieve', allocTip: 'Split your computers between trial division and the sieve. Trial division earns pt; the sieve proves primes.',
+    exUlam: '<b>The Ulam spiral</b>  Lay the numbers out in a spiral and the primes gather on diagonal lines. Polynomials like n² + n + 41 produce many primes, but why the pattern is so strong is still not fully understood.',
+    exPi: '<b>π(x) ≈ x / ln x</b>  Gauss guessed this count of primes up to x as a teenager. For x = 15,485,863, x / ln x ≈ 935,394, the better logarithmic integral Li(x) ≈ 1,000,409, and the truth is exactly 1,000,000. How small this error stays is exactly what the Riemann hypothesis is about.', mLang: 'Language', mLegend: 'Legend', mSieve: 'About the sieve', dark: 'Dark', light: 'Light', save: 'Save', reset: 'Start over', resetConfirm: 'Click again to reset', ok: 'Got it', close: 'Close',
+    nogl: 'This browser has no WebGL2, so the board cannot be shown.',
+    kinds: { twin: 'Twin primes', palindrome: 'Palindromic primes', fibonacci: 'Fibonacci primes', mersenne: 'Mersenne primes', fermat: 'Fermat primes' },
+    kindInfo: { twin: 'Primes 2 apart (11 and 13). Completing a pair: ×2', palindrome: 'Read the same both ways (131). ×5', fibonacci: 'Primes in 1, 1, 2, 3, 5, 8, … ×10', mersenne: 'Primes of the form 2ⁿ − 1 (31 = 2⁵ − 1). ×20', fermat: 'Primes of the form 2^(2ⁿ) + 1 (17 = 2⁴ + 1). ×20' },
+    setEffect: { twin: '', palindrome: 'Complete: computers 2× faster', fibonacci: 'Complete: holding 2× faster', mersenne: 'Complete: all pt ×2', fermat: 'Complete: sieve 2× faster' },
+    forms: { mersenne: '2ⁿ − 1', fermat: '2^(2ⁿ) + 1', fibonacci: 'sum of the previous two', palindrome: 'same backwards', twin: 'p and p + 2' },
+    recent: 'latest: {0}',
+    gallery: 'Collection', complete: '{0} complete', chain: 'chain {0}  ×{1}',
+    cards: {
+      primes: ['Primes and trial division', '<p>A prime can be divided only by 1 and itself. A number that something else divides is composite (1 is neither).</p><p>Click a cell to divide it by 2, 3, 5, … in turn (trial division). If one divides it, it is composite. Find every prime in the stage to move on.</p>'],
+      sqrt: ['Why stop at √n?', '<p>If n = a × b, one of a and b is at most √n. So if nothing up to √n divides n, n is prime.</p><p>For 29, √29 ≈ 5.4, so once 2, 3 and 5 fail, 29 is prime.</p>'],
+      table: ['Dividing by primes is enough', '<p>Anything 9 divides, 3 divides too. If a composite divides n, so do its prime factors, which you tried earlier.</p><p>So trial division only needs primes. The prime table skips divisors already known to be composite.</p>'],
+      sieve: ['The Sieve of Eratosthenes', '<p>Once p is prime, its multiples are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.</p><div class="demo"><s>1</s> <b>2</b> <b>3</b> <s>4</s> <b>5</b> <s>6</s> <b>7</b> <s>8</s> <s>9</s> <s>10</s> <b>11</b> <s>12</s> <b>13</b> <s>14</s> <s>15</s> <s>16</s> <b>17</b> <s>18</s> <b>19</b> <s>20</s></div><p>Your computers turn the sieve: the more you put on it, the faster it goes. Devised by the Greek scholar Eratosthenes in the 3rd century BC.</p>'],
+      segment: ['Segmented sieve', '<p>Sieving a huge range at once means keeping every number at hand. Cut it into blocks and pass the sieving primes through one block at a time, and you only ever hold one block. This is how real computers build big tables of primes.</p>'],
+      mr: ['Miller–Rabin test', '<p>By Fermat’s little theorem, if p is prime then aᵖ⁻¹ leaves remainder 1 when divided by p. The Miller–Rabin test sharpens this so that a few values of a tell primes apart. Checking a = 2, 3, 5 and 7 decides every number below 3.2 billion correctly.</p>'],
+      p2: ['Start at p²', '<p>The multiples of p below p² (2p, 3p, …) were already crossed out by smaller primes. So crossing out can start at p².</p><p>A prime p lights up and can join the sieve once the sieve reaches the cell p². The ring on the board marks where the next prime becomes usable.</p>'],
+    },
+    introTitle: 'The Sieve of Eratosthenes',
+    introP1: 'Once you know p is prime, its multiples (2p, 3p, …) are not. Cross out the multiples of each prime, smallest first, and the numbers left standing are the primes.',
+    introP2: 'Crossing out can start at p² (smaller multiples were already crossed out by smaller primes). So a prime p glows and can join the sieve when the sieve reaches p². Devised by the Greek scholar Eratosthenes in the 3rd century BC.',
+    sieveTip: 'The sieve crosses out multiples outward from 1. Once every prime up to √n has passed n, an n still standing is prime. Click a glowing chip (or prime on the board) to add it. Grey = not found, yellow = not usable yet, glowing = ready, brown = in progress, orange = done.',
+    sieveCount: 'primes ≤ √{0}: {1} / {2}',
+    cats: { idea: 'Insights', hand: 'Trial division', helper: 'Computers', sieve: 'Sieve' },
+    up: {
+      hand: ['Faster division', 'Holding the button hits 1 more time per second'],
+      sqrt: ['Up to √n is enough', 'If n = a × b, one of a and b is at most √n. So if nothing up to √n divides n, it is prime: no need to go up to n − 1'],
+      odd: ['Skip even divisors', 'If 2 does not divide n, neither do 4 or 6. After 2, divide by odd numbers only'],
+      table: ['Primes are enough', 'Anything 9 divides, 3 divides too. Skip divisors already known to be composite'],
+      segment: ['Segmented sieve', 'Run the sieve one manageable block at a time. The sieve gets 4× faster'],
+      mr: ['Miller–Rabin test', 'Stop dividing: tell primes apart by remainders of powers. Computers and machines decide any number in 4 steps'],
+      machine: ['Mechanical calculator', 'A machine of gears that does arithmetic. Each one divides like 10 computers'],
+      eniac: ['Electronic computer', 'An early computer built of vacuum tubes. Each one divides like 1,000 computers'],
+      helper: ['Hire a computer', 'Computers are people who trial-divide numbers the sieve has not reached, earning pt. Once you own the sieve, they can turn it too'],
+      helperSpeed: ['Train computers', 'Computers divide 1.5× faster'],
+      sieve: ['Sieve of Eratosthenes', 'Crosses out the multiples of primes, outward from 1, turned by computers. Numbers it leaves behind are proven prime (primes proven by the sieve earn no pt)'],
+      sieveTool: ['Better sieve', 'Each computer on the sieve works 2× faster'],
+      autoSieve: ['Automatic sieve', 'Glowing primes join the sieve automatically'],
+    },
+    hint: { 2: 'Appears at stage 2', 3: 'Appears at stage 3', 4: 'Appears at stage 4', 5: 'Appears at stage 5', 6: 'Appears at stage 6', helper: 'Appears once you hire a computer', sieve: 'Appears once you own the sieve', final: 'Appears at the final stage' },
+    units: '{0} → {1}', hintStage: 'Appears at stage {0}', owned: ' (owned)', needs: 'needs {0}', perSec: '{0} → {1} /s', people: '{0} → {1}', each: 'each {0} → {1} /s', numPerSec: 'per person {0} → {1} numbers/s',
+    st: ['unexplored', 'composite', '1 (not prime)', 'prime', 'false prime', 'probably prime', 'prime (in the sieve)'], locked: 'locked',
+    tipNeed: 'sieve: still needs {0}', tipDiv: 'up to {0} more divisions', tipDivT: ' ({0} with the table)', tipReady: 'click to add to the sieve', tipWait: 'usable when the sieve reaches {0}',
+    msg: { locked: '{0} is not unlocked yet (limit {1})', isPrime: '{0} is prime', tooBig: '{0} is too big for the sieve (only up to √N ≈ 3935)', used: '{0} is already in the sieve',
+      noMultiples: '{0}² is beyond this stage ({1}), so not yet', notReady: '{0} becomes usable when the sieve reaches {1} (= {0}²)', helperBusy: 'a computer is working on {0}', one: '1 is not prime', notFound: '{0} is not known to be prime yet' },
+    logPrime: '{0} is prime', logComp: '{0} = {1} × {2}', logSieve: 'crossing out multiples of {0}', logReady: '{0} can join the sieve', newTool: 'New: {0}', logStageDone: 'every prime up to {0} found; the rest are composite',
+    bannerA: 'Stage {0} clear (+{1} pt)', bannerB: 'up to {0} unlocked', toastNew: 'New tools available', saved: 'Saved', saveFail: 'Could not save', resumed: 'Resumed', winTime: 'Time {0}',
+  },
+};
+let lang = 'ja';
+try { lang = localStorage.getItem('pi-lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en'); } catch (e) {}
+if (!STR[lang]) lang = 'ja';
+const t = (key, ...a) => { let v = key.split('.').reduce((o, k) => o && o[k], STR[lang]); if (typeof v !== 'string') return key; return v.replace(/\{(\d)\}/g, (_, i) => a[i]); };
+function applyLang() {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-tip]')) el.dataset.tip = t(el.dataset.i18nTip);
+  for (const el of document.querySelectorAll('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml);
+  $('lgJa').classList.toggle('on', lang === 'ja'); $('lgEn').classList.toggle('on', lang === 'en');
+  if (typeof catEls !== 'undefined') for (const [cid] of game.CATEGORIES) catEls[cid].querySelector('.cn').textContent = t('cats.' + cid);
+  if (typeof catEls !== 'undefined') catEls.sieve.querySelector('.info').dataset.tip = t('sieveTip');
+  chipKey = '';
+}
+const msgText = (r) => t('msg.' + r.code, ...r.a.map(x => typeof x === 'number' ? fmt(x) : x));
+
+// ---------- theme ----------
+const THEMES = {
+  dark: { bg: [0.043, 0.051, 0.067], lock: [0.058, 0.066, 0.086], line: [0.043, 0.051, 0.067],
+    pal: [[0.157, 0.188, 0.255], [0.067, 0.078, 0.102], [0.067, 0.078, 0.102], [1.0, 0.82, 0.40], [1.0, 0.30, 0.43], [0.36, 0.88, 0.90], [1.0, 0.62, 0.26]],
+    lUnk: '#a7b0c4', lComp: '#465068', lPrime: '#1a1407', lLock: '#2e3444', pop: '#e8ecf5', popHit: '#9fb6e0',
+    flash: '255,159,67', glow: '255,236,170', prime: '255,209,102', gem: '127,216,255', hand: '#ffffff', handFill: 'rgba(255,255,255,0.30)' },
+  light: { bg: [0.937, 0.922, 0.886], lock: [0.890, 0.867, 0.820], line: [0.78, 0.76, 0.71],
+    pal: [[0.812, 0.784, 0.722], [0.973, 0.965, 0.945], [0.973, 0.965, 0.945], [0.949, 0.718, 0.02], [0.86, 0.2, 0.3], [0.2, 0.7, 0.75], [0.886, 0.439, 0.165]],
+    lUnk: '#4d473c', lComp: '#c4bdaf', lPrime: '#3a2a00', lLock: '#cbc4b6', pop: '#2b2822', popHit: '#55688f',
+    flash: '226,112,42', glow: '255,196,40', prime: '196,138,0', gem: '31,143,196', hand: '#2b2822', handFill: 'rgba(43,40,34,0.16)' },
+};
+let themeName = document.documentElement.dataset.theme;
+if (themeName !== 'light' && themeName !== 'dark') { try { themeName = localStorage.getItem('pi-theme'); } catch (e) {} }
+if (themeName !== 'light' && themeName !== 'dark') themeName = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+let THEME = THEMES[themeName];
+function applyTheme() {
+  THEME = THEMES[themeName];
+  document.documentElement.classList.toggle('light', themeName === 'light');
+  $('thDark').classList.toggle('on', themeName === 'dark'); $('thLight').classList.toggle('on', themeName === 'light');
+}
+
+// ---------- sound: small synthesised cozy sounds that follow a slow chord progression ----------
+const SFX = (() => {
+  let ac = null, master = null, wet = null, noise = null, on = true, volume = 0.6;
+  try { on = localStorage.getItem('pi-sound') !== 'off'; const v = localStorage.getItem('pi-vol'); if (v !== null) volume = +v; } catch (e) {}
+  // C – Am – F – G, as semitones above C
+  const CHORDS = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]];
+  let chord = 0, chordAt = 0, toneIx = 0;
+  const hz = (semi, oct) => 261.63 * Math.pow(2, oct + semi / 12); // oct 0 = C4
+  const chordTone = (i, oct) => { const c = CHORDS[chord]; return hz(c[i % 3], oct + Math.floor(i / 3)); };
+  function init() {
+    if (ac) return;
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; return; }
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = volume * 0.7; master.connect(lp);
+    const len = Math.floor(ac.sampleRate * 2.2), buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    noise = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.25), ac.sampleRate);
+    { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const conv = ac.createConvolver(); conv.buffer = buf;
+    wet = ac.createGain(); wet.gain.value = 0.32; wet.connect(conv); conv.connect(lp);
+  }
+  function tone(f, t0, dur, type, vol, attack) {
+    const o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    gn.gain.setValueAtTime(0.0001, t0);
+    gn.gain.exponentialRampToValueAtTime(vol, t0 + (attack || 0.006));
+    gn.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(gn); gn.connect(master); gn.connect(wet);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  // a short filtered noise burst: the "tok" of a pick on stone
+  function knock(t, f, vol, dur, q) {
+    const src = ac.createBufferSource(); src.buffer = noise;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q || 2.5;
+    const gn = ac.createGain();
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(gn); gn.connect(master); gn.connect(wet);
+    src.start(t, Math.random() * 0.15); src.stop(t + dur + 0.02);
+  }
+  const bell = (f, t, vol, dur) => { tone(f, t, dur || 1.6, 'sine', vol, 0.01); tone(f * 2, t, (dur || 1.6) * 0.4, 'sine', vol * 0.18, 0.01); };
+  const last = {};
+  const gate = (k, ms) => { const t = performance.now(); if (last[k] && t - last[k] < ms) return false; last[k] = t; return true; };
+  // a context that is still starting up (the very first click) is fine: what is scheduled now plays as soon as it resumes
+  const ok = () => on && ac && ac.state !== 'closed';
+  const primeIx = (p) => { let i = 0; for (let k = 2; k < p; k++) { let q = true; for (let d = 2; d * d <= k; d++) if (k % d === 0) { q = false; break; } if (q) i++; } return i; };
+  // the next free 16th note (96 BPM) for this voice, or -1 if this voice already plays in that slot
+  const STEP = 60 / 96 / 4, used = {};
+  const slot = (voice, every = 1) => {
+    if (!ok()) return -1;
+    const now = ac.currentTime;
+    let k = Math.ceil((now + 0.015) / STEP);
+    if (every > 1) k = Math.ceil(k / every) * every;
+    if (used[voice] >= k) return -1;
+    used[voice] = k; return k * STEP;
+  };
+  const nextChord = () => { const t = performance.now(); if (t - chordAt > 2500) { chord = (chord + 1) % CHORDS.length; chordAt = t; } };
+  return {
+    get on() { return on; },
+    get volume() { return volume; },
+    setVolume(v) { volume = v; try { localStorage.setItem('pi-vol', String(v)); } catch (e) {} if (master) master.gain.value = v * 0.7; },
+    // each prime has its own voice: its index picks a tone of the current chord
+    note(p) { if (!ok()) return; const i = primeIx(p); bell(chordTone(i % 3, -1 + Math.floor(i / 3) % 2), ac.currentTime, 0.12, 2.2); },
+    ready(p) { if (!ok() || !gate('ready', 300)) return; const t = ac.currentTime, i = primeIx(p); bell(chordTone(i % 3, 0), t, 0.06, 0.8); bell(chordTone((i + 1) % 3, 0), t + 0.12, 0.05, 0.8); },
+    unlock() { if (!on) return; init(); if (ac && ac.state === 'suspended') ac.resume(); },
+    toggle() { on = !on; try { localStorage.setItem('pi-sound', on ? 'on' : 'off'); } catch (e) {} if (on) this.unlock(); return on; },
+    // trial division: a soft wooden tap, low register
+    // ---- rhythm section: hand and computers, snapped to a 16th-note grid so they groove ----
+    // a division played by the machine (auto or computers): on the grid
+    tick(v = 1) { const t = slot(v < 1 ? 'tickC' : 'tick'); if (t < 0) return; knock(t, (v < 1 ? 440 : 520) + Math.random() * 260, 1.0 * v, 0.07, 2.5); tone((v < 1 ? 104 : 118) + Math.random() * 14, t, 0.07, 'sine', 0.3 * v); },
+    // a division you hit yourself: right now, not on the grid; one that divides lands a little heavier
+    knock(hit) { if (!ok()) return; const t = ac.currentTime; knock(t, hit ? 380 : 560 + Math.random() * 220, 1.0, hit ? 0.1 : 0.07, 2.5); tone(hit ? 92 : 120 + Math.random() * 12, t, hit ? 0.12 : 0.07, 'sine', hit ? 0.36 : 0.3); },
+    // a composite: one deeper, rounder knock (same family as the tick)
+    tom() { const t = slot('tom'); if (t < 0) return; knock(t, 300, 1.1, 0.12, 1.8); tone(78, t, 0.16, 'sine', 0.38, 0.004); },
+    // a prime you dug: bass on the root, and a bell that climbs the pentatonic scale with the chain (folding back down after two octaves)
+    // a prime you dug: a clear lead note that climbs the pentatonic scale with the chain (a quick step up from the previous one),
+    // over a soft bass; folds back down after two octaves
+    handPrime(chain = 1) { if (!ok()) return; const t = ac.currentTime;
+      const PENT = [0, 2, 4, 7, 9], at = (k) => 261.63 * Math.pow(2, Math.floor(k / 5) + PENT[k % 5] / 12);
+      const k = Math.max(0, chain - 1) % 10;
+      tone(hz(CHORDS[chord][0], -2), t, 0.5, 'triangle', 0.16, 0.01);
+      if (k > 0) tone(at(k - 1), t, 0.09, 'triangle', 0.09, 0.004);
+      tone(at(k), t + (k > 0 ? 0.07 : 0), 0.9, 'triangle', 0.2, 0.004);
+      tone(at(k) * 2, t + (k > 0 ? 0.07 : 0), 0.35, 'sine', 0.05, 0.004); },
+    // a special prime: a quick glittering run
+    gem(mult) { if (!ok()) return; const t = ac.currentTime, steps = mult >= 20 ? 6 : mult >= 10 ? 5 : mult >= 5 ? 4 : 3; for (let i = 0; i < steps; i++) bell(chordTone(i, 1), t + 0.35 + i * 0.06, 0.05, 1.0); },
+    chainBreak() { if (!ok()) return; const t = ac.currentTime; tone(hz(CHORDS[chord][0], -1), t, 0.25, 'sine', 0.08, 0.01); tone(hz(CHORDS[chord][0], -2), t + 0.08, 0.3, 'sine', 0.08, 0.01); },
+    buy() { if (!ok()) return; const t = ac.currentTime; knock(t, 380, 0.8, 0.08, 2); tone(147, t, 0.14, 'triangle', 0.28, 0.003); knock(t + 0.07, 260, 0.5, 0.09, 2); tone(110, t + 0.07, 0.16, 'triangle', 0.22, 0.003); },
+    prime(n, loud) { if (!ok() || !gate('prime', loud ? 60 : 200)) return; const t = ac.currentTime, v = loud ? 0.16 : 0.05; bell(chordTone(0, 0), t, v, 1.2); bell(chordTone(1, 0), t + 0.07, v * 0.7, 1.1); bell(chordTone(2, 0), t + 0.14, v * 0.5, 1.0); },
+    // one multiple crossed out (only used while the sieve is slow)
+    cross() { if (!ok() || !gate('cross', 110)) return; bell(chordTone(toneIx++ % 6, 0), ac.currentTime, 0.05, 1.0); },
+    // the sieve fronts passed into the next ring of the spiral: one chord, a voice per wave (at most four)
+    ring(primes) { if (!ok() || !gate('ring', 400)) return; nextChord(); const t = ac.currentTime; primes.slice(0, 4).forEach((p, j) => { const i = primeIx(p); bell(chordTone(i % 3, -1 + Math.floor(i / 3) % 2), t + j * 0.035, 0.06 - j * 0.008, 2.0); }); },
+    sparkle() { if (!ok() || !gate('sparkle', 160)) return; bell(chordTone(3 + Math.floor(Math.random() * 3), 0), ac.currentTime, 0.035, 0.9); },
+    fanfare() { if (!ok()) return; chord = 0; const t = ac.currentTime; [0, 1, 2, 3, 4, 5].forEach((i) => bell(chordTone(i, 0), t + i * 0.12, 0.12, 1.6)); },
+  };
+})();
+
+// ---------- WebGL ----------
+const gl = glc.getContext('webgl2', { antialias: false });
+if (!gl) { $('nogl').style.display = 'flex'; }
+const VS = `#version 300 es
+void main(){ vec2 p = vec2((gl_VertexID<<1)&2, gl_VertexID&2); gl_Position = vec4(p*2.0-1.0,0,1); }`;
+const FS = `#version 300 es
+precision highp float; precision highp int; precision highp usampler2D;
+uniform usampler2D uState; uniform vec2 uRes; uniform vec2 uCenter; uniform float uScale;
+uniform int uLayout; uniform int uN; uniform int uTexW; uniform int uLimit; uniform int uSide; uniform int uHalf;
+uniform vec3 uBG; uniform vec3 uLock; uniform vec3 uLine; uniform vec3 uPal[7];
+out vec4 o;
+int spiralN(int x, int yd){
+  int y = -yd; int k = max(abs(x),abs(y));
+  if (k==0) return 1;
+  int b = (2*k-1)*(2*k-1);
+  if (x==k && y>-k) return b + (y+k);
+  if (y==k && x<k) return b + 2*k + (k-x);
+  if (x==-k && y<k) return b + 4*k + (k-y);
+  return b + 6*k + (x+k);
+}
+int cellN(ivec2 c){
+  if (uLayout==0) return spiralN(c.x, c.y);
+  int col = c.x + uHalf, row = c.y + uHalf;
+  if (col<0 || row<0 || col>=uSide || row>=uSide) return -1;
+  return row*uSide + col + 1;
+}
+vec3 stColor(uint s){ return uPal[int(min(s, 6u))]; }
+vec3 cellColor(ivec2 c){
+  int n = cellN(c);
+  if (n<1 || n>uN) return uBG;
+  if (n>uLimit) return uLock;
+  uint s = texelFetch(uState, ivec2((n-1)%uTexW, (n-1)/uTexW), 0).r;
+  return stColor(s);
+}
+void main(){
+  vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 w = (p - 0.5*uRes)/uScale + uCenter;
+  if (uScale >= 1.0) {
+    vec3 c = cellColor(ivec2(floor(w)));
+    if (uScale >= 8.0) {
+      vec2 f = fract(w)*uScale;
+      float e = min(min(f.x,f.y), min(uScale-f.x, uScale-f.y));
+      if (e < 1.0) c = mix(c, uLine, 0.55);
+    }
+    o = vec4(c,1);
+  } else {
+    float span = 1.0/uScale;
+    int k = int(min(4.0, ceil(span)));
+    vec3 acc = vec3(0); vec3 mx = vec3(0);
+    for (int i=0;i<4;i++){ if(i>=k) break;
+      for (int j=0;j<4;j++){ if(j>=k) break;
+        vec2 q = w + ((vec2(float(i),float(j))+0.5)/float(k) - 0.5)*span;
+        vec3 c = cellColor(ivec2(floor(q))); acc += c; mx = max(mx, c);
+      }
+    }
+    o = vec4(mix(acc/float(k*k), mx, 0.12), 1);
+  }
+}`;
+let prog, tex, U = {};
+function initGL() {
+  if (!gl) return;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  for (const u of ['uState', 'uRes', 'uCenter', 'uScale', 'uLayout', 'uN', 'uTexW', 'uLimit', 'uSide', 'uHalf', 'uBG', 'uLock', 'uLine', 'uPal']) U[u] = gl.getUniformLocation(prog, u);
+  gl.bindVertexArray(gl.createVertexArray());
+  tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8UI, P.TEX_W, P.TEX_H, 0, gl.RED_INTEGER, gl.UNSIGNED_BYTE, game.state);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  game.dirtyMin = Infinity; game.dirtyMax = -1;
+}
+function upload() {
+  if (!gl || game.dirtyMax < 0) return;
+  const r0 = Math.floor(game.dirtyMin / P.TEX_W), r1 = Math.floor(game.dirtyMax / P.TEX_W);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, r0, P.TEX_W, r1 - r0 + 1, gl.RED_INTEGER, gl.UNSIGNED_BYTE,
+    game.state.subarray(r0 * P.TEX_W, (r1 + 1) * P.TEX_W));
+  game.dirtyMin = Infinity; game.dirtyMax = -1;
+}
+function render() {
+  if (!gl) return;
+  gl.viewport(0, 0, glc.width, glc.height);
+  gl.useProgram(prog);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.uniform1i(U.uState, 0);
+  gl.uniform2f(U.uRes, glc.width, glc.height);
+  gl.uniform2f(U.uCenter, cam.x, cam.y);
+  gl.uniform1f(U.uScale, cam.scale);
+  gl.uniform1i(U.uLayout, layout);
+  gl.uniform1i(U.uN, P.N);
+  gl.uniform1i(U.uTexW, P.TEX_W);
+  gl.uniform1i(U.uLimit, game.limit);
+  gl.uniform1i(U.uSide, P.SIDE); gl.uniform1i(U.uHalf, P.HALF);
+  gl.uniform3fv(U.uBG, THEME.bg); gl.uniform3fv(U.uLock, THEME.lock); gl.uniform3fv(U.uLine, THEME.line);
+  gl.uniform3fv(U.uPal, THEME.pal.flat());
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+// ---------- view helpers ----------
+function resize() {
+  dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+  const r = $('view').getBoundingClientRect();
+  for (const c of [glc, ov]) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+}
+function screenToWorld(px, py) { return [(px - ov.width / 2) / cam.scale + cam.x, (py - ov.height / 2) / cam.scale + cam.y]; }
+function worldToScreen(wx, wy) { return [(wx - cam.x) * cam.scale + ov.width / 2, (wy - cam.y) * cam.scale + ov.height / 2]; }
+function cellAt(clientX, clientY) {
+  const r = ov.getBoundingClientRect();
+  const [wx, wy] = screenToWorld((clientX - r.left) * dpr, (clientY - r.top) * dpr);
+  return P.cellToN(layout, Math.floor(wx), Math.floor(wy));
+}
+function viewRect() {
+  const [x0, y0] = screenToWorld(0, 0), [x1, y1] = screenToWorld(ov.width, ov.height);
+  return { layout, x0: Math.floor(x0), y0: Math.floor(y0), x1: Math.floor(x1), y1: Math.floor(y1) };
+}
+function cellXY(clientX, clientY) {
+  const r = ov.getBoundingClientRect();
+  const [wx, wy] = screenToWorld((clientX - r.left) * dpr, (clientY - r.top) * dpr);
+  return [Math.floor(wx), Math.floor(wy)];
+}
+function onScreen(n, pad) {
+  const [x, y] = P.nToCell(layout, n);
+  const [sx, sy] = worldToScreen(x, y);
+  return sx > -pad && sy > -pad && sx < ov.width + pad && sy < ov.height + pad;
+}
+function fitStage() {
+  const L = game.limit;
+  if (layout === 0) { const side = Math.ceil(Math.sqrt(L)) + 3; cam.x = 0.5; cam.y = 0.5; cam.scale = Math.min(ov.width, ov.height) / side; }
+  else {
+    const rows = Math.ceil(L / P.SIDE), cols = Math.min(L, P.SIDE);
+    cam.scale = Math.min(ov.width / (cols + 4), ov.height / (rows + 4));
+    cam.x = -P.HALF + cols / 2; cam.y = -P.HALF + rows / 2;
+  }
+  cam.scale = Math.min(cam.scale, 90);
+}
+function fitAll() { cam.x = 0.5; cam.y = 0.5; cam.scale = Math.min(ov.width, ov.height) / (P.SIDE + 30); }
+
+// ---------- effects: damage-number popups and sieve flashes ----------
+const pops = [], flashes = [];
+let spawnBudget = 0, flashBudget = 0;
+function addPop(n, text, color, big) {
+  if (spawnBudget <= 0 || pops.length > 140 || cam.scale < 8 || !onScreen(n, 40)) return;
+  spawnBudget--;
+  for (const q of pops) if (q.n === n && !q.big && q.t < 0.6) q.t = 0.6; // the previous number fades out at once
+  const [x, y] = P.nToCell(layout, n);
+  pops.push({ n, x: x + 0.5, y: y + (big ? 0.1 : 0.18), text, color, big: !!big, t: 0 });
+}
+function addFlash(n, p) {
+  if (flashBudget <= 0 || flashes.length > 600 || cam.scale < 1.5 || !onScreen(n, 10)) return;
+  flashBudget--;
+  flashes.push({ n, p, t: 0 });
+}
+
+// ---------- overlay ----------
+function cellRect(n) {
+  const [x, y] = P.nToCell(layout, n);
+  const [sx, sy] = worldToScreen(x, y);
+  return [sx, sy, cam.scale];
+}
+const HCOL = ['#5ce1e6', '#b388ff', '#7ee787', '#ff9ecb', '#79c0ff', '#ffa657', '#d2a8ff', '#56d4bc'];
+function drawJob(j, color, fill, dt) {
+  j.vis = (j.vis || 0) + (game.jobProgress(j) - (j.vis || 0)) * Math.min(1, dt * 14);
+  const [sx, sy, s] = cellRect(j.n);
+  if (s >= 6) {
+    const f = j.vis;
+    ctx.fillStyle = fill;
+    ctx.fillRect(sx + 1, sy + 1 + (s - 2) * (1 - f), s - 2, (s - 2) * f);
+    ctx.strokeStyle = color; ctx.lineWidth = 2 * dpr; ctx.strokeRect(sx + 1, sy + 1, s - 2, s - 2);
+  } else {
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5 * dpr;
+    ctx.beginPath(); ctx.arc(sx + s / 2, sy + s / 2, 7 * dpr, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+function drawOverlay(dt) {
+  ctx.clearRect(0, 0, ov.width, ov.height);
+  const s = cam.scale;
+  // flashes from the sieve
+  for (let i = flashes.length - 1; i >= 0; i--) {
+    const f = flashes[i]; f.t += dt;
+    if (f.t > 0.45) { flashes.splice(i, 1); continue; }
+    const [sx, sy] = cellRect(f.n);
+    const k = 1 - f.t / 0.45;
+    ctx.fillStyle = f.p > 0 ? `rgba(${THEME.flash},${0.75 * k})` : f.p < 0 ? `rgba(${THEME.flash},${0.3 * k})` : `rgba(${THEME.glow},${0.9 * k})`;
+    ctx.fillRect(sx, sy, s, s);
+  }
+  // in-progress jobs (fill rises from the bottom)
+  game.helpers.forEach((j, i) => { if (j) { const c = HCOL[i % HCOL.length]; drawJob(j, c, c + '40', dt); } });
+  for (const j of game.mSlots) if (j) drawJob(j, '#c9a6ff', '#c9a6ff40', dt);
+  for (const j of game.eSlots) if (j) drawJob(j, '#7fffd4', '#7fffd440', dt);
+  if (game.hand) {
+    drawJob(game.hand, THEME.hand, THEME.handFill, dt);
+    if (false) {
+      const [sx, sy] = cellRect(game.hand.n);
+      ctx.font = `500 ${Math.floor(Math.max(10 * dpr, s * 0.22))}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillStyle = THEME.pop;
+      ctx.fillText(String(game.hand.d), sx + s - 4 * dpr, sy + 3 * dpr);
+    }
+  }
+  // where the next prime becomes usable: a ring on p²
+  if (game.sieveOn()) {
+    const r = Math.floor(Math.sqrt(game.limit));
+    for (let k = 0; game.primeAt(k) <= r; k++) {
+      const p = game.primeAt(k);
+      if (game.used(p) || game.isReady(p)) continue;
+      const [x, y] = P.nToCell(layout, p * p), [sx, sy] = worldToScreen(x + 0.5, y + 0.5);
+      const rad = Math.max(9 * dpr, s * 0.62);
+      ctx.strokeStyle = `rgb(${THEME.flash})`; ctx.lineWidth = 2 * dpr; ctx.setLineDash([4 * dpr, 3 * dpr]);
+      ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = `600 ${Math.floor(12 * dpr)}px "IBM Plex Mono", monospace`; ctx.fillStyle = `rgb(${THEME.flash})`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(String(p), sx, sy - rad - 2 * dpr);
+      break;
+    }
+  }
+  // numbers
+  if (s >= 18) {
+    const [x0, y0] = screenToWorld(0, 0), [x1, y1] = screenToWorld(ov.width, ov.height);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let y = Math.floor(y0); y <= Math.floor(y1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) {
+      const n = P.cellToN(layout, x, y); if (n < 0) continue;
+      const locked = n > game.limit;
+      const d = P.digits(n);
+      const fs = Math.min(s * 0.42, (s * 0.88) / (d * 0.62));
+      if (fs < 7 * dpr) continue;
+      const st = game.state[n - 1];
+      ctx.font = `${Math.floor(fs)}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
+      ctx.fillStyle = locked ? THEME.lLock : (st === ST.PRIME || st === ST.SIEVE || st === ST.PROBABLE) ? THEME.lPrime : (st === ST.COMPOSITE || st === ST.ONE || st === ST.FAKE) ? THEME.lComp : THEME.lUnk;
+      const [sx, sy] = worldToScreen(x + 0.5, y + 0.5);
+      ctx.fillText(fmt(n), sx, sy);
+    }
+  }
+  // popups: the divisor that was just tried
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const p = pops[i]; p.t += dt;
+    const life = p.big ? 1.2 : 0.75;
+    if (p.t > life) { pops.splice(i, 1); continue; }
+    const k = p.t / life;
+    const [sx, sy] = worldToScreen(p.x, p.y - k * (p.big ? 0.9 : 0.55));
+    const pop = p.big ? 1 + 0.35 * Math.max(0, 1 - p.t / 0.15) : 1; // a quick swell as it appears
+    const fs = (p.big ? Math.max(15 * dpr, Math.min(s * 0.4, 26 * dpr)) : Math.max(11 * dpr, Math.min(s * 0.26, 16 * dpr))) * pop;
+    ctx.font = `${p.big ? 600 : 500} ${Math.floor(fs)}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
+    ctx.globalAlpha = (k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4) * 0.9;
+    ctx.shadowColor = themeName === 'light' ? 'rgba(255,255,255,.8)' : 'rgba(0,0,0,.7)'; ctx.shadowBlur = 4 * dpr;
+    ctx.fillStyle = p.color; ctx.fillText(p.text, sx, sy);
+    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  }
+}
+
+// ---------- input ----------
+let drag = null;
+let holdTimer = 0, holdCell = -1;
+const stopHold = () => { clearTimeout(holdTimer); holdTimer = 0; holdCell = -1; };
+const isOpen = (n) => n > 0 && n <= game.limit && (game.state[n - 1] === ST.UNKNOWN || game.state[n - 1] === ST.PROBABLE);
+ov.addEventListener('pointerdown', (e) => {
+  SFX.unlock(); ov.setPointerCapture(e.pointerId);
+  const n = cellAt(e.clientX, e.clientY);
+  if (isOpen(n) && e.button === 0) {
+    // by hand: every press is one division; holding keeps hitting (3 a second), moving across cells mines along
+    drag = null; holdCell = n;
+    const r = game.clickCell(n); if (r) toast(msgText(r));
+    game.lastHit = game.elapsed; // the long press starts counting from this click
+    const beat = () => { if (!holdTimer) return; if (isOpen(holdCell) && game.handReady()) game.hit(holdCell); holdTimer = setTimeout(beat, 30); };
+    holdTimer = setTimeout(beat, 30);
+    return;
+  }
+  drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false };
+});
+ov.addEventListener('pointermove', (e) => {
+  if (holdTimer) { const m = cellAt(e.clientX, e.clientY); if (m !== holdCell && isOpen(m)) holdCell = m; }
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+    if (drag.moved) { cam.x = drag.cx - dx * dpr / cam.scale; cam.y = drag.cy - dy * dpr / cam.scale; }
+  }
+  const n = cellAt(e.clientX, e.clientY);
+  const tip = $('tip');
+  if (n > 0) {
+    const st = game.state[n - 1];
+    let extra = '';
+    if (n <= game.limit) {
+      if (st === ST.UNKNOWN) {
+        const miss = game.sieveOn() ? game.missingFor(n) : [];
+        if (miss.length) extra += '  ' + t('tipNeed', miss.join(', ') + (miss.length >= 4 ? ' …' : ''));
+        extra += '  ' + t('tipDiv', game.remainingFor(n));
+      } else if (st === ST.PRIME && game.sieveOn() && n <= P.SQRT_LIMIT && !game.used(n) && n * n <= game.limit) extra = '  ' + (game.isReady(n) ? t('tipReady') : t('tipWait', fmt(n * n)));
+    }
+    tip.textContent = `${fmt(n)}  ${n > game.limit ? t('locked') : STR[lang].st[st] || ''}${extra}`;
+    const r = $('view').getBoundingClientRect();
+    tip.style.display = 'block';
+    let tx = e.clientX - r.left + 14, ty = e.clientY - r.top + 14;
+    if (tx + tip.offsetWidth > r.width - 8) tx = e.clientX - r.left - tip.offsetWidth - 10;
+    if (ty + tip.offsetHeight > r.height - 8) ty = e.clientY - r.top - tip.offsetHeight - 10;
+    tip.style.left = Math.max(4, tx) + 'px'; tip.style.top = Math.max(4, ty) + 'px';
+  } else tip.style.display = 'none';
+});
+ov.addEventListener('contextmenu', (e) => e.preventDefault());
+ov.addEventListener('pointerleave', () => { $('tip').style.display = 'none'; });
+ov.addEventListener('pointercancel', stopHold);
+ov.addEventListener('pointerup', (e) => {
+  if (holdTimer) { stopHold(); return; }
+  if (drag && !drag.moved) {
+    const res = game.clickCell(cellAt(e.clientX, e.clientY));
+    if (res) toast(msgText(res));
+  }
+  drag = null;
+});
+ov.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const r = ov.getBoundingClientRect();
+  const px = (e.clientX - r.left) * dpr, py = (e.clientY - r.top) * dpr;
+  const [wx, wy] = screenToWorld(px, py);
+  cam.scale = Math.max(0.15, Math.min(140, cam.scale * Math.exp(-e.deltaY * 0.0015)));
+  cam.x = wx - (px - ov.width / 2) / cam.scale; cam.y = wy - (py - ov.height / 2) / cam.scale;
+}, { passive: false });
+
+$('bLayout').onclick = () => {
+  layout = 1 - layout;
+  pops.length = 0; flashes.length = 0;
+  fitStage();
+};
+$('bStage').onclick = fitStage;
+$('ups').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const p = +c.dataset.p, st = game.state[p - 1];
+  if (st !== ST.PRIME && st !== ST.SIEVE) { toast(t('msg.notFound', p)); return; }
+  const r = game.clickCell(p); if (r) toast(msgText(r));
+});
+$('bFit').onclick = fitAll;
+const setTheme = (n) => { themeName = n; try { localStorage.setItem('pi-theme', n); } catch (e) {} applyTheme(); };
+$('thDark').onclick = () => setTheme('dark'); $('thLight').onclick = () => setTheme('light');
+const setLang = (l) => { lang = l; try { localStorage.setItem('pi-lang', l); } catch (e) {} applyLang(); refresh(); };
+$('lgJa').onclick = () => setLang('ja'); $('lgEn').onclick = () => setLang('en');
+$('bMenu').onclick = (e) => { e.stopPropagation(); const m = $('menu'); m.style.display = m.style.display === 'block' ? 'none' : 'block'; };
+document.addEventListener('click', (e) => { if (!e.target.closest('#menu') && !e.target.closest('#bMenu')) $('menu').style.display = 'none'; });
+$('vol').value = SFX.volume; $('vol').oninput = () => SFX.setVolume(+$('vol').value);
+{ let hide = 0; const show = () => { clearTimeout(hide); $('volpop').style.display = 'block'; }, later = () => { hide = setTimeout(() => $('volpop').style.display = 'none', 400); };
+  for (const el of [$('bSound'), $('volpop')]) { el.addEventListener('mouseenter', show); el.addEventListener('mouseleave', later); } }
+// ---------- concept cards ("notes") ----------
+const CARD_ORDER = ['primes', 'sqrt', 'table', 'sieve', 'p2', 'segment', 'mr'];
+let seenCards = [];
+try { seenCards = JSON.parse(localStorage.getItem('pi-cards') || '[]'); } catch (e) {}
+// the collection on screen: a kind appears once you have found one; its rule is shown after three
+const recentKinds = { palindrome: [], twin: [] };
+let gstripKey = '';
+function refreshStrip() {
+  const f = game.found_special, tot = game.specialTotals();
+  const isF = (m) => game.state[m - 1] === ST.PRIME || game.state[m - 1] === ST.SIEVE;
+  const key = Object.values(f).join(',') + lang + recentKinds.palindrome.join() + recentKinds.twin.join();
+  if (key === gstripKey) return; gstripKey = key;
+  $('gstrip').innerHTML = ['mersenne', 'fermat', 'fibonacci', 'palindrome', 'twin'].filter(k => f[k] > 0).map(k => {
+    const form = f[k] >= 3 ? `　${STR[lang].forms[k]}` : '';
+    let v;
+    if (k === 'palindrome' || k === 'twin') v = recentKinds[k].length ? t('recent', recentKinds[k].map(fmt).join(', ')) : '';
+    else v = game.specialList(k).map(n => isF(n) ? `<b>${fmt(n)}</b>` : `<i>${'□'.repeat(String(n).length)}</i>`).join('  ');
+    return `<div class="r"><div class="h"><span>${STR[lang].kinds[k]}${form}</span><span>${fmt(f[k])} / ${fmt(tot[k])}</span></div><div class="v">${v}</div></div>`;
+  }).join('');
+}
+function galleryHTML() {
+  const tot = game.specialTotals(), f = game.found_special;
+  const isF = (m) => game.state[m - 1] === ST.PRIME || game.state[m - 1] === ST.SIEVE;
+  return '<div class="gal">' + ['mersenne', 'fermat', 'fibonacci', 'palindrome', 'twin'].map(k => {
+    const list = k === 'twin' || k === 'palindrome' ? null : game.specialList(k);
+    const nums = list ? `<div class="ns">${list.map(n => isF(n) ? `<b>${fmt(n)}</b>` : '?'.repeat(String(n).length)).join('  ')}</div>` : '';
+    const ef = STR[lang].setEffect[k];
+    return `<div><div class="k"><b>${STR[lang].kinds[k]}</b><span>${fmt(f[k])} / ${fmt(tot[k])}</span></div><div class="ef">${STR[lang].kindInfo[k]}</div>${nums}${ef ? `<div class="ef ${game.complete[k] ? 'on' : ''}">${ef}</div>` : ''}</div>`;
+  }).join('') + '</div>';
+}
+function showCard(id) {
+  if (!seenCards.includes(id)) { seenCards.push(id); try { localStorage.setItem('pi-cards', JSON.stringify(seenCards)); } catch (e) {} }
+  const list = CARD_ORDER.filter(c => seenCards.includes(c));
+  $('notes').innerHTML = `<button data-card="gallery" class="${id === 'gallery' ? 'on' : ''}">${t('gallery')}</button>` + list.map(c => `<button data-card="${c}" class="${c === id ? 'on' : ''}">${STR[lang].cards[c][0]}</button>`).join('');
+  if (id === 'gallery') { $('cardCnt').textContent = ''; $('cardTitle').textContent = t('gallery'); $('cardBody').innerHTML = galleryHTML(); $('modal').style.display = 'flex'; return; }
+  $('cardCnt').textContent = `${list.indexOf(id) + 1} / ${CARD_ORDER.length}`;
+  $('cardTitle').textContent = STR[lang].cards[id][0];
+  $('cardBody').innerHTML = STR[lang].cards[id][1];
+  $('modal').style.display = 'flex';
+}
+let noteTimer = 0;
+// a concept appears for the first time: show it briefly in a corner, without stopping play; it stays in the notes
+const firstCard = (id) => {
+  if (seenCards.includes(id)) return;
+  seenCards.push(id); try { localStorage.setItem('pi-cards', JSON.stringify(seenCards)); } catch (e) {}
+  if (id === 'primes') return; // the first-run card already says this
+  const n = $('note'); n.querySelector('.nt').textContent = STR[lang].cards[id][0]; n.querySelector('.nb').innerHTML = STR[lang].cards[id][1];
+  n.classList.add('on'); $('bNotes').classList.add('unread');
+  clearTimeout(noteTimer); noteTimer = setTimeout(() => n.classList.remove('on'), 9000);
+};
+$('notes').addEventListener('click', (e) => { const b = e.target.closest('[data-card]'); if (b) showCard(b.dataset.card); });
+$('bCardClose').onclick = () => { $('modal').style.display = 'none'; };
+$('bNotes').onclick = () => { $('bNotes').classList.remove('unread'); $('note').classList.remove('on'); showCard('gallery'); };
+// ---------- first run: language and look ----------
+function firstRun() {
+  let done = false; try { done = !!localStorage.getItem('pi-first'); } catch (e) {}
+  if (done) { firstCard('primes'); return; }
+  const mark = () => { $('fJa').classList.toggle('on', lang === 'ja'); $('fEn').classList.toggle('on', lang === 'en'); $('fDark').classList.toggle('on', themeName === 'dark'); $('fLight').classList.toggle('on', themeName === 'light'); };
+  $('fJa').onclick = () => { setLang('ja'); mark(); }; $('fEn').onclick = () => { setLang('en'); mark(); };
+  $('fDark').onclick = () => { setTheme('dark'); mark(); }; $('fLight').onclick = () => { setTheme('light'); mark(); };
+  $('fStart').onclick = () => { try { localStorage.setItem('pi-first', '1'); } catch (e) {} $('first').style.display = 'none'; SFX.unlock(); firstCard('primes'); };
+  mark(); $('first').style.display = 'flex';
+}
+applyTheme();
+const sndIcon = () => { $('sndWave').style.display = SFX.on ? '' : 'none'; };
+$('bSound').onclick = () => { SFX.toggle(); sndIcon(); };
+sndIcon();
+$('bWinClose').onclick = () => { $('win').style.display = 'none'; };
+$('bShare').onclick = async () => { try { await navigator.clipboard.writeText(t('shareText', fmtTime(game.wonAt))); toast(t('copied')); } catch (e) {} };
+
+// ---------- tooltips ----------
+const LEGEND = () => [['var(--unk)', STR[lang].st[0]], ['var(--comp)', STR[lang].st[1]], ['var(--prime)', STR[lang].st[3]], ['var(--sieve)', STR[lang].st[6]], ['var(--lock)', STR[lang].locked]];
+const ptip = $('ptip');
+document.addEventListener('mouseover', (e) => {
+  const el = e.target.closest('[data-tip],[data-tip-html]');
+  if (!el) { ptip.style.display = 'none'; return; }
+  if (el.dataset.tipHtml === 'legend') ptip.innerHTML = '<div class="lg">' + LEGEND().map(([c, x]) => `<div class="sw" style="background:${c};border:1px solid var(--line)"></div><span>${x}</span>`).join('') + '</div>';
+  else ptip.textContent = el.dataset.tip;
+  ptip.style.display = 'block';
+  const r = el.getBoundingClientRect(), w = ptip.offsetWidth, h = ptip.offsetHeight;
+  let x = Math.min(window.innerWidth - w - 8, Math.max(8, r.left));
+  let y = r.bottom + 6; if (y + h > window.innerHeight - 8) y = r.top - h - 6;
+  ptip.style.left = x + 'px'; ptip.style.top = y + 'px';
+});
+
+// ---------- UI ----------
+let toastTimer = 0, bannerTimer = 0;
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.opacity = 0, ms || 1800); }
+function banner(a, b) { $('bannerA').textContent = a; $('bannerB').textContent = b; $('banner').style.opacity = 1; clearTimeout(bannerTimer); bannerTimer = setTimeout(() => $('banner').style.opacity = 0, 2600); }
+function log(msg, cls) {
+  const t = $('ticker'), d = document.createElement('div');
+  d.textContent = msg; if (cls) d.className = cls;
+  t.prepend(d);
+  while (t.children.length > 4) t.lastChild.remove();
+  setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 1000); }, 5000);
+}
+function fmtTime(s) { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); }
+function rateStr(r) { return r >= 1000 ? fmt(r) : r >= 10 ? r.toFixed(0) : r.toFixed(1); }
+
+let crossCount = 0, crossRate = 0;
+const unlockedSeen = new Set();
+let bannerSeq = 0;
+setInterval(() => { crossRate = crossCount; crossCount = 0; }, 1000);
+game.onEvent = (type, d) => {
+  switch (type) {
+    case 'div':
+      if (d.src === 'hand') {
+        addPop(d.n, String(d.d), d.hit ? THEME.popHit : THEME.pop);
+        SFX.knock(d.hit);
+      } else {
+        if (cam.scale >= 14) { const i = game.helpers.findIndex(j => j && j.n === d.n); addPop(d.n, String(d.d), HCOL[(i < 0 ? 0 : i) % HCOL.length]); }
+        SFX.tick(0.55);
+      }
+      break;
+    case 'jobPrime': break;
+    case 'chainBreak': SFX.chainBreak(); $('chain').textContent = ''; break;
+    case 'setComplete': banner(t('complete', STR[lang].kinds[d.kind]), STR[lang].setEffect[d.kind]); SFX.fanfare(); break;
+    case 'jobComposite': if (d.src === 'hand') { log(`${fmt(d.n)} = ${d.factor} × ${fmt(d.n / d.factor)}`); SFX.tom(); } break;
+    case 'prime': {
+      if (d.src === 'sieve') { for (const k of d.kinds) if (recentKinds[k]) { recentKinds[k].push(d.n); if (recentKinds[k].length > 3) recentKinds[k].shift(); } break; }
+      const sp = d.special > 1, kind = sp ? d.kinds.reduce((a, k) => game.SPECIAL_MULT[k] > game.SPECIAL_MULT[a] ? k : a, d.kinds[0]) : '';
+      const txt = '+' + fmtPt(d.gain);
+      if (d.src === 'hand' || cam.scale >= 10) { spawnBudget++; addPop(d.n, txt, sp ? `rgb(${THEME.gem})` : `rgb(${THEME.prime})`, true); }
+      if (d.src === 'hand') {
+        log(sp ? `${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}` : txt, sp ? 'gem' : 'good');
+        SFX.handPrime(d.chain);
+        if (d.chain >= 2) { const c = $('chain'); c.textContent = t('chain', d.chain, game.chainMult().toFixed(1)); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 160); }
+      } else { SFX.prime(d.n, false); if (sp) log(`${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}`, 'gem'); }
+      if (sp) SFX.gem(d.special);
+      for (const k of d.kinds) if (recentKinds[k]) { const a = recentKinds[k]; a.push(k === 'twin' ? d.n : d.n); if (a.length > 3) a.shift(); }
+      break;
+    }
+    case 'cross': addFlash(d.n, d.fresh ? d.p : -1); crossCount++; if (crossRate < 5) SFX.cross(); break;
+    case 'ring': if (crossRate >= 5) SFX.ring(d.primes); break;
+    case 'proved': addFlash(d.n, 0); SFX.sparkle(); break;
+    case 'sieve': SFX.note(d.p); break;
+    case 'ready': if (game.sieveOn() && !game.up.autoSieve) { SFX.ready(d.p); if (d.p >= 3) setTimeout(() => firstCard('p2'), 600); } break;
+    case 'stageComplete': SFX.fanfare(); break;
+    case 'stage':
+      { const fresh = game.UPGRADES.filter(u => u.unlock(game) && !unlockedSeen.has(u.id)); fresh.forEach(u => unlockedSeen.add(u.id));
+        banner(`π(${fmt(d.from)}) = ${fmt(game.prevStagePrimes())}`, '');
+        const seq = ++bannerSeq;
+        fresh.forEach((u, i) => setTimeout(() => { if (seq !== bannerSeq) return; $('bannerB').textContent += (i ? '\n' : '') + t('newTool', STR[lang].up[u.id][0]); SFX.buy(); }, 700 + i * 450)); }
+      setTimeout(fitStage, 400);
+      break;
+    case 'win': $('winTime').textContent = t('winTime', fmtTime(game.wonAt)); $('win').style.display = 'flex'; SFX.fanfare(); break;
+  }
+};
+
+let chipKey = '';
+const upEls = {}, catEls = {};
+for (const [cid, cname] of game.CATEGORIES) {
+  const box = document.createElement('div'); box.style.display = 'none';
+  box.innerHTML = `<div class="cat"><span><span class="cn"></span></span><span class="cs"></span></div>`;
+  $('ups').appendChild(box); catEls[cid] = box;
+  if (cid === 'sieve') {
+    box.querySelector('.cat > span').insertAdjacentHTML('beforeend', ' <span class="info">?</span>');
+  }
+}
+for (const u of game.UPGRADES) {
+  const b = document.createElement('button'); b.className = 'up'; b.style.display = 'none';
+  b.innerHTML = `<div class="t"><span></span><span></span></div><div class="s"></div>`;
+  b.onclick = () => { if (game.buy(u.id)) { SFX.buy(); refresh(); if (['sieve', 'sqrt', 'table', 'segment', 'mr'].includes(u.id)) firstCard(u.id); } };
+  catEls[u.cat].appendChild(b); upEls[u.id] = b;
+}
+{ const c = document.createElement('div'); c.id = 'chips'; catEls.sieve.appendChild(c); }
+{ const a = document.createElement('div'); a.className = 'alloc'; a.id = 'alloc'; a.style.display = 'none';
+  a.innerHTML = `<span class="side" id="aTrial"></span><span class="mv"><button id="aLeft">←</button><button id="aRight">→</button></span><span class="side" id="aSieve"></span>`;
+  catEls.helper.appendChild(a);
+  $('aLeft').onclick = () => { if (game.moveWorker(-1)) refresh(); }; $('aRight').onclick = () => { if (game.moveWorker(1)) refresh(); }; }
+function refreshSieve() {
+  if (!game.sieveOn()) { $('chips').style.display = 'none'; return; }
+  $('chips').style.display = 'flex';
+  const L = game.limit, r = Math.floor(Math.sqrt(L));
+  const need = []; for (let k = 0; game.primeAt(k) <= r; k++) need.push(game.primeAt(k));
+  const next = need.find(p => !game.used(p));
+  const used = need.filter(p => game.used(p)).length;
+  const cls = (p) => game.used(p) ? (game.nextMul[p] > L ? 'd' : 's') : game.isReady(p) ? 'r' : (game.state[p - 1] === ST.PRIME ? 'f' : '');
+  const key = need.length <= 60 ? need.map(cls).join('') + next : 'big' + next + (next ? cls(next) : '');
+  if (key === chipKey) return;
+  chipKey = key;
+  const list = need.length <= 60 ? need : need.filter(p => !game.used(p)).slice(0, 40);
+  $('chips').innerHTML = list.map(p => `<span class="chip ${cls(p)}" data-p="${p}">${p}</span>`).join('') + (need.length > 60 && list.length < need.length - used ? ' …' : '');
+}
+function refresh(dt) {
+  const L = game.limit, sp = game.stagePrimes();
+  $('eqL').textContent = `π(${fmt(L)})`;
+  $('eqR').textContent = fmt(game.found);
+  $('eq').classList.toggle('done', game.found >= sp);
+  $('eqGoal').textContent = fmt(sp);
+  const prev = game.prevStagePrimes();
+  $('stBar').style.width = (100 * Math.min(1, (game.found - prev) / (sp - prev))) + '%';
+  $('pts').textContent = fmtPt(game.points) + ' pt';
+  refreshSieve();
+  refreshStrip();
+  const al = $('alloc'); al.style.display = game.sieveOn() && game.workers() ? 'flex' : 'none';
+  if (game.sieveOn()) { $('aTrial').innerHTML = `${t('trialW')} <b>${game.helpers.length}</b>`; $('aSieve').innerHTML = `<b>${game.sieveWorkers}</b> ${t('sieveW')}`; al.dataset.tip = t('allocTip'); }
+  const vis = new Map(game.visibleUpgrades().map(v => [v.u.id, v.locked]));
+  for (const [cid] of game.CATEGORIES) catEls[cid].style.display = game.UPGRADES.some(u => u.cat === cid && vis.has(u.id)) ? 'block' : 'none';
+  for (const u of game.UPGRADES) {
+    const el = upEls[u.id];
+    if (!vis.has(u.id)) { el.style.display = 'none'; continue; }
+    el.style.display = 'block';
+    const locked = vis.get(u.id);
+    el.classList.toggle('locked', locked);
+    const lv = game.up[u.id], maxed = lv >= u.max;
+    el.classList.toggle('maxed', maxed);
+    const [uname, udesc] = STR[lang].up[u.id];
+    const hv = ({ odd: 2, sqrt: 3, table: 6, helper: 5, helperSpeed: 5, sieve: 8, sieveTool: 8, machine: 9, segment: 10, mr: 11, eniac: 12, autoSieve: 'final' })[u.id] || 3;
+    const hint = typeof hv === 'number' ? t('hintStage', hv) : t('hint.' + hv);
+    el.querySelector('.t span').textContent = locked ? '???' : uname + (u.max > 1 ? ` Lv.${lv}` : lv ? t('owned') : '');
+    el.querySelector('.t span:last-child').textContent = locked ? '' : maxed ? (u.max > 1 ? 'MAX' : '✓') : fmtPt(game.cost(u.id)) + ' pt';
+    const need = !locked && game.needs(u.id);
+    el.querySelector('.s').textContent = locked ? hint : need ? t('needs', STR[lang].up[need][0]) : upStat(u.id);
+    el.dataset.tip = locked ? hint : udesc;
+    el.disabled = locked || maxed || !game.canBuy(u.id);
+  }
+}
+function upStat(id) {
+  const lv = game.up[id];
+  switch (id) {
+    case 'hand': return t('perSec', rateStr(game.handRate()), rateStr(game.handRate(lv + 1)));
+    case 'helper': return t('people', game.helpers.length, game.helpers.length + 1);
+    case 'helperSpeed': return t('each', rateStr(game.helperRate()), rateStr(game.helperRate(lv + 1)));
+    case 'machine': return t('units', game.up.machine, game.up.machine + 1);
+    case 'eniac': return t('units', game.up.eniac, game.up.eniac + 1);
+    case 'sieveTool': return t('numPerSec', rateStr(game.perSieveWorker()), rateStr(game.perSieveWorker(lv + 1)));
+    default: return '';
+  }
+}
+
+// ---------- save / load (IndexedDB, best effort) ----------
+function idb() {
+  return new Promise((res, rej) => {
+    try { const r = indexedDB.open('pi3m', 2); r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('s')) r.result.createObjectStore('s'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e) { rej(e); }
+  });
+}
+async function save(manual) {
+  try {
+    const db = await idb();
+    await new Promise((res, rej) => { const tx = db.transaction('s', 'readwrite'); tx.objectStore('s').put(game.serialize(), 'save'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+    if (manual) toast(t('saved'));
+  } catch (e) { if (manual) toast(t('saveFail')); }
+}
+async function load() {
+  try {
+    const db = await idb();
+    const s = await new Promise((res, rej) => { const tx = db.transaction('s', 'readonly'); const r = tx.objectStore('s').get('save'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    if (s && game.load(s)) { log(t('resumed')); return true; }
+  } catch (e) {}
+  return false;
+}
+async function wipe() {
+  try { const db = await idb(); await new Promise((res) => { const tx = db.transaction('s', 'readwrite'); tx.objectStore('s').delete('save'); tx.oncomplete = res; tx.onerror = res; }); } catch (e) {}
+}
+let resetArm = 0;
+$('bReset').onclick = async () => {
+  if (Date.now() - resetArm > 3000) { resetArm = Date.now(); $('bReset').textContent = t('resetConfirm'); setTimeout(() => $('bReset').textContent = t('reset'), 3000); return; }
+  await wipe(); location.reload();
+};
+setInterval(() => save(false), 30000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(false); });
+
+// ---------- main loop ----------
+let last = performance.now(), uiT = 0;
+function frame(t) {
+  const dt = Math.min(0.25, (t - last) / 1000); last = t;
+  spawnBudget = 10; flashBudget = 160;
+  game.tick(dt);
+  upload(); render(); drawOverlay(dt);
+  uiT += dt; if (uiT > 0.1) { refresh(uiT); uiT = 0; }
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize', resize);
+resize();
+(async () => {
+  await load();
+  initGL();
+  applyLang();
+  for (const u of game.UPGRADES) if (u.unlock(game)) unlockedSeen.add(u.id); // already there when the game opens
+  firstRun();
+  fitStage();
+  refresh();
+  if (game.won) $('winTime').textContent = t('winTime', fmtTime(game.wonAt));
+  requestAnimationFrame(frame);
+})();
+})();
+</script>
+</body>
+</html>
