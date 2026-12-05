@@ -1,0 +1,6 @@
+{
+  "name": "find-all-primes",
+  "compatibility_date": "2026-12-05",
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "find-all-primes.yawarakatai.com", "custom_domain": true }]
+}

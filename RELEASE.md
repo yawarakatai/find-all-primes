@@ -63,3 +63,9 @@ On a phone the panel is under half the screen, and the collection of special pri
 - **No licence.** The source can be read; no right to reuse it is granted.
 
 - **The address:** https://find-all-primes.yawarakatai.com/ , and the repository `yawarakatai/find-all-primes`. `og:url`, `og:image`, `twitter:card`, a canonical link and the link to the issues (in the settings) are in the page. Neither address existed when they were written, so nothing was fetched from them.
+
+## Hosting
+
+- **Cloudflare Workers with static assets, deployed by hand with `wrangler deploy`.** `wrangler.jsonc` serves `public/` only and claims the domain, so the DNS record is made by the deploy. Pages was the first plan; the dashboard now leads to Workers, which serves a static site as well.
+- `nix shell nixpkgs#wrangler -c wrangler deploy` (after `wrangler login` once). A push to GitHub does not publish.
+- **Verified (2026-12-05):** `wrangler deploy --dry-run` (4.156.0) accepts the config and finds the 4 files. **Not verified:** a real deploy, and the domain.
