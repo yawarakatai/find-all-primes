@@ -66,5 +66,7 @@ On a phone the panel is under half the screen, and the collection of special pri
 
 ## Hosting
 
-- **Cloudflare Workers with static assets, deployed by hand with `wrangler deploy`.** `wrangler.jsonc` serves `public/` only and claims the domain, so the DNS record is made by the deploy. Pages was the first plan; the dashboard now leads to Workers, which serves a static site as well.
-- `nix shell nixpkgs#wrangler -c wrangler deploy` (after `wrangler login` once). A push to GitHub does not publish.
+- **Cloudflare Workers with static assets, deployed by a push to `main`.** `wrangler.jsonc` serves `public/` only and claims the domain, so the DNS record is made by the deploy. Pages was the first plan; the dashboard now leads to Workers, which serves a static site as well.
+- Workers Builds is connected to the repository and runs `npx wrangler deploy` (since 2026-12-05). Checked with the first build: it took about half a minute, and the served `index.html` and `logic.js` were the same as in the repository.
+- The push before that started no build: GitHub had made no check suite for Cloudflare's app on it, so the app most likely had no access to the repository yet. A later push was enough.
+- By hand, if needed: `nix shell nixpkgs#wrangler -c wrangler deploy` (after `wrangler login` once).
