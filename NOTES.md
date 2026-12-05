@@ -54,6 +54,7 @@ The history is written from general knowledge and **has not been checked against
 - Miller 1976, Rabin 1980; bases 2, 3, 5, 7 decide every number below 3,215,031,751.
 - Ulam 1963; n² + n + 41 prime for n = 0 … 39 (Euler).
 - Gauss's guess at about fifteen; the prime number theorem proved in 1896. The values x / ln x ≈ 1,876,397 and Li(x) ≈ 2,000,352 for x = 32,452,843 were taken over from the text that was there.
+- The Riemann hypothesis: the note said "still unsolved". Changed on 2026-12-05, as the author means to post the game with that news: a proof found with Claude was announced on 2026-11-20 by Levent Alpöge of Anthropic and checked in Lean the day after; there is no paper a person can read and mathematicians have not accepted it yet (from a web search on 2026-12-05). The note says only that much, without names, and **will be out of date once the proof is accepted or withdrawn**.
 - Eratosthenes: librarian at Alexandria, the sieve known through Nicomachus, the measurement of the Earth from the shadow at Alexandria and the sun overhead at Syene.
 
 ## Where the notes are read (2026-12-05, later the same day)
