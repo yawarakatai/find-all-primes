@@ -61,6 +61,9 @@
   #notes button.gal0 { margin-bottom: 8px; }
   #cardMain { flex: 1; min-width: 0; overflow-y: auto; padding: 22px 26px 60px; }
   #bCardClose { position: absolute; right: 16px; bottom: 14px; }
+  #first details { margin-bottom: 18px; }
+  #first summary { cursor: pointer; }
+  #first details p { margin: 6px 0 0; line-height: 1.7; }
   #first .seg { display: flex; gap: 8px; margin: 6px 0 14px; }
   #first .seg button { flex: 1; padding: 10px; }
   #first .seg button.on { background: var(--track); border-color: var(--dim); }
@@ -239,7 +242,8 @@
 </div></div>
 <div id="first" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:color-mix(in srgb, var(--bg) 55%, transparent);backdrop-filter:blur(2px);z-index:30"><div class="card" style="width:min(380px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px">
   <h1 style="font-size:26px">π(32,452,843)</h1>
-  <p class="sub" style="margin:6px 0 16px;line-height:1.7;font-size:14px" data-i18n="rule"></p>
+  <p style="margin:8px 0 12px;font-size:16px" data-i18n="tagline"></p>
+  <details class="sub"><summary data-i18n="whatPrime"></summary><p data-i18n="primeDef"></p></details>
   <div class="sub">Language / 言語</div>
   <div class="seg"><button id="fJa">日本語</button><button id="fEn">English</button></div>
   <div class="sub" data-i18n="mTheme"></div>
@@ -272,7 +276,7 @@ const fmtPt = (n) => {
 // ---------- language ----------
 const STR = {
   ja: {
-    sub: '', rule: '素数は、1 とその数でしか割り切れない数。マスを叩くたびに 2, 3, 4… と1回ずつ割ってみる。n − 1 まで割り切れなければ素数。連打でも、押しっぱなしでも叩ける。見つけた素数は、その数だけ pt になる。合成数だと思うマスには、右クリック（タッチなら右下の目印ボタン）で目印をつけられる。', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
+    sub: '', tagline: 'すべての素数を見つけてください', whatPrime: '素数とは', primeDef: '1 とその数自身でしか割り切れない、2 以上の数。2, 3, 5, 7, 11, …', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
     tipStage: '視点をリセット', tipPhoto: 'UIを隠して全体を見る（P）', tipMark: '目印モード：数をタップして合成数の目印をつける・外す', markOn: '目印モード：数をタップすると合成数の目印がつく', photoOn: 'UIを隠して全体を表示：P か Esc で戻る', noteAdded: 'ノートに追加：{0}',
     help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
     mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
@@ -333,7 +337,7 @@ const STR = {
     bannerA: 'ステージ {0} クリア（+{1} pt）', bannerB: '{0} まで開放', toastNew: '新しい道具が買えるようになった', saved: '保存しました', saveFail: '保存できませんでした', resumed: '続きから再開', back: '離れていた {0} のあいだも進みました', winTime: 'クリア時間 {0}', best: '自己ベスト {0}', bestNew: '自己ベスト更新（これまでは {0}）', mBest: '自己ベスト',
   },
   en: {
-    sub: '', rule: 'A prime can be divided only by 1 and itself. Each hit on a cell tries the next divisor: 2, 3, 4, … If nothing up to n − 1 divides it, it is prime. Click as fast as you like, or hold the button. A prime is worth its own value in pt. Right-click (on a touch screen, the mark button at the lower right) marks a cell you believe is composite.', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
+    sub: '', tagline: 'Find all the primes.', whatPrime: 'What is a prime?', primeDef: 'A number from 2 up that only 1 and itself divide: 2, 3, 5, 7, 11, …', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
     tipStage: 'Reset view', tipPhoto: 'Hide the UI and show the whole board (P)', tipMark: 'Mark mode: tap a number to mark it composite, or to unmark it', markOn: 'Mark mode: a tap marks a number as composite', photoOn: 'UI hidden, the whole board: P or Esc to go back', noteAdded: 'Added to the notes: {0}',
     help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
     mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
@@ -990,7 +994,6 @@ let noteTimer = 0, newNotes = [];
 const firstCard = (id) => {
   if (seenCards.includes(id)) return;
   seenCards.push(id); try { localStorage.setItem('pi-cards', JSON.stringify(seenCards)); } catch (e) {}
-  if (id === 'primes') { markRead(id); return; } // the first-run card already says this
   newNotes.push(id);
   const n = $('note');
   n.innerHTML = t('noteAdded', newNotes.map(c => `<b>${STR[lang].cards[c][0]}</b>`).join(lang === 'ja' ? '、' : ', '));

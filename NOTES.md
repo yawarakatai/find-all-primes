@@ -16,7 +16,7 @@ Until this date a new note was shown in full in the top left corner for 9 s whil
 
 | note | added when |
 | --- | --- |
-| primes | the game starts (no notice: the first screen says the same) |
+| primes | the game starts |
 | rules (spotting composites) | always in the list; the notice comes when the first stage is cleared |
 | sqrt, table, segment, mr | the upgrade of that name is bought |
 | computers | the first computer is hired |
@@ -76,3 +76,7 @@ The ring on p² (where the next prime becomes usable in the sieve) is a hint for
 ## Verified
 
 In headless Chromium (2026-12-05), with purchases made through the page: hiring a computer shows "ノートに追加：計算手（コンピューター）" and no text of the note; buying the sieve at once adds its name to the same notice; a click on the notice opens the newest note and hides it; seven more purchases list seven names; the notes button opens the newest; the tallest note is 605 px high in a 720 px window (a note that does not fit scrolls); P hides the panel and widens the board from 920 to 1,280 px, Esc undoes it; no console error. One note and photo mode were looked at in screenshots. The English texts were not looked at on the page.
+
+## The first screen says one line (2026-12-05)
+
+It used to explain primes, trial division, the points and the marks in one paragraph; the author found it put one off starting. It now has only the line the game goes by, with "素数とは" ("What is a prime?") folded under it. How to play is in the note on primes, which is therefore announced like any other note when the game starts, instead of being marked as read.
