@@ -80,3 +80,5 @@ In headless Chromium (2026-12-05), with purchases made through the page: hiring 
 ## The first screen says one line (2026-12-05)
 
 It used to explain primes, trial division, the points and the marks in one paragraph; the author found it put one off starting. It now has only the line the game goes by, with "素数とは" ("What is a prime?") folded under it. How to play is in the note on primes, which is therefore announced like any other note when the game starts, instead of being marked as read.
+
+Later the same day, all asked for by the author: a "操作方法" ("Controls") button there lists the controls, for a mouse or for touch, whichever the device has; "Start over" brings the first screen back (`pi-first` is removed too), with the language and theme chosen before still selected; the buttons that choose a theme are drawn in that theme's colours.

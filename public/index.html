@@ -19,14 +19,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  :root { color-scheme: dark;
+  /* .as-dark and .as-light: the buttons that choose a theme wear its colours, whichever is on */
+  :root, .as-dark { color-scheme: dark;
     --bg: #0b0d11; --panel: #12151c; --line: #232836; --text: #e6e8ee; --dim: #8a91a3; --btn: #1a1f2b; --btnh: #212736; --track: #1d2230;
-    --prime: #ffd166; --gem: #7fd8ff; --sieve: #ff9f43; --unk: #283041; --comp: #11141a; --lock: #0f1116; --chip: #1d2230; --chipf: #3a3218; --chips: #3a2714;
+    --prime: #ffd166; --gem: #7fd8ff; --sieve: #ff9f43; --unk: #283041; --comp: #11141a; --lock: #0f1116; --chip: #1d2230; --chipf: #3a3218; --chips: #3a2714; --danger: #ff6b6b;
     --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   }
-  :root.light { color-scheme: light;
+  :root.light, .as-light { color-scheme: light;
     --bg: #efebe2; --panel: #f8f5ee; --line: #ddd6c8; --text: #2b2822; --dim: #7d7668; --btn: #fffdf8; --btnh: #f1ece2; --track: #e4ded2;
-    --prime: #d49a00; --gem: #1f8fc4; --sieve: #e2702a; --unk: #cfc8b8; --comp: #f6f3ec; --lock: #e3ddd1; --chip: #e9e3d7; --chipf: #f6e3ad; --chips: #f3d2b6;
+    --prime: #d49a00; --gem: #1f8fc4; --sieve: #e2702a; --unk: #cfc8b8; --comp: #f6f3ec; --lock: #e3ddd1; --chip: #e9e3d7; --chipf: #f6e3ad; --chips: #f3d2b6; --danger: #c62f2f;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: "IBM Plex Sans JP", system-ui, -apple-system, "Hiragino Sans", sans-serif; overflow: hidden; }
@@ -50,7 +51,7 @@
   #menu .mi .sub { font-size: 12px; }
   #menu a { color: var(--dim); font-size: 12px; } #menu a:hover { color: var(--text); }
   #menu .seg button { padding: 4px 8px; }
-  #menu .seg button.on { background: var(--track); border-color: var(--dim); }
+  #bReset { color: var(--danger); border-color: var(--danger); }
   #menu input[type=range] { width: 120px; accent-color: var(--sieve); }
   .card .cnt { font: 12px var(--mono); color: var(--dim); margin-bottom: 6px; letter-spacing: .1em; }
   #notes { width: 216px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 14px 10px; border-right: 1px solid var(--line); overflow-y: auto; }
@@ -66,7 +67,13 @@
   #first details p { margin: 6px 0 0; line-height: 1.7; }
   #first .seg { display: flex; gap: 8px; margin: 6px 0 14px; }
   #first .seg button { flex: 1; padding: 10px; }
-  #first .seg button.on { background: var(--track); border-color: var(--dim); }
+  #menu .seg button.on, #first .seg button.on { border-color: var(--prime); box-shadow: 0 0 0 1px var(--prime); }
+  #first .go { display: flex; gap: 8px; margin-top: 20px; }
+  #fStart, #fStart:hover { flex: 1; padding: 12px; font-size: 16px; font-weight: 600; background: var(--prime); border-color: var(--prime); color: #17130a; }
+  #fStart:hover { filter: brightness(1.08); }
+  #fHow { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+  #fHow[hidden] { display: none; }
+  #fHow b { font-weight: 600; } #fHow span { color: var(--dim); }
   #volpop { position: absolute; bottom: 52px; left: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 8px; display: none; z-index: 6; }
   #volpop input { writing-mode: vertical-lr; direction: rtl; height: 110px; width: 24px; accent-color: var(--sieve); }
   #note { position: fixed; left: 14px; top: 14px; max-width: min(360px, 70vw); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.5; z-index: 8; pointer-events: none; cursor: pointer; opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; }
@@ -221,7 +228,7 @@
       <span style="flex:1"></span>
       <button class="ib" id="bMenu" data-i18n-tip="tipSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <div id="menu">
-        <div class="mi"><span data-i18n="mTheme"></span><span class="seg"><button id="thDark" data-i18n="dark"></button> <button id="thLight" data-i18n="light"></button></span></div>
+        <div class="mi"><span data-i18n="mTheme"></span><span class="seg"><button id="thDark" class="as-dark" data-i18n="dark"></button> <button id="thLight" class="as-light" data-i18n="light"></button></span></div>
         <div class="mi"><span data-i18n="mLang"></span><span class="seg"><button id="lgJa">日本語</button> <button id="lgEn">English</button></span></div>
         <div class="mi" id="miBest"><span data-i18n="mBest"></span><span id="bestTime" style="font-family:var(--mono)"></span></div>
         <div class="mi"><span class="sub" data-i18n="autosave"></span><button id="bReset" data-i18n="reset"></button></div>
@@ -247,8 +254,9 @@
   <div class="sub">Language / 言語</div>
   <div class="seg"><button id="fJa">日本語</button><button id="fEn">English</button></div>
   <div class="sub" data-i18n="mTheme"></div>
-  <div class="seg"><button id="fDark" data-i18n="dark"></button><button id="fLight" data-i18n="light"></button></div>
-  <div style="text-align:right"><button id="fStart" data-i18n="start"></button></div>
+  <div class="seg"><button id="fDark" class="as-dark" data-i18n="dark"></button><button id="fLight" class="as-light" data-i18n="light"></button></div>
+  <div id="fHow" data-i18n-html="howTo" hidden></div>
+  <div class="go"><button id="fHelp" data-i18n="controls"></button><button id="fStart" data-i18n="start"></button></div>
 </div></div>
 <div id="ptip"></div>
 <script src="logic.js"></script>
@@ -276,7 +284,10 @@ const fmtPt = (n) => {
 // ---------- language ----------
 const STR = {
   ja: {
-    sub: '', tagline: 'すべての素数を見つけてください', whatPrime: '素数とは', primeDef: '1 とその数自身でしか割り切れない、2 以上の数。2, 3, 5, 7, 11, …', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
+    sub: '', controls: '操作方法', howTo: matchMedia('(pointer: coarse)').matches
+      ? '<b>タップ</b><span>数を1回割ってみる。押しっぱなしで続けて割る</span><b>目印ボタン</b><span>オンのあいだ、タップで合成数の目印をつける・外す</span><b>2本指</b><span>盤面の移動と拡大・縮小</span>'
+      : '<b>クリック</b><span>数を1回割ってみる。押しっぱなしで続けて割る</span><b>右クリック</b><span>合成数の目印をつける・外す</span><b>右ドラッグ</b><span>盤面の移動</span><b>ホイール</b><span>拡大・縮小</span>',
+    tagline: 'すべての素数を見つけてください', whatPrime: '素数とは', primeDef: '1 とその数自身でしか割り切れない、2 以上の数。2, 3, 5, 7, 11, …', stage: 'ステージ {0}', total: '全体 {0} / {1}', clear: 'クリア！',
     tipStage: '視点をリセット', tipPhoto: 'UIを隠して全体を見る（P）', tipMark: '目印モード：数をタップして合成数の目印をつける・外す', markOn: '目印モード：数をタップすると合成数の目印がつく', photoOn: 'UIを隠して全体を表示：P か Esc で戻る', noteAdded: 'ノートに追加：{0}',
     help: '未調査のマスをクリックすると、2、3、5…と順に割っていく。割り切れたら合成数、√n まで割り切れなければ素数。割り算1回ごとに 1 pt。篩を買ったら、光っている素数をクリックすると篩にかけられる。ドラッグで移動、ホイールで拡大縮小。',
     mVolume: '音量', mTheme: '見た目', tipNotes: 'ノート', tipSettings: '設定', autosave: '進行は自動で保存されます', start: 'はじめる', share: '結果をコピー', copied: 'コピーしました', shareText: 'π(32,452,843) = 2,000,000 を {0} でクリアした',
@@ -337,7 +348,10 @@ const STR = {
     bannerA: 'ステージ {0} クリア（+{1} pt）', bannerB: '{0} まで開放', toastNew: '新しい道具が買えるようになった', saved: '保存しました', saveFail: '保存できませんでした', resumed: '続きから再開', back: '離れていた {0} のあいだも進みました', winTime: 'クリア時間 {0}', best: '自己ベスト {0}', bestNew: '自己ベスト更新（これまでは {0}）', mBest: '自己ベスト',
   },
   en: {
-    sub: '', tagline: 'Find all the primes.', whatPrime: 'What is a prime?', primeDef: 'A number from 2 up that only 1 and itself divide: 2, 3, 5, 7, 11, …', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
+    sub: '', controls: 'Controls', howTo: matchMedia('(pointer: coarse)').matches
+      ? '<b>Tap</b><span>Divide a number once; hold to keep dividing</span><b>Mark button</b><span>While it is on, a tap marks a number as composite, or unmarks it</span><b>Two fingers</b><span>Move and zoom the board</span>'
+      : '<b>Click</b><span>Divide a number once; hold to keep dividing</span><b>Right-click</b><span>Mark a number as composite, or unmark it</span><b>Right-drag</b><span>Move the board</span><b>Wheel</b><span>Zoom</span>',
+    tagline: 'Find all the primes.', whatPrime: 'What is a prime?', primeDef: 'A number from 2 up that only 1 and itself divide: 2, 3, 5, 7, 11, …', stage: 'Stage {0}', total: 'Total {0} / {1}', clear: 'Cleared!',
     tipStage: 'Reset view', tipPhoto: 'Hide the UI and show the whole board (P)', tipMark: 'Mark mode: tap a number to mark it composite, or to unmark it', markOn: 'Mark mode: a tap marks a number as composite', photoOn: 'UI hidden, the whole board: P or Esc to go back', noteAdded: 'Added to the notes: {0}',
     help: 'Click an unexplored cell to divide it by 2, 3, 5, … in turn. If something divides it, it is composite; if nothing up to √n does, it is prime. Each division earns 1 pt. Once you own the sieve, click a glowing prime to add it to the sieve. Drag to move, scroll to zoom.',
     mVolume: 'Volume', mTheme: 'Theme', tipNotes: 'Notes', tipSettings: 'Settings', autosave: 'Progress is saved automatically', start: 'Start', share: 'Copy result', copied: 'Copied', shareText: 'I cleared π(32,452,843) = 2,000,000 in {0}',
@@ -1015,6 +1029,7 @@ function firstRun() {
   const mark = () => { $('fJa').classList.toggle('on', lang === 'ja'); $('fEn').classList.toggle('on', lang === 'en'); $('fDark').classList.toggle('on', themeName === 'dark'); $('fLight').classList.toggle('on', themeName === 'light'); };
   $('fJa').onclick = () => { setLang('ja'); mark(); }; $('fEn').onclick = () => { setLang('en'); mark(); };
   $('fDark').onclick = () => { setTheme('dark'); mark(); }; $('fLight').onclick = () => { setTheme('light'); mark(); };
+  $('fHelp').onclick = () => { $('fHow').hidden = !$('fHow').hidden; };
   $('fStart').onclick = () => { try { localStorage.setItem('pi-first', '1'); } catch (e) {} $('first').style.display = 'none'; SFX.unlock(); firstCard('primes'); };
   mark(); $('first').style.display = 'flex';
 }
@@ -1257,8 +1272,8 @@ async function wipe() {
 let resetArm = 0;
 $('bReset').onclick = async () => {
   if (Date.now() - resetArm > 3000) { resetArm = Date.now(); $('bReset').textContent = t('resetConfirm'); setTimeout(() => $('bReset').textContent = t('reset'), 3000); return; }
-  // the notes are given again as the game is played again; the best time and the settings stay
-  try { localStorage.removeItem('pi-cards'); localStorage.removeItem('pi-read'); } catch (e) {}
+  // the first screen is shown and the notes are given again, as in a new game; the best time and the settings stay
+  try { localStorage.removeItem('pi-first'); localStorage.removeItem('pi-cards'); localStorage.removeItem('pi-read'); } catch (e) {}
   await wipe(); location.reload();
 };
 setInterval(() => save(false), 30000);
