@@ -8,6 +8,7 @@ Every sound is synthesised in `public/index.html` (`SFX`); there are no audio fi
 | --- | --- | --- |
 | a division by hand | a wooden knock, heavier when it divides | no: at once, it is the player's own rhythm |
 | a prime found by hand | a lead note that climbs a pentatonic scale with the chain, over a bass note | no |
+| the 10th, 20th, … prime in a row by hand (the top of the scale, two octaves; the 11th starts again at the bottom) | a C major sweep of bells up to C6, after the lead note; the ten primes are drawn on the board, and the chain (in the hard mode, the equation) swells | no |
 | a composite found by hand | a low knock | 16th notes |
 | a division by a computer or a machine | a faint tap, at most one every 0.3–0.8 s, at uneven times | no |
 | a prime found by a computer or a machine | one soft bell; the prime picks the tone of the current chord | eighth notes |

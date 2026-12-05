@@ -35,7 +35,7 @@ node analyze.js
 - [`NOTES.md`](NOTES.md): how the notes in the game are written, and what adds them.
 - [`LIMIT.md`](LIMIT.md): what the limit costs, and how it was raised.
 - [`RELEASE.md`](RELEASE.md): what was added for the public page, and what is still open.
-- [`HARD.md`](HARD.md): the hard mode, and what the share text does.
+- [`HARD.md`](HARD.md): the hard mode, the mark at the top of a chain's climb, and what the share text does.
 
 ## Feedback
 

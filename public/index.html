@@ -76,10 +76,8 @@
   body.hard .barw, body.hard #chain, body.hard #won, body.hard #gwrap, body.hard #ups, body.hard #bMark, body.hard #miReset, body.hard #miBest { display: none !important; }
   #hardBox { font-size: 14px; line-height: 1.7; }
   #hardBox p { margin: 0 0 12px; }
-  #hOver { margin: 0 0 12px; font-family: var(--mono); }
-  #hOver div:first-child { color: var(--text); }
-  #hOver div + div { color: var(--prime); }
-  #hardBox .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  #hWhy { font-family: var(--mono); color: var(--text); }
+  #hardBox .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   #hardBox .btns button { padding: 6px 12px; }
   #fHow { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
   #fHow[hidden] { display: none; }
@@ -112,6 +110,10 @@
   #won button { font-size: 12px; padding: 3px 8px; }
   #chain { font: 500 14px var(--mono); color: var(--sieve); transition: transform .15s; }
   #chain.bump { transform: scale(1.25); }
+  /* the top of a climb (see CYCLE): the chain, or in the hard mode the equation, swells and glows once */
+  #chain.cycle, #eq.cycle { animation: cycle .7s ease-out; }
+  @keyframes cycle { 0% { transform: scale(1); } 25% { transform: scale(1.35); text-shadow: 0 0 14px var(--prime); color: var(--prime); } 100% { transform: scale(1); } }
+  #eq { transform-origin: left center; }
   #gstrip { margin-top: 6px; display: grid; gap: 6px; }
   #gwrap { margin-top: 10px; }
   #gwrap.none { display: none; }
@@ -232,9 +234,7 @@
       <div id="ups"></div>
       <div id="hardBox" hidden>
         <p class="sub" data-i18n="hardRules"></p>
-        <div id="hOver" hidden><div id="hWhy"></div><div id="hDue"></div></div>
-        <div class="sub" id="hBest"></div>
-        <div class="btns"><button id="bShareHard" data-i18n="share" hidden></button><button id="bRetry" data-i18n="retry" hidden></button><button id="bMain" data-i18n="backMain"></button></div>
+        <div id="hOver" hidden><div id="hWhy"></div><div class="btns"><button id="bShareHard" data-i18n="share"></button><button id="bRetry" data-i18n="retry"></button></div></div>
       </div>
     </div>
     <div id="foot">
@@ -247,7 +247,7 @@
         <div class="mi"><span data-i18n="mTheme"></span><span class="seg"><button id="thDark" class="as-dark" data-i18n="dark"></button> <button id="thLight" class="as-light" data-i18n="light"></button></span></div>
         <div class="mi"><span data-i18n="mLang"></span><span class="seg"><button id="lgJa">日本語</button> <button id="lgEn">English</button></span></div>
         <div class="mi" id="miBest"><span data-i18n="mBest"></span><span id="bestTime" style="font-family:var(--mono)"></span></div>
-        <div class="mi" id="miMode"><span class="sub" id="modeWhat"></span><button id="bMode"></button></div>
+        <div class="mi"><span data-i18n="mMode"></span><span class="seg"><button id="mdNormal" data-i18n="normal"></button> <button id="mdHard" data-i18n="hard"></button></span></div>
         <div class="mi" id="miReset"><span class="sub" data-i18n="autosave"></span><button id="bReset" data-i18n="reset"></button></div>
         <div class="mi"><span class="sub">© 2026 yawarakatai</span><a href="https://github.com/yawarakatai/find-all-primes/issues" target="_blank" rel="noopener" data-i18n="feedback"></a></div>
       </div>
@@ -274,7 +274,7 @@
   <div class="seg"><button id="fDark" class="as-dark" data-i18n="dark"></button><button id="fLight" class="as-light" data-i18n="light"></button></div>
   <div id="fHow" data-i18n-html="howTo" hidden></div>
   <div class="go"><button id="fHelp" data-i18n="controls"></button><button id="fStart" data-i18n="start"></button></div>
-  <div class="hardgo"><button id="fHard" data-i18n="hardMode"></button><span class="sub" data-i18n="hardWhat"></span></div>
+  <div class="hardgo"><button id="fHard" data-i18n="hardMode"></button><span class="sub" data-i18n="hardRules"></span></div>
 </div></div>
 <div id="ptip"></div>
 <script src="logic.js"></script>
@@ -322,10 +322,9 @@ const STR = {
     forms: { mersenne: '2ⁿ − 1', fermat: '2^(2ⁿ) + 1', fibonacci: '前の2つの和', palindrome: '逆から読んでも同じ', twin: 'p と p + 2' },
     recent: '最近：{0}',
     gallery: '図鑑', feedback: '感想・不具合の報告',
-    hardMode: '上級モード', hardWhat: '道具なしで、素数を順に何個見つけられるか', backMain: '本編に戻る', retry: 'もう一度',
-    hardRules: '2 から順に、次の素数のマスを押していきます。合成数を押すか、素数を飛ばすと終わりです。割り算の道具も目印もありません。',
-    hardBest: '自己ベスト　π({0}) = {1}（{2}）', hardComp: '{0} は合成数：{0} = {1} × {2}', hardSkip: '{0} を飛ばした', hardDue: '次の素数は {0} だった',
-    hardShare: 'π(32,452,843) 上級モード：素数を 2 から {0} 個連続で見つけた（π({1}) = {0}）', copyFail: 'コピーできませんでした。下の文を選んでコピーしてください', hardNew: '自己ベスト更新', stripHead: '素数図鑑　{0} 種類', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
+    mMode: 'モード', normal: 'ノーマル', hard: 'ハード', hardMode: 'ハードモード', retry: 'もう一度',
+    hardRules: '2 から順に素数を押す。間違えたら終わり。', hardBest: '自己ベスト　{0}', hardComp: '{0} = {1} × {2}（次は {3}）', hardSkip: '{0} を飛ばした',
+    hardShare: 'π(32,452,843) ハードモード: {0}', copyFail: 'コピーできませんでした', hardNew: '自己ベスト更新', stripHead: '素数図鑑　{0} 種類', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
     cards: {
       primes: ["素数と試し割り", "<p>素数は、1 とその数自身でしか割り切れない数（2, 3, 5, 7, 11, …）。ほかの数でも割り切れる数は合成数という。1 はどちらでもない。</p><p>ある数が素数かどうかを確かめるいちばん素朴な方法が試し割り。2, 3, 4, … と小さい数から順に割ってみて、どれかで割り切れたら合成数、最後まで割り切れなければ素数。</p><p class=\"g\">このゲームでは：マスを叩くたびに1回割る。見つけた素数は、その数だけ pt になる。</p>"],
       rules: ["合成数の見分け方", "<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class=\"demo\">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>2つの平方数の差になっている数も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p class=\"g\">このゲームでは：素数だけを続けて見つけると、連鎖で pt が増える。見分けた合成数に目印をつけておけば、うっかり叩いて連鎖を切らずに済む。</p>"],
@@ -390,10 +389,9 @@ const STR = {
     forms: { mersenne: '2ⁿ − 1', fermat: '2^(2ⁿ) + 1', fibonacci: 'sum of the previous two', palindrome: 'same backwards', twin: 'p and p + 2' },
     recent: 'latest: {0}',
     gallery: 'Collection', feedback: 'Feedback and bugs',
-    hardMode: 'Hard mode', hardWhat: 'No tools: how many primes can you find in a row?', backMain: 'Back to the game', retry: 'Again',
-    hardRules: 'Starting from 2, press the next prime each time. Pressing a composite, or skipping a prime, ends the run. There are no tools for dividing and no marks.',
-    hardBest: 'Best  π({0}) = {1} ({2})', hardComp: '{0} is composite: {0} = {1} × {2}', hardSkip: '{0} was skipped', hardDue: 'The next prime was {0}',
-    hardShare: 'π(32,452,843) hard mode: {0} primes in a row from 2 (π({1}) = {0})', copyFail: 'Could not copy. Select the text below and copy it', hardNew: 'A new best', stripHead: 'Collection: {0} kinds', complete: '{0} complete', chain: 'chain {0}  ×{1}',
+    mMode: 'Mode', normal: 'Normal', hard: 'Hard', hardMode: 'Hard mode', retry: 'Again',
+    hardRules: 'Press the primes in order from 2. One mistake ends it.', hardBest: 'Best  {0}', hardComp: '{0} = {1} × {2} (next: {3})', hardSkip: '{0} was skipped',
+    hardShare: 'π(32,452,843) Hard mode: {0}', copyFail: 'Could not copy', hardNew: 'A new best', stripHead: 'Collection: {0} kinds', complete: '{0} complete', chain: 'chain {0}  ×{1}',
     cards: {
       primes: ["Primes and trial division", "<p>A prime is a number that only 1 and itself divide (2, 3, 5, 7, 11, …). A number that something else divides is composite. 1 is neither.</p><p>The plainest way to find out which a number is: trial division. Divide it by 2, 3, 4, … in turn. If one of them divides it, it is composite; if none does, it is prime.</p><p class=\"g\">In this game: each hit on a cell is one division. A prime is worth its own value in pt.</p>"],
       rules: ["Spotting composites", "<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class=\"demo\">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p class=\"g\">In this game: finding primes one after another builds a chain that pays more. Mark the composites you spot, and a stray hit cannot break the chain on them.</p>"],
@@ -454,7 +452,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-i18n-tip]')) el.dataset.tip = t(el.dataset.i18nTip);
   for (const el of document.querySelectorAll('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml);
   $('lgJa').classList.toggle('on', lang === 'ja'); $('lgEn').classList.toggle('on', lang === 'en');
-  $('modeWhat').textContent = HARD ? '' : t('hardWhat'); $('bMode').textContent = t(HARD ? 'backMain' : 'hardMode');
+  $('mdNormal').classList.toggle('on', !HARD); $('mdHard').classList.toggle('on', HARD);
   if (typeof catEls !== 'undefined') for (const [cid] of game.CATEGORIES) catEls[cid].querySelector('.cn').textContent = t('cats.' + cid);
   if (typeof catEls !== 'undefined') catEls.sieve.querySelector('.info').dataset.tip = t('sieveTip');
   chipKey = '';
@@ -482,6 +480,9 @@ function applyTheme() {
   $('thDark').classList.toggle('on', themeName === 'dark'); $('thLight').classList.toggle('on', themeName === 'light');
 }
 
+// Primes found by hand in a row climb a pentatonic scale, two octaves in CYCLE steps, and start again at the bottom.
+// The top of each climb (the 10th, 20th, … in a row) is marked with a chord and the climb drawn on the board (cycleFx).
+const CYCLE = 10;
 // ---------- sound: small synthesised cozy sounds that follow a slow chord progression ----------
 const SFX = (() => {
   let ac = null, master = null, wet = null, noise = null, on = true, volume = 0.6;
@@ -562,11 +563,13 @@ const SFX = (() => {
     // over a soft bass; folds back down after two octaves
     handPrime(chain = 1) { if (!ok()) return; const t = ac.currentTime;
       const PENT = [0, 2, 4, 7, 9], at = (k) => 261.63 * Math.pow(2, Math.floor(k / 5) + PENT[k % 5] / 12);
-      const k = Math.max(0, chain - 1) % 10;
+      const k = Math.max(0, chain - 1) % CYCLE;
       tone(hz(CHORDS[chord][0], -2), t, 0.5, 'triangle', 0.16, 0.01);
       if (k > 0) tone(at(k - 1), t, 0.09, 'triangle', 0.09, 0.004);
       tone(at(k), t + (k > 0 ? 0.07 : 0), 0.9, 'triangle', 0.2, 0.004);
       tone(at(k) * 2, t + (k > 0 ? 0.07 : 0), 0.35, 'sine', 0.05, 0.004); },
+    // the top of a climb: a C major sweep up past the last note (A5) to C6, after it has sounded
+    cycle() { if (!ok()) return; const t = ac.currentTime + 0.3; [[0, 1], [4, 1], [7, 1], [0, 2]].forEach(([s, o], i) => bell(hz(s, o), t + i * 0.07, i === 3 ? 0.1 : 0.07, i === 3 ? 2.4 : 1.2)); },
     // a special prime: a quick glittering run
     gem(mult) { if (!ok()) return; const t = ac.currentTime, steps = mult >= 20 ? 6 : mult >= 10 ? 5 : mult >= 5 ? 4 : 3; for (let i = 0; i < steps; i++) bell(chordTone(i, 1), t + 0.35 + i * 0.06, 0.05, 1.0); },
     chainBreak() { if (!ok()) return; const t = ac.currentTime; tone(hz(CHORDS[chord][0], -1), t, 0.25, 'sine', 0.08, 0.01); tone(hz(CHORDS[chord][0], -2), t + 0.08, 0.3, 'sine', 0.08, 0.01); },
@@ -736,6 +739,31 @@ function addFlash(n, p) {
 }
 
 // ---------- overlay ----------
+// a climb drawn: its primes light up one after another, joined by a line, and fade
+const climbs = [];
+function cycleFx(primes, el) {
+  climbs.push({ ps: primes.slice(), t: 0 });
+  SFX.cycle();
+  el.classList.remove('cycle'); void el.offsetWidth; el.classList.add('cycle'); setTimeout(() => el.classList.remove('cycle'), 700);
+}
+function drawClimbs(dt) {
+  const STEP_T = 0.07, FADE = 0.9;
+  for (let i = climbs.length - 1; i >= 0; i--) {
+    const c = climbs[i]; c.t += dt;
+    const end = (c.ps.length - 1) * STEP_T + FADE;
+    if (c.t > end) { climbs.splice(i, 1); continue; }
+    const lit = Math.min(c.ps.length, Math.floor(c.t / STEP_T) + 1), s = cam.scale;
+    const pts = c.ps.slice(0, lit).map(n => { const [x, y] = P.nToCell(n); return worldToScreen(x + 0.5, y + 0.5); });
+    const lineA = Math.min(1, (end - c.t) / FADE);
+    ctx.strokeStyle = `rgba(${THEME.glow},${0.9 * lineA})`; ctx.lineWidth = Math.max(2 * dpr, s * 0.08); ctx.lineJoin = 'round';
+    ctx.beginPath(); pts.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    pts.forEach(([x, y], j) => {
+      const a = Math.max(0, 1 - (c.t - j * STEP_T) / FADE);
+      ctx.fillStyle = `rgba(${THEME.glow},${0.75 * a})`;
+      ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    });
+  }
+}
 function ringAt(n, color) {
   const [x, y] = P.nToCell(n), [sx, sy] = worldToScreen(x + 0.5, y + 0.5), rad = Math.max(9 * dpr, cam.scale * 0.62);
   ctx.strokeStyle = color; ctx.lineWidth = 2.5 * dpr;
@@ -811,6 +839,7 @@ function drawOverlay(dt) {
       break;
     }
   }
+  drawClimbs(dt);
   // the end of a hard run: a ring on the wrong pick, and one on the prime that was due
   if (HARD && hard.over) { ringAt(hard.over.n, `rgb(${THEME.flash})`); ringAt(hard.over.due, `rgb(${THEME.prime})`); }
   // numbers
@@ -1094,19 +1123,23 @@ async function share(text) {
 $('bShare').onclick = () => share(t('shareText', fmtTime(game.wonAt)));
 
 // ---------- the hard mode (HARD.md) ----------
-// Its best run is kept like the best time, apart from any save: the most primes, and of two runs as long, the quicker.
+// Its best run is kept like the best time, apart from any save: the most primes. There is no clock (the author, 2026-12-05).
 let hBest = null;
 try { const b = JSON.parse(localStorage.getItem('pi-hard-best')); if (b && b.count > 0) hBest = b; } catch (e) {}
 const goMode = (h) => { location.href = location.pathname + (h ? '?mode=hard' : '') + location.hash; };
-$('bMode').onclick = async () => { if (!HARD) await save(false); goMode(!HARD); };
-$('bMain').onclick = () => goMode(false);
+$('mdNormal').onclick = () => { if (HARD) goMode(false); };
+$('mdHard').onclick = async () => { if (!HARD) { await save(false); goMode(true); } };
 $('bRetry').onclick = () => location.reload();
 $('fHard').onclick = () => goMode(true);
-$('bShareHard').onclick = () => share(t('hardShare', fmt(hard.count), fmt(hard.last)));
+const piOf = (last, count) => `π(${fmt(last)}) = ${fmt(count)}`;
+$('bShareHard').onclick = () => share(t('hardShare', piOf(hard.last, hard.count)));
+const hardRecent = []; // the primes of the run so far, the last ten at most: what a full turn of the scale draws
 function hardPick(n) {
   const r = hard.pick(n);
   if (r === 'prime') {
     SFX.handPrime(hard.count);
+    hardRecent.push(n); if (hardRecent.length > CYCLE) hardRecent.shift();
+    if (hard.count % CYCLE === 0) cycleFx(hardRecent, $('eq'));
     spawnBudget++; addPop(n, String(hard.count), `rgb(${THEME.prime})`, true);
     // the view follows when the numbers to come leave it, quickly: the player is waiting to read them
     if (!onScreen(hard.last + 1, -2 * cam.scale)) { const [x, y] = P.nToCell(hard.last + 1); camTo = { x: x + 0.5, y: y + 0.5, scale: cam.scale, rate: 6 }; }
@@ -1116,20 +1149,18 @@ function hardPick(n) {
 }
 function hardEnd() {
   const o = hard.over;
-  const record = hard.count > 0 && (!hBest || hard.count > hBest.count || (hard.count === hBest.count && hard.elapsed < hBest.time));
-  if (record) { hBest = { count: hard.count, last: hard.last, time: hard.elapsed }; try { localStorage.setItem('pi-hard-best', JSON.stringify(hBest)); } catch (e) {} }
-  const why = !o ? t('clear') : o.factor ? t('hardComp', fmt(o.n), fmt(o.factor), fmt(o.n / o.factor)) : t('hardSkip', fmt(o.due));
-  $('hWhy').textContent = why; $('hDue').textContent = o && o.factor ? t('hardDue', fmt(o.due)) : '';
-  $('hOver').hidden = false; $('bShareHard').hidden = !hard.count; $('bRetry').hidden = false;
+  const record = hard.count > 0 && (!hBest || hard.count > hBest.count);
+  if (record) { hBest = { count: hard.count, last: hard.last }; try { localStorage.setItem('pi-hard-best', JSON.stringify(hBest)); } catch (e) {} }
+  const why = !o ? t('clear') : o.factor ? t('hardComp', fmt(o.n), fmt(o.factor), fmt(o.n / o.factor), fmt(o.due)) : t('hardSkip', fmt(o.due));
+  $('hWhy').textContent = why; $('hOver').hidden = false; $('bShareHard').hidden = !hard.count;
   if (o) { SFX.chainBreak(); if (o.factor) SFX.tom(); } else SFX.fanfare();
-  banner(`π(${fmt(hard.last)}) = ${fmt(hard.count)}`, why + '\n' + fmtTime(hard.elapsed) + (record ? '　' + t('hardNew') : ''), 6000);
+  banner(piOf(hard.last, hard.count), why + (record ? '\n' + t('hardNew') : ''), 6000);
   if (o && !onScreen(o.due, -cam.scale)) { const [x, y] = P.nToCell(o.due); camTo = { x: x + 0.5, y: y + 0.5, scale: cam.scale, rate: 6 }; }
   refresh();
 }
 function refreshHard() {
   $('eqL').textContent = `π(${fmt(hard.last)})`; $('eqR').textContent = fmt(hard.count); fitEq();
-  $('pts').textContent = fmtTime(hard.elapsed);
-  $('hBest').textContent = hBest ? t('hardBest', fmt(hBest.last), fmt(hBest.count), fmtTime(hBest.time)) : '';
+  $('pts').textContent = hBest ? t('hardBest', piOf(hBest.last, hBest.count)) : '';
 }
 
 // ---------- tooltips ----------
@@ -1193,6 +1224,7 @@ setInterval(() => { crossRate = crossCount; crossCount = 0; }, 1000);
 // While time away is being caught up (see the main loop), thousands of events arrive in one frame. Only those that change
 // the page for good are handled; pops, ticker lines and sounds for work nobody watched are dropped.
 let catching = false, wonHidden = false;
+const chainRecent = []; // the primes of the chain so far, the last ten at most: what a full turn of the scale draws
 const LASTING = new Set(['stage', 'win', 'sieve', 'ready']);
 game.onEvent = (type, d) => {
   if (catching && !LASTING.has(type)) return;
@@ -1207,7 +1239,7 @@ game.onEvent = (type, d) => {
       }
       break;
     case 'jobPrime': break;
-    case 'chainBreak': SFX.chainBreak(); $('chain').textContent = ''; break;
+    case 'chainBreak': SFX.chainBreak(); $('chain').textContent = ''; chainRecent.length = 0; break;
     case 'setComplete': banner(t('complete', STR[lang].kinds[d.kind]), STR[lang].setEffect[d.kind]); SFX.fanfare(); break;
     case 'jobComposite': if (d.src === 'hand') { log(`${fmt(d.n)} = ${d.factor} × ${fmt(d.n / d.factor)}`); SFX.tom(); } break;
     case 'prime': {
@@ -1218,7 +1250,9 @@ game.onEvent = (type, d) => {
       if (d.src === 'hand') {
         log(sp ? `${STR[lang].kinds[kind]} ${fmt(d.n)}  ${txt}` : txt, sp ? 'gem' : 'good');
         SFX.handPrime(d.chain);
+        chainRecent.push(d.n); if (chainRecent.length > CYCLE) chainRecent.shift();
         if (d.chain >= 2) { const c = $('chain'); c.textContent = t('chain', d.chain, game.chainMult().toFixed(1)); c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); setTimeout(() => c.classList.remove('bump'), 160); }
+        if (d.chain % CYCLE === 0) cycleFx(chainRecent, $('chain'));
       } else SFX.prime(d.n);
       // Machines find hundreds of twins and palindromes a second late in the game. Each one used to start its own run of bells and
       // its own line in the ticker, which piled up into noise; now they share one of each every half second. The hand's always sound.
@@ -1402,8 +1436,8 @@ function advance(now, ms) {
 }
 setInterval(() => { if (document.hidden && !HARD) advance(performance.now(), 50); }, 1000);
 if (location.hash === '#debug') window.__pi3mAway = (sec) => { last -= sec * 1000; }; // for testing only: as if hidden for this long
-// the hard mode's clock is wall time, the time away included, as in the game
-function hardAdvance(now) { const real = Math.max(0, (now - last) / 1000); last = Math.max(last, now); hard.tick(real); return real; }
+// the hard mode has nothing that runs by itself: only the frame's length, for the animations
+function hardAdvance(now) { const real = Math.max(0, (now - last) / 1000); last = Math.max(last, now); return real; }
 function frame(t) {
   const dt = Math.min(0.25, HARD ? hardAdvance(t) : advance(t, 10));
   spawnBudget = 10; flashBudget = 160;

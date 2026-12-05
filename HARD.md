@@ -1,29 +1,42 @@
 # Hard mode
 
-A second way to play: no tools, no shop, no points. Starting from 2, the player clicks the next prime, then the next, by eye and by head. The first wrong click ends the run. The score is how many primes were found in a row, shown as π(n) = k, where n is the last prime found.
+The game has two modes: normal (the incremental game) and hard. In the hard mode there are no tools, no shop and no points. Starting from 2, the player presses the next prime, then the next, by eye and by head; the first mistake ends the run. The score is π(n) = k: k primes in a row, n the last one.
 
 ## Decided by the author (2026-12-05)
 
-- **No time limit.** The run is about how far a player gets, not how fast. The time is kept and shown, but only as a reference: of two runs equally long, the quicker one counts as the better.
+- **The names are ノーマルモード / ハードモード** (Normal / Hard). The first version was called 上級モード.
+- **No clock.** The run is about how far a player gets. A first version kept the time as a reference; the author dropped it.
 - **One mistake ends the run.** No lives.
-- **Chosen on the first screen.** A returning player never sees the first screen again, so the settings menu offers the mode as well, and the hard mode has a button back to the game.
-- **The best run is kept, and the result can be shared.**
+- **Chosen on the first screen**, in a row of its own below "はじめる". A returning player never sees the first screen again, so the settings menu has a row "モード [ノーマル][ハード]", like language and theme; it is also the way back. (A first version had a "back to the game" button in the panel; the author found its place awkward. Splitting "はじめる" into two buttons was offered and not taken.)
+- **Short texts.** The rules are one line ("2 から順に素数を押す。間違えたら終わり。"), the end one line ("91 = 7 × 13（次は 97）" or "97 を飛ばした").
+- **The best run is kept**, by the number of primes only, and shown in the header.
+- **The share text** is "π(32,452,843) ハードモード: π(7) = 4", with the address on the next line.
+- **The top of each climb of the scale is marked**, in both modes (below).
 
 ## The rules, as built
 
-- **A pick is a click on a number.** The next prime goes on; a composite ends the run ("91 は合成数：91 = 7 × 13", and which prime was due); a prime further on ends it too ("97 を飛ばした"). A number already passed, 1, or a number beyond the board means nothing.
+- **A pick is a press on a number.** The next prime goes on; a composite or a prime further on ends the run. A number already passed, 1, or a number beyond the board means nothing.
 - **Passing over a number is the call that it is composite.** When the next prime is picked, the numbers between are settled as composite. There is no separate step to cross them out: with it, the hard numbers (91, 119, 133, 143, …) would drown in crossing out the even ones.
 - **What helps is gone:** the shop, trial division by hand, √n, the table of primes, marks, the sieve, the computers, and the tooltip's count of divisions still to go. The tooltip still says what a settled number is. The primes found still light up on the spiral, and its diagonals are a hint; seeing them is what the board is for.
 - **The board** is open to one ring of the spiral beyond the ring of the last prime found. The next prime is always on it (`sim.js` checks a perfect run to the end), and its edge follows the last prime found, not the next one, so it says nothing about where the next prime is.
 - **A pick is made on release, and only if the board did not move** between press and release, so a drag that starts on a number never picks it. A press also stops the view if it is moving.
 - **The view follows** when the numbers to come leave the screen, quickly (it settles within a second), as the player is waiting to read them. Once the board is too large to read whole, "reset view" goes to the last prime found at 48 px a cell, where six digits can still be read.
-- **The clock** runs from the first prime found to the end of the run, with the time the tab was hidden counted, as in the game.
 - **It is a page of its own:** `?mode=hard`. The game is not loaded, run, or saved there, so a hard run cannot touch the save, and the game's clock does not run meanwhile. Leaving the game for the hard mode saves the game first.
-- **The best run** is in `localStorage` as `pi-hard-best` (`{ count, last, time }`), apart from the save, like `pi-best`. A run with no prime found is not kept.
+- **The best run** is in `localStorage` as `pi-hard-best` (`{ count, last }`), apart from the save, like `pi-best`. A run with no prime found is not kept.
+
+## The top of a climb
+
+Each prime found by hand in a row (the chain in the normal mode, the run in the hard mode) plays the next note of a pentatonic scale, two octaves in `CYCLE` = 10 notes; the 11th starts again at the bottom. The author wanted the turn of that cycle marked. At the 10th, 20th, … prime:
+
+- a C major sweep of bells up to C6, after the top note (A5);
+- the last ten primes light up one after another on the board, joined by a line, and fade (about 1.5 s);
+- the chain (in the hard mode, the equation in the header) swells and glows once.
+
+Also offered: raising the key each cycle instead of falling back, and marking the moments when every prime up to a power of ten is found (π(100) = 25, π(1000) = 168). Not taken for now.
 
 ## Sharing
 
-Asked by the author: does the share text work at all? Before this change, for the game's clear time:
+Asked by the author: does the share text work at all? Before, for the game's clear time:
 
 - It copied the text with `navigator.clipboard.writeText`, which works on an HTTPS page after a click, in current browsers.
 - It had no address in it, so a post of it did not lead to the game.
@@ -34,26 +47,28 @@ Now both texts end with the address (taken from the page's canonical link), and 
 
 ## Verified (2026-12-05)
 
-`node sim.js` checks the rules: the primes in order go on, a composite and a skipped prime end the run and name the prime that was due, numbers passed or beyond the board mean nothing, the clock waits for the first prime and stops at the end, and a perfect run reaches π(32,452,843) = 2,000,000 with the board always holding the next prime.
+`node sim.js` checks the rules: the primes in order go on, a composite and a skipped prime end the run and name the prime that was due, numbers passed or beyond the board mean nothing, and a perfect run reaches π(32,452,843) = 2,000,000 with the board always holding the next prime.
 
 In headless Chromium with real mouse events on a local server:
 
 - The first screen shows the hard mode button; the settings menu opens the hard mode, with no shop and no first screen there.
-- 2, 3, 5, 7 go on (π(7) = 4); a drag that starts on 11 does not pick it; 9 ends the run with "9 は合成数：9 = 3 × 3 / 次の素数は 11 だった"; a click after the end does nothing; the best run is kept.
+- 2, 3, 5, 7 go on (π(7) = 4); a drag that starts on 11 does not pick it; 9 ends the run with "9 = 3 × 3（次は 11）"; a click after the end does nothing; the header shows "自己ベスト　π(7) = 4".
 - In another run 2 then 5 ends with "3 を飛ばした", and the shorter run leaves the best as it was.
-- With clipboard permission the hard mode copies "π(32,452,843) 上級モード：素数を 2 から 4 個連続で見つけた（π(7) = 4）" and the address on the next line, and says "コピーしました"; with copying made to fail, a prompt offers the same text. The game's share text has the address too.
-- Back in the game, the save is as it was before the hard mode was opened.
+- With clipboard permission the hard mode copies "π(32,452,843) ハードモード: π(7) = 4" and the address on the next line, and says "コピーしました"; with copying made to fail, a prompt offers the same text. The game's share text has the address too.
+- Back in the normal mode through the menu, the save is as it was before the hard mode was opened, and the menu shows ノーマル chosen.
+- A chain of ten in the normal mode, and the 10th prime of a hard run (29), each draw the ten primes joined by a line (screenshots).
 - All 303 primes below 2,000 picked by clicks, with the view following.
 - `node analyze.js` gives the same report as before the change.
 
 ## Not verified
 
 - **Nothing was tried on a phone.** On a touch screen a tap picks; whether a mistaken tap on a neighbouring cell is too easy at the default zoom is not known.
+- The climb's chord was not listened to: headless Chromium has no sound to hear.
 - How far players get. A guess: anyone reaches 100, and the hundreds call for dividing by 13, 17, 19 in the head.
 
 ## Changed along the way
 
-- The numbers on the cells were sized by their digits, but drawn with commas: from 1,000 on they overflowed into the next cell (seen in a screenshot of the hard mode at 36 px). They are now sized by what is drawn, in the game too.
+- The numbers on the cells were sized by their digits, but drawn with commas: from 1,000 on they overflowed into the next cell (seen in a screenshot of the hard mode at 36 px). They are now sized by what is drawn, in the normal mode too.
 - A move of the view (`camTo`) can now be given a speed, and ends only once the position has arrived as well as the zoom; before, a move that kept the zoom ended at once, in one jump.
 
 ## Undecided

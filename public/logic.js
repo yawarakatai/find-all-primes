@@ -572,7 +572,7 @@ const Pi3M = (function () {
     const T = truth();
     const h = {
       state: new Uint8Array(TEX_W * TEX_C * TEX_H), limit: 0, dirtyMin: 0, dirtyMax: 0,
-      last: 1, count: 0, elapsed: 0, won: false,
+      last: 1, count: 0, won: false,
       over: null, // { n: the pick, due: the prime that was next, factor: a factor of n, 0 when n is prime }
     };
     h.state[0] = ST.ONE;
@@ -594,8 +594,6 @@ const Pi3M = (function () {
       if (h.count === T.total) h.won = true;
       return 'prime';
     };
-    // the clock runs from the first prime found to the end of the run
-    h.tick = (dt) => { if (h.count && !h.over && !h.won) h.elapsed += dt; };
     return h;
   }
 
