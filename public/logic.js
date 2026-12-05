@@ -96,7 +96,8 @@ const Pi3M = (function () {
   // stage: everything new appears when a stage begins (0 = the start). Hidden until then, except the next one in the list, shown as ??? with its hint.
   // req = must own that one first
   const UPGRADES = [
-    { id: 'hand', cat: 'hand', base: 100, mult: 2, max: 15, stage: 0 },
+    { id: 'hand', cat: 'hand', base: 100, mult: 2, max: 15, stage: 0 }, // the first level is what makes a long press divide at all
+    { id: 'mark', cat: 'hand', base: 200, mult: 1, max: 1, stage: 0 }, // lets the player mark composites
     { id: 'odd', cat: 'idea', base: 150, mult: 1, max: 1, stage: 1 },
     { id: 'sqrt', cat: 'idea', base: 600, mult: 1, max: 1, stage: 2 },
     { id: 'table', cat: 'idea', base: 8000, mult: 1, max: 1, stage: 3 },
@@ -419,7 +420,7 @@ const Pi3M = (function () {
     // The player's own guess that n is composite. It settles nothing: the computers and the sieve still work on n,
     // and a prime marked by mistake still has to be found. Only the hand skips it, so a sweep cannot break a chain on it.
     g.setMark = (n, on) => {
-      if (n < 2 || n > g.limit || g.state[n - 1] !== ST.UNKNOWN || g.marks.has(n) === on) return false;
+      if (!g.up.mark || n < 2 || n > g.limit || g.state[n - 1] !== ST.UNKNOWN || g.marks.has(n) === on) return false;
       if (on) { g.marks.add(n); if (g.hand && g.hand.n === n) g.hand = null; } else g.marks.delete(n);
       return true;
     };
@@ -450,7 +451,7 @@ const Pi3M = (function () {
     // one manual division of n (a click, one beat of a long press, or a cell swept over); work on each cell is kept,
     // and hitting a cell a computer is on just helps that computer along
     // clicks are never limited (mash away); holding and sweeping hit at most handRate times a second
-    g.handReady = () => g.elapsed - g.lastHit >= 1 / g.handRate() - 1e-6;
+    g.handReady = () => g.up.hand > 0 && g.elapsed - g.lastHit >= 1 / g.handRate() - 1e-6;
     g.hit = (n, click) => {
       if (n < 2 || n > g.limit || g.marks.has(n)) return false;
       if (!click) { if (!g.handReady()) return false; g.lastHit = g.elapsed; }
@@ -534,7 +535,7 @@ const Pi3M = (function () {
     g.load = (s) => {
       // a shorter state is a save from before the limit was raised: it holds the first numbers, and the rest are still unknown
       if (!s || s.v !== 11 || !s.state || s.state.length > g.state.length) return false;
-      g.state.fill(0); g.state.set(s.state); g.points = s.points; Object.assign(g.up, s.up);
+      g.state.fill(0); g.state.set(s.state); g.points = s.points; Object.assign(g.up, { mark: 1 }, s.up); // marking was free in a save that does not know it, and its marks must still come off
       for (const u of ups) g.up[u.id] = Math.min(g.up[u.id], u.max); // a save from before a maximum was lowered
       g.fakes = s.fakes || 0; g.elapsed = s.elapsed || 0; g.wonAt = s.wonAt || 0;
       g.stage = s.stage || 0; g.limit = STAGES[g.stage];

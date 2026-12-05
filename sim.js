@@ -12,6 +12,8 @@ for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
 {
   // a mark is the player's note: the hand leaves the number alone, nothing else changes, and it goes when the number is settled
   const g = P.createGame(), must = (ok, what) => { if (!ok) throw new Error('marks: ' + what); };
+  must(!g.setMark(9, true), 'marking has to be bought first');
+  g.points = g.cost('mark'); g.buy('mark');
   must(g.setMark(9, true) && g.marks.has(9), 'an open number can be marked');
   must(!g.setMark(9, true), 'marking twice changes nothing');
   must(!g.setMark(1, true) && !g.setMark(g.limit + 1, true), '1 and locked numbers cannot be marked');
@@ -22,6 +24,7 @@ for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
   const s = g.serialize(), h = P.createGame();
   must(h.load(s) && h.marks.has(9) && h.marks.size === 1, 'marks are saved and loaded');
   must(h.load({ ...s, marks: undefined }) && h.marks.size === 0, 'a save without marks loads');
+  { const { mark, ...up } = s.up, o = P.createGame(); must(o.load({ ...s, up }) && o.setMark(9, false), 'a save from when marking was free can still mark'); }
   must(g.setMark(9, false) && !g.marks.has(9), 'a mark can be taken off');
   g.setMark(9, true); g.setMark(11, true);
   must(!g.hit(11, true), 'a marked prime is not found by hand');
@@ -30,6 +33,14 @@ for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
   must(g.state[8] === P.ST.UNKNOWN && g.clearing, 'the stage is cleared with a composite still marked');
   while (g.stage === 0) g.tick(0.1);
   must(g.state[8] === P.ST.COMPOSITE && g.marks.size === 0, 'clearing the stage settles the marked number and drops the mark');
+}
+{
+  // a long press divides from the first level of the hand on; a click always does
+  const g = P.createGame(), must = (ok, what) => { if (!ok) throw new Error('long press: ' + what); };
+  g.tick(5);
+  must(!g.hit(9) && g.hit(9, true), 'before the first level only a click divides');
+  g.points = g.cost('hand'); g.buy('hand');
+  must(g.hit(11), 'the first level makes a long press divide');
 }
 {
   // every prime put into the sieve hires a sieve worker: it costs points, the price grows, and no computer leaves trial division
@@ -64,7 +75,7 @@ while (!g.won && g.elapsed < 4 * 3600) {
     for (const p of T.small) { if (p * p > g.limit) break; if (g.isReady(p)) { g.applySieve(p); break; } }
   }
   {
-    // a long press on the next candidate; hit as a click, because a hold (click = false) is limited by g.handReady,
+    // a long press on the next candidate (one click a second until it is bought); hit as a click, because a hold (click = false) is limited by g.handReady,
     // which only moves once a tick: at dt = 0.1 that lost every hit beyond 10 a second
     hold += dt * g.handRate();
     while (hold >= 1) {

@@ -84,3 +84,5 @@ It used to explain primes, trial division, the points and the marks in one parag
 Later the same day, all asked for by the author: a "操作方法" ("Controls") button there lists the controls, for a mouse or for touch, whichever the device has; "Start over" brings the first screen back (`pi-first` is removed too), with the language and theme chosen before still selected; the buttons that choose a theme are drawn in that theme's colours.
 
 Tried and dropped the same day: a start button filled with yellow, and a yellow outline on the chosen language and theme. The author found it ugly; the start button is only larger, and the chosen buttons look as they did before.
+
+The controls listed there are only those a new player has: dividing, moving the board and zooming. The long press and the marks were listed too, until the author asked for them to be found in play instead; they are bought now (`BALANCE.md`, "The long press and the marks are bought"), and the note on primes no longer explains them.

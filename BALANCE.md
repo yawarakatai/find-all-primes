@@ -292,6 +292,15 @@ A hand that only ever hits primes keeps its chain (up to ×3), so some players p
 - Not done: a way to mark on a touch screen, and marking many cells in one drag.
 - The bots do not mark, so the reports say nothing about how much a kept chain is worth.
 
+### The long press and the marks are bought (2026-12-05)
+
+Asked for by the author: the player should come to these in play rather than read about them on the first screen.
+
+- **The first level of `hand` is what makes a long press divide.** Until then only clicks do. Its price and speeds are unchanged. It was called "割り算を速く" ("Faster division") and is now "長押し" ("Hold"), because at first a long press (3 a second) is slower than clicking fast.
+- **`mark` (200 pt, once) lets the player mark composites.** On a touch screen the mark button appears with it. A save from before has it already.
+- **The price of `mark`** was tried at 50, 100, 150, 200 and 300 pt. It is one more purchase in a first stage that lasts 15–30 s, so `target` is over the 12 purchases a minute at any of them (15.9); at 50–150 pt `mash` is as well (13.5), at 200 it is not (11.9), and at 300 `target` is over in stage 2 too. The whole game takes the same time (37.1 / 35.4 / 44.2 min; before: 36.9 / 35.4 / 43.9). The bots buy it but never mark.
+- Verified: `sim.js` checks both rules and the old save. In headless Chromium, 2.5 s of holding on 13 gave 1 division without the upgrade and 7 more with it; a right click marked only once `mark` was bought; "Start over" took both away again. There is no WebGL2 there, so its warning over the board was hidden for the test.
+
 ## The end of the game (2026-12-05)
 
 Clearing the game used to put a box over the board: the equation, thanks, the time, two paragraphs (the Ulam spiral, π(x) ≈ x / ln x) and two buttons. The author: it looks careless, and with no box the pattern of the primes could be looked at.
