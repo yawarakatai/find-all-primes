@@ -1135,6 +1135,10 @@ $('fHard').onclick = () => goMode(true);
 const piOf = (last, count) => `π(${fmt(last)}) = ${fmt(count)}`;
 $('bShareHard').onclick = () => share(t('hardShare', piOf(hard.last, hard.count)));
 const hardRecent = []; // the primes of the run so far, the last ten at most: what a full turn of the scale draws
+function showCell(n) {
+  const [x, y] = P.nToCell(n), to = P.panToShow(cam.x, cam.y, cam.scale, ov.width, ov.height, x, y);
+  if (to) camTo = { x: to[0], y: to[1], scale: cam.scale, rate: 6 };
+}
 function hardPick(n) {
   if (hard.marks.has(n)) { toast(t('msg.marked', fmt(n))); return; }
   const r = hard.pick(n);
@@ -1143,8 +1147,8 @@ function hardPick(n) {
     hardRecent.push(n); if (hardRecent.length > CYCLE) hardRecent.shift();
     if (hard.count % CYCLE === 0) cycleFx(hardRecent, $('eq'));
     spawnBudget++; addPop(n, String(hard.count), `rgb(${THEME.prime})`, true);
-    // the view follows when the numbers to come leave it, quickly: the player is waiting to read them
-    if (!onScreen(hard.last + 1, -2 * cam.scale)) { const [x, y] = P.nToCell(hard.last + 1); camTo = { x: x + 0.5, y: y + 0.5, scale: cam.scale, rate: 6 }; }
+    // the view follows only when the next number is off it, quickly: the player is waiting to read it
+    showCell(hard.last + 1);
     if (hard.won) hardEnd();
     refresh();
   } else if (r === 'over') hardEnd();
@@ -1157,7 +1161,7 @@ function hardEnd() {
   $('hWhy').textContent = why; $('hOver').hidden = false; $('bShareHard').hidden = !hard.count;
   if (o) { SFX.chainBreak(); if (o.factor) SFX.tom(); } else SFX.fanfare();
   banner(piOf(hard.last, hard.count), why + (record ? '\n' + t('hardNew') : ''), 6000);
-  if (o && !onScreen(o.due, -cam.scale)) { const [x, y] = P.nToCell(o.due); camTo = { x: x + 0.5, y: y + 0.5, scale: cam.scale, rate: 6 }; }
+  if (o) showCell(o.due);
   refresh();
 }
 function refreshHard() {
@@ -1207,7 +1211,7 @@ function stepCam(dt) {
   const k = 1 - Math.exp(-dt * (camTo.rate || 1.2));
   cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k;
   cam.scale *= Math.pow(camTo.scale / cam.scale, k);
-  if (Math.abs(Math.log(camTo.scale / cam.scale)) < 0.002 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) * cam.scale < 1) { Object.assign(cam, camTo); camTo = null; }
+  if (Math.abs(Math.log(camTo.scale / cam.scale)) < 0.002 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) * cam.scale < 1) { cam.x = camTo.x; cam.y = camTo.y; cam.scale = camTo.scale; camTo = null; }
 }
 function log(msg, cls) {
   const t = $('ticker'), d = document.createElement('div');

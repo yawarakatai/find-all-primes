@@ -22,7 +22,7 @@ The game has two modes: normal (the incremental game) and hard. In the hard mode
 - **What computes for the player is gone:** the shop, trial division by hand, √n, the table of primes, the sieve, the computers, and the tooltip's count of divisions still to go. The tooltip still says what a settled number is. The primes found still light up on the spiral, and its diagonals are a hint; seeing them is what the board is for.
 - **The board** is open to one ring of the spiral beyond the ring of the last prime found. The next prime is always on it (`sim.js` checks a perfect run to the end), and its edge follows the last prime found, not the next one, so it says nothing about where the next prime is.
 - **A pick is made on release, and only if the board did not move** between press and release, so a drag that starts on a number never picks it. A press also stops the view if it is moving.
-- **The view follows** when the numbers to come leave the screen, quickly (it settles within a second), as the player is waiting to read them. Once the board is too large to read whole, "reset view" goes to the last prime found at 48 px a cell, where six digits can still be read.
+- **The view follows only when the next number is not wholly on the screen**, and then only as far as shows it, a cell clear of the edge (less on a small view), quickly (it settles within a second), as the player is waiting to read it (`panToShow` in `logic.js`). Once the board is too large to read whole, "reset view" goes to the last prime found at 48 px a cell, where six digits can still be read.
 - **It is a page of its own:** `?mode=hard`. The game is not loaded, run, or saved there, so a hard run cannot touch the save, and the game's clock does not run meanwhile. Leaving the game for the hard mode saves the game first.
 - **The best run** is in `localStorage` as `pi-hard-best` (`{ count, last }`), apart from the save, like `pi-best`. A run with no prime found is not kept.
 
@@ -73,6 +73,15 @@ In headless Chromium with real mouse events on a local server:
 
 - The numbers on the cells were sized by their digits, but drawn with commas: from 1,000 on they overflowed into the next cell (seen in a screenshot of the hard mode at 36 px). They are now sized by what is drawn, in the normal mode too.
 - A move of the view (`camTo`) can now be given a speed, and ends only once the position has arrived as well as the zoom; before, a move that kept the zoom ended at once, in one jump.
+
+## The view jumped in a half-wide window (2026-12-05)
+
+Seen by the author: with the window at half the screen, pressing a prime sometimes moved the view suddenly onto a number.
+
+- **Cause.** The view followed whenever the next number came within two cells of the edge, and then centred on it. Below 700 px wide the panel goes under the board, and at 640 px the board is 640 × 385 px, six cells high at the zoom it opens with: two cells from the edge was most of the board.
+- **Measured** in headless Chromium at 640 px, pressing the primes in order and moving the view by hand when the next prime was off it: before, the view moved 18 times, 16 of them while the next number was wholly on the screen; after, 13 times and never while it was (8 and 0 at 1280 px). The moves left are of 1.5–2 cells, when the next number is cut by the edge.
+- `sim.js` checks `panToShow`: a cell on the view does not move it, a cell off it is brought in a cell clear of the edge with the other axis unmoved, and on a small view the margin is a quarter of it.
+- Also: a move of the view that ended copied its speed into the view as well; harmless, now only the position and zoom are copied.
 
 ## Undecided
 

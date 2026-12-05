@@ -81,6 +81,13 @@ for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
   h = P.createHard();
   for (const p of [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89]) h.pick(p);
   must(h.count === 24 && h.pick(101) === 'over' && h.over.due === 97 && h.over.factor === 0, 'skipping a prime ends the run');
+  // the view follows only a cell that is off it, and only as far as needed (it used to centre on any cell near the edge)
+  must(P.panToShow(0, 0, 60, 640, 385, 2, 1) === null, 'a cell on the view does not move it');
+  must(P.panToShow(0, 0, 60, 640, 385, -5.3, -3.2) === null, 'nor one just inside the edge');
+  const [cx, cy] = P.panToShow(0, 0, 60, 640, 385, 6, 0);
+  must(Math.abs(cx + 320 / 60 - 8) < 1e-9 && cy === 0, 'a cell off to the right is brought in a cell clear of the edge, the other way unmoved');
+  const [, cy2] = P.panToShow(0, 0, 60, 120, 90, 0, 2);
+  must(Math.abs(cy2 + 45 / 60 - (3 + 45 / 60 / 2)) < 1e-9, 'on a small view the margin is a quarter of it');
   // a perfect run reaches the end: the board always holds the next prime, and its edge follows the last prime found only
   h = P.createHard();
   for (let p = 2; p <= P.N; p++) {

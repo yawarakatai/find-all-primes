@@ -606,6 +606,18 @@ const Pi3M = (function () {
     return h;
   }
 
-  return { createGame, createHard, ST, N, TEX_W, TEX_C, TEX_H, SIDE, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, truth };
+  // Where the view's centre has to go for the cell (x, y) to be on it: null when the whole cell is already on it (the view
+  // stays put), else moved as little as will show it, a margin clear of the edge (a cell, less on a small view). The view is
+  // w × h pixels at scale pixels a cell, centred on (cx, cy). It used to centre on the cell whenever it came within two
+  // cells of the edge: in a half-wide window the board is six cells high, and the view jumped at almost every pick (HARD.md).
+  function panToShow(cx, cy, scale, w, h, x, y) {
+    const hw = w / 2 / scale, hh = h / 2 / scale;
+    if (x >= cx - hw && x + 1 <= cx + hw && y >= cy - hh && y + 1 <= cy + hh) return null;
+    const m = Math.min(1, hw / 2, hh / 2);
+    const along = (c, half, v) => v - m < c - half ? v - m + half : v + 1 + m > c + half ? v + 1 + m - half : c;
+    return [along(cx, hw, x), along(cy, hh, y)];
+  }
+
+  return { createGame, createHard, panToShow, ST, N, TEX_W, TEX_C, TEX_H, SIDE, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, truth };
 })();
 if (typeof module !== 'undefined' && module && module.exports) module.exports = Pi3M;
