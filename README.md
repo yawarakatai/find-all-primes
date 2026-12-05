@@ -1,14 +1,21 @@
 # π(32,452,843)
 
-**すべての素数を見つけてください。 / Find all the primes.**
+**すべての素数を見つけてください / Find all the primes.**
 
 [![π(32,452,843)](public/og.png)](https://find-all-primes.yawarakatai.com/)
 
-**Play: <https://find-all-primes.yawarakatai.com/>**
+**[ブラウザで遊ぶ / Play in your browser](https://find-all-primes.yawarakatai.com/)**
+---
 
-An incremental game in the browser. There are 2,000,000 primes up to 32,452,843, laid out on an Ulam spiral, and the goal is to find every one: by trial division with your own hand at first, then with hired computers (people), a sieve, mechanical calculators and electronic computers. One run takes about 40 minutes. Japanese and English.
+An incremental game for the browser.
 
-32,452,843 までの素数 2,000,000 個を、ウラムの螺旋の上でひとつ残らず見つけるブラウザゲームです。最初は自分の手で割り算をし、やがて計算手を雇い、篩にかけ、機械式計算機と電子計算機を使います。1周はおよそ40分です。
+Check the numbers from 1 to 32,452,843 on an Ulam spiral, and find all the primes.
+
+It took me about an hour to finish.
+
+ウラムの螺旋上にある 1 から 32,452,843 までの数を調べ、すべての素数を見つけ出すブラウザゲームです。
+
+自分の場合、クリアまで 1 時間くらいかかりました。
 
 ## Running it
 
