@@ -73,7 +73,7 @@
   #first .hardgo { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
   #first .hardgo button { flex: none; padding: 8px 12px; }
   /* the hard mode keeps the board and the header; everything that helps or earns is gone (HARD.md) */
-  body.hard .barw, body.hard #chain, body.hard #won, body.hard #gwrap, body.hard #ups, body.hard #bMark, body.hard #miReset, body.hard #miBest { display: none !important; }
+  body.hard .barw, body.hard #chain, body.hard #won, body.hard #gwrap, body.hard #ups, body.hard #miReset, body.hard #miBest { display: none !important; }
   #hardBox { font-size: 14px; line-height: 1.7; }
   #hardBox p { margin: 0 0 12px; }
   #hWhy { font-family: var(--mono); color: var(--text); }
@@ -233,7 +233,7 @@
     <div id="scroll">
       <div id="ups"></div>
       <div id="hardBox" hidden>
-        <p class="sub" data-i18n="hardRules"></p>
+        <p class="sub"><span data-i18n="hardRules"></span><br><span data-i18n="markHow"></span></p>
         <div id="hOver" hidden><div id="hWhy"></div><div class="btns"><button id="bShareHard" data-i18n="share"></button><button id="bRetry" data-i18n="retry"></button></div></div>
       </div>
     </div>
@@ -287,7 +287,7 @@ const game = P.createGame();
 // It is a page of its own rather than a switch in place, so that nothing of the game (its clock, its computers) goes on underneath.
 const HARD = new URLSearchParams(location.search).get('mode') === 'hard';
 const hard = HARD ? P.createHard() : null;
-const board = hard || game; // what the board shows: its state, its limit, and the range of the state to send to the GPU again
+const board = hard || game; // what the board shows: its state, its limit, the range of the state to send to the GPU again, and the marks
 if (location.hash === '#debug') window.__pi3m = game; // for testing only
 const $ = (id) => document.getElementById(id);
 const glc = $('gl'), ov = $('overlay'), ctx = ov.getContext('2d');
@@ -801,7 +801,7 @@ function drawOverlay(dt) {
     ctx.fillRect(sx, sy, s, s);
   }
   // the player's marks: the cell dimmed towards a composite, with a cross
-  for (const n of game.marks) {
+  for (const n of board.marks) {
     if (!onScreen(n, s)) continue;
     const [sx, sy] = cellRect(n);
     ctx.fillStyle = THEME.markFill; ctx.fillRect(sx, sy, s, s);
@@ -854,7 +854,7 @@ function drawOverlay(dt) {
       if (fs < 7 * dpr) continue;
       const st = board.state[n - 1];
       ctx.font = `${Math.floor(fs)}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
-      ctx.fillStyle = locked ? THEME.lLock : (st === ST.PRIME || st === ST.SIEVE || st === ST.PROBABLE) ? THEME.lPrime : (st === ST.COMPOSITE || st === ST.ONE || st === ST.FAKE || game.marks.has(n)) ? THEME.lComp : THEME.lUnk;
+      ctx.fillStyle = locked ? THEME.lLock : (st === ST.PRIME || st === ST.SIEVE || st === ST.PROBABLE) ? THEME.lPrime : (st === ST.COMPOSITE || st === ST.ONE || st === ST.FAKE || board.marks.has(n)) ? THEME.lComp : THEME.lUnk;
       const [sx, sy] = worldToScreen(x + 0.5, y + 0.5);
       ctx.fillText(label, sx, sy);
     }
@@ -941,7 +941,7 @@ ov.addEventListener('pointermove', (e) => {
   if (n > 0) {
     const st = board.state[n - 1];
     let extra = '';
-    if (HARD) { if (n <= hard.last) extra = '  ' + STR[lang].st[st]; } // what is settled, and nothing about what is not
+    if (HARD) { if (n <= hard.last) extra = '  ' + STR[lang].st[st]; else if (hard.marks.has(n)) extra = '  ' + t('marked'); } // what is settled or marked, and nothing about the rest
     else if (n <= game.limit) {
       if (st === ST.UNKNOWN && game.marks.has(n)) extra = '  ' + t('marked');
       else if (st === ST.UNKNOWN) {
@@ -968,7 +968,8 @@ ov.addEventListener('pointerup', (e) => {
   if (drag && !drag.moved) {
     const n = cellAt(e.clientX, e.clientY);
     // in the hard mode a pick is made on release, and only when the board was not moved, so that moving it never picks
-    if (HARD) { if (e.button === 0) hardPick(n); drag = null; return; }
+    // the right button, or a tap in mark mode, marks or unmarks, as in the game
+    if (HARD) { if (e.button === 2 || markMode) hard.setMark(n, !hard.marks.has(n)); else if (e.button === 0) hardPick(n); drag = null; return; }
     // the right button marks an open cell as composite, or takes the mark off; dragging with it still moves the board
     if (isOpen(n) && (e.button === 2 || markMode)) game.setMark(n, !game.marks.has(n));
     else if (e.button !== 2) { const res = game.clickCell(n); if (res) toast(msgText(res)); }
@@ -1135,6 +1136,7 @@ const piOf = (last, count) => `π(${fmt(last)}) = ${fmt(count)}`;
 $('bShareHard').onclick = () => share(t('hardShare', piOf(hard.last, hard.count)));
 const hardRecent = []; // the primes of the run so far, the last ten at most: what a full turn of the scale draws
 function hardPick(n) {
+  if (hard.marks.has(n)) { toast(t('msg.marked', fmt(n))); return; }
   const r = hard.pick(n);
   if (r === 'prime') {
     SFX.handPrime(hard.count);
@@ -1449,7 +1451,7 @@ function frame(t) {
 window.addEventListener('resize', resize);
 resize();
 (async () => {
-  if (HARD) { document.body.classList.add('hard'); $('hardBox').hidden = false; } else await load();
+  if (HARD) { document.body.classList.add('hard'); $('hardBox').hidden = false; $('bMark').hidden = false; } else await load();
   initGL();
   applyLang();
   for (const u of game.UPGRADES) if (u.unlock(game)) unlockedSeen.add(u.id); // already there when the game opens

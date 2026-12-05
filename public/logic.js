@@ -574,6 +574,9 @@ const Pi3M = (function () {
       state: new Uint8Array(TEX_W * TEX_C * TEX_H), limit: 0, dirtyMin: 0, dirtyMax: 0,
       last: 1, count: 0, won: false,
       over: null, // { n: the pick, due: the prime that was next, factor: a factor of n, 0 when n is prime }
+      // The player's own notes that a number is composite, as in the game. They tell nothing (a prime can be marked), and a
+      // marked number cannot be picked, so a stray press on it is not the end. Allowed by the author, 2026-12-05 (HARD.md).
+      marks: new Set(),
     };
     h.state[0] = ST.ONE;
     const set = (n, s) => { h.state[n - 1] = s; if (n - 1 < h.dirtyMin) h.dirtyMin = n - 1; if (n - 1 > h.dirtyMax) h.dirtyMax = n - 1; };
@@ -584,12 +587,18 @@ const Pi3M = (function () {
     const open = () => { const s = Math.ceil(Math.sqrt(h.last)) | 1; h.limit = Math.min(N, (s + 2) * (s + 2)); };
     open();
     h.due = () => nextPrime(h.last);
-    // 'prime', 'over', or null when the pick means nothing (a number already passed, one beyond the board, or the run is done)
+    const inPlay = (n) => !h.over && !h.won && n > h.last && n <= h.limit;
+    h.setMark = (n, on) => {
+      if (!inPlay(n) || h.marks.has(n) === on) return false;
+      if (on) h.marks.add(n); else h.marks.delete(n);
+      return true;
+    };
+    // 'prime', 'over', or null when the pick means nothing (a number already passed, a marked one, one beyond the board, or the run is done)
     h.pick = (n) => {
-      if (h.over || h.won || !(n > h.last && n <= h.limit)) return null;
+      if (!inPlay(n) || h.marks.has(n)) return null;
       const due = nextPrime(h.last);
       if (n !== due) { h.over = { n, due, factor: T.isPrime(n) ? 0 : T.factor(n) }; return 'over'; }
-      for (let m = h.last + 1; m < n; m++) set(m, ST.COMPOSITE); // passing over them was the player's call that they are composite
+      for (let m = h.last + 1; m < n; m++) { set(m, ST.COMPOSITE); h.marks.delete(m); } // passing over them was the player's call that they are composite
       set(n, ST.PRIME); h.count++; h.last = n; open();
       if (h.count === T.total) h.won = true;
       return 'prime';

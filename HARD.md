@@ -12,12 +12,14 @@ The game has two modes: normal (the incremental game) and hard. In the hard mode
 - **The best run is kept**, by the number of primes only, and shown in the header.
 - **The share text** is "π(32,452,843) ハードモード: π(7) = 4", with the address on the next line.
 - **The top of each climb of the scale is marked**, in both modes (below).
+- **Marks are allowed** (asked by the author after the first version had none): the right button, or the mark button on a touch screen, marks a number as composite, free from the start. A mark is the player's own note and tells nothing, as in the game; what was taken away is what computes for the player.
 
 ## The rules, as built
 
 - **A pick is a press on a number.** The next prime goes on; a composite or a prime further on ends the run. A number already passed, 1, or a number beyond the board means nothing.
+- **Marks.** A marked number cannot be picked: a press on it only says that it is marked, so a stray press there does not end the run. A prime marked by mistake is still due: picking the prime after it ends the run as a skip. Passing over a marked number drops its mark.
 - **Passing over a number is the call that it is composite.** When the next prime is picked, the numbers between are settled as composite. There is no separate step to cross them out: with it, the hard numbers (91, 119, 133, 143, …) would drown in crossing out the even ones.
-- **What helps is gone:** the shop, trial division by hand, √n, the table of primes, marks, the sieve, the computers, and the tooltip's count of divisions still to go. The tooltip still says what a settled number is. The primes found still light up on the spiral, and its diagonals are a hint; seeing them is what the board is for.
+- **What computes for the player is gone:** the shop, trial division by hand, √n, the table of primes, the sieve, the computers, and the tooltip's count of divisions still to go. The tooltip still says what a settled number is. The primes found still light up on the spiral, and its diagonals are a hint; seeing them is what the board is for.
 - **The board** is open to one ring of the spiral beyond the ring of the last prime found. The next prime is always on it (`sim.js` checks a perfect run to the end), and its edge follows the last prime found, not the next one, so it says nothing about where the next prime is.
 - **A pick is made on release, and only if the board did not move** between press and release, so a drag that starts on a number never picks it. A press also stops the view if it is moving.
 - **The view follows** when the numbers to come leave the screen, quickly (it settles within a second), as the player is waiting to read them. Once the board is too large to read whole, "reset view" goes to the last prime found at 48 px a cell, where six digits can still be read.
@@ -53,6 +55,7 @@ In headless Chromium with real mouse events on a local server:
 
 - The first screen shows the hard mode button; the settings menu opens the hard mode, with no shop and no first screen there.
 - 2, 3, 5, 7 go on (π(7) = 4); a drag that starts on 11 does not pick it; 9 ends the run with "9 = 3 × 3（次は 11）"; a click after the end does nothing; the header shows "自己ベスト　π(7) = 4".
+- A right click marks 4; a click on it then picks nothing and says it is marked; 5 after 2 and 3 goes on and drops the mark.
 - In another run 2 then 5 ends with "3 を飛ばした", and the shorter run leaves the best as it was.
 - With clipboard permission the hard mode copies "π(32,452,843) ハードモード: π(7) = 4" and the address on the next line, and says "コピーしました"; with copying made to fail, a prompt offers the same text. The game's share text has the address too.
 - Back in the normal mode through the menu, the save is as it was before the hard mode was opened, and the menu shows ノーマル chosen.

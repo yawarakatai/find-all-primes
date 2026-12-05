@@ -71,6 +71,13 @@ for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
   must(h.pick(3) === null && h.pick(4) === null && !h.over, 'a number already passed is not a pick');
   must(h.pick(9) === 'over' && h.over.due === 7 && h.over.factor === 3, 'a composite ends the run and says which prime was due');
   must(h.pick(7) === null && h.count === 3, 'nothing goes on after the end');
+  // marks: the player's notes; a marked number cannot be picked, passing over it settles it, and a marked prime is still skipped
+  h = P.createHard();
+  must(h.setMark(4, true) && h.setMark(3, true) && !h.setMark(3, true) && !h.setMark(1, true) && !h.setMark(10, true), 'open numbers can be marked once');
+  must(h.pick(2) === 'prime' && h.pick(3) === null && !h.over, 'a marked number cannot be picked');
+  must(h.setMark(3, false) && h.pick(3) === 'prime' && h.pick(5) === 'prime' && !h.marks.has(4) && !h.setMark(4, false), 'passing over a marked number drops the mark');
+  h.setMark(7, true);
+  must(h.pick(11) === 'over' && h.over.due === 7 && !h.setMark(13, true), 'a marked prime passed over ends the run; after the end nothing is marked');
   h = P.createHard();
   for (const p of [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89]) h.pick(p);
   must(h.count === 24 && h.pick(101) === 'over' && h.over.due === 97 && h.over.factor === 0, 'skipping a prime ends the run');
