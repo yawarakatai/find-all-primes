@@ -59,8 +59,9 @@ The history is written from general knowledge and **has not been checked against
 ## Where the notes are read (2026-12-05, later the same day)
 
 - **A list on the left, the text on the right.** The notes used to be a row of small buttons above the text, wrapping over three lines once there were a dozen; the author found it hard to read. The box is now one size for every note (780 × 600 px at most), so the list does not move when another note is picked, and a long note scrolls. On a screen under 700 px wide the list goes above the text instead.
-- **Read and unread.** A note that has not been opened is bright and bold with a dot; one that has been opened is dim. Which were opened is kept in `localStorage` (`pi-read`), apart from which were given (`pi-cards`). Someone who played before this gets everything they had as read. The dot on the notes button is there while any note is unread, and the button opens the newest note just added, else the first unread one, else the collection.
+- **Read and unread.** A note that has not been opened is bright and bold with a dot; one that has been opened is dim. Which were opened is kept in `localStorage` (`pi-read`), apart from which were given (`pi-cards`). Someone who played before this gets everything they had as read. A stricter rule was tried and dropped the same day (read only after three seconds open with the end of the text in view): the author found "opened once" enough. The dot on the notes button is there while any note is unread, and the button opens the newest note just added, else the first unread one, else the collection.
 - A click outside the box, or Esc, closes it.
+- **"Start over" starts the notes over too** (`pi-cards` and `pi-read` are removed; the best time and the settings stay). Before, they lived on, and a new game opened with every note already listed, which the author took for a fault.
 
 ## The UI hidden (2026-12-05)
 

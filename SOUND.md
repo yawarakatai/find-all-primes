@@ -52,3 +52,7 @@ Measured in headless Chromium by counting the oscillators started in one frame: 
 ## Clearing the game (2026-12-05)
 
 Clearing the game played the same six bells as clearing a stage. It now has a finale of its own: the whole progression once through (C – Am – F – G – C), each chord a run of six bells over a bass note, then the home chord held over two octaves for about four seconds; 80 oscillators against the 12 of a stage. The last stage no longer plays the stage fanfare first. Not listened to.
+
+## No finale (2026-12-05, later)
+
+The author found the finale too long, and like a station melody (the departure chimes of Japanese railways are even runs of bell notes over a chord progression, which is what it was). A shorter one was written (three chords struck whole, F – G – C, about three seconds) and dropped before anyone heard it: the author asked for the same sound as clearing a stage. So the last stage plays the stage fanfare like any other, and there is no sound of its own for clearing the game.
