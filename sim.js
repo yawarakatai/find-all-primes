@@ -61,6 +61,32 @@ for (let n = 1; n <= P.N; n += (n < 5000 ? 1 : 99991)) {
   const m = P.createGame();
   must(m.eniacRate(0) === P.RATES.eniac && m.eniacRate(2) === P.RATES.eniac * P.RATES.moore ** 2, "Moore's law multiplies what an electronic computer is worth");
 }
+{
+  // the hard mode: the next prime goes on, anything else ends the run; what is already passed or beyond the board means nothing
+  const must = (ok, what) => { if (!ok) throw new Error('hard mode: ' + what); };
+  let h = P.createHard();
+  must(h.limit === 9 && h.pick(1) === null && h.pick(10) === null && !h.over, '1 and a number beyond the board are not picks');
+  must(h.pick(2) === 'prime' && h.pick(3) === 'prime' && h.pick(5) === 'prime' && h.count === 3 && h.last === 5, 'the primes in order go on');
+  must(h.state[3] === P.ST.COMPOSITE && h.state[4] === P.ST.PRIME, 'the number passed over is settled as composite');
+  must(h.pick(3) === null && h.pick(4) === null && !h.over, 'a number already passed is not a pick');
+  h.tick(2); must(h.elapsed === 2, 'the clock runs once a prime is found');
+  must(h.pick(9) === 'over' && h.over.due === 7 && h.over.factor === 3, 'a composite ends the run and says which prime was due');
+  must(h.pick(7) === null && h.count === 3, 'nothing goes on after the end');
+  h.tick(2); must(h.elapsed === 2, 'the clock stops at the end');
+  h = P.createHard();
+  h.tick(5); must(h.elapsed === 0, 'the clock waits for the first prime');
+  for (const p of [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89]) h.pick(p);
+  must(h.count === 24 && h.pick(101) === 'over' && h.over.due === 97 && h.over.factor === 0, 'skipping a prime ends the run');
+  // a perfect run reaches the end: the board always holds the next prime, and its edge follows the last prime found only
+  h = P.createHard();
+  for (let p = 2; p <= P.N; p++) {
+    if (!P.truth().isPrime(p)) continue;
+    const s = Math.ceil(Math.sqrt(h.last)) | 1;
+    must(h.limit === Math.min(P.N, (s + 2) * (s + 2)), `the board after ${h.last}`);
+    must(h.pick(p) === 'prime', `${p} can be picked`);
+  }
+  must(h.won && h.count === 2000000 && h.pick(P.N) === null, 'the run ends when every prime is found');
+}
 const t0 = Date.now();
 const g = P.createGame();
 console.log('truth+init ms', Date.now() - t0, 'total primes', g.TOTAL_PRIMES);

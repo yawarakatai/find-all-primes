@@ -70,6 +70,17 @@
   #menu .seg button.on, #first .seg button.on { background: var(--track); border-color: var(--dim); }
   #first .go { display: flex; gap: 8px; margin-top: 20px; }
   #fStart { flex: 1; padding: 12px; font-size: 16px; }
+  #first .hardgo { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  #first .hardgo button { flex: none; padding: 8px 12px; }
+  /* the hard mode keeps the board and the header; everything that helps or earns is gone (HARD.md) */
+  body.hard .barw, body.hard #chain, body.hard #won, body.hard #gwrap, body.hard #ups, body.hard #bMark, body.hard #miReset, body.hard #miBest { display: none !important; }
+  #hardBox { font-size: 14px; line-height: 1.7; }
+  #hardBox p { margin: 0 0 12px; }
+  #hOver { margin: 0 0 12px; font-family: var(--mono); }
+  #hOver div:first-child { color: var(--text); }
+  #hOver div + div { color: var(--prime); }
+  #hardBox .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  #hardBox .btns button { padding: 6px 12px; }
   #fHow { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
   #fHow[hidden] { display: none; }
   #fHow b { font-weight: 600; } #fHow span { color: var(--dim); }
@@ -219,6 +230,12 @@
     </div>
     <div id="scroll">
       <div id="ups"></div>
+      <div id="hardBox" hidden>
+        <p class="sub" data-i18n="hardRules"></p>
+        <div id="hOver" hidden><div id="hWhy"></div><div id="hDue"></div></div>
+        <div class="sub" id="hBest"></div>
+        <div class="btns"><button id="bShareHard" data-i18n="share" hidden></button><button id="bRetry" data-i18n="retry" hidden></button><button id="bMain" data-i18n="backMain"></button></div>
+      </div>
     </div>
     <div id="foot">
       <button class="ib" id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndWave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
@@ -230,7 +247,8 @@
         <div class="mi"><span data-i18n="mTheme"></span><span class="seg"><button id="thDark" class="as-dark" data-i18n="dark"></button> <button id="thLight" class="as-light" data-i18n="light"></button></span></div>
         <div class="mi"><span data-i18n="mLang"></span><span class="seg"><button id="lgJa">日本語</button> <button id="lgEn">English</button></span></div>
         <div class="mi" id="miBest"><span data-i18n="mBest"></span><span id="bestTime" style="font-family:var(--mono)"></span></div>
-        <div class="mi"><span class="sub" data-i18n="autosave"></span><button id="bReset" data-i18n="reset"></button></div>
+        <div class="mi" id="miMode"><span class="sub" id="modeWhat"></span><button id="bMode"></button></div>
+        <div class="mi" id="miReset"><span class="sub" data-i18n="autosave"></span><button id="bReset" data-i18n="reset"></button></div>
         <div class="mi"><span class="sub">© 2026 yawarakatai</span><a href="https://github.com/yawarakatai/find-all-primes/issues" target="_blank" rel="noopener" data-i18n="feedback"></a></div>
       </div>
     </div>
@@ -256,6 +274,7 @@
   <div class="seg"><button id="fDark" class="as-dark" data-i18n="dark"></button><button id="fLight" class="as-light" data-i18n="light"></button></div>
   <div id="fHow" data-i18n-html="howTo" hidden></div>
   <div class="go"><button id="fHelp" data-i18n="controls"></button><button id="fStart" data-i18n="start"></button></div>
+  <div class="hardgo"><button id="fHard" data-i18n="hardMode"></button><span class="sub" data-i18n="hardWhat"></span></div>
 </div></div>
 <div id="ptip"></div>
 <script src="logic.js"></script>
@@ -264,6 +283,11 @@
 const P = Pi3M;
 const ST = P.ST;
 const game = P.createGame();
+// ?mode=hard opens the hard mode (HARD.md) instead of the game, which is then neither loaded, run nor saved: the two never touch.
+// It is a page of its own rather than a switch in place, so that nothing of the game (its clock, its computers) goes on underneath.
+const HARD = new URLSearchParams(location.search).get('mode') === 'hard';
+const hard = HARD ? P.createHard() : null;
+const board = hard || game; // what the board shows: its state, its limit, and the range of the state to send to the GPU again
 if (location.hash === '#debug') window.__pi3m = game; // for testing only
 const $ = (id) => document.getElementById(id);
 const glc = $('gl'), ov = $('overlay'), ctx = ov.getContext('2d');
@@ -297,7 +321,11 @@ const STR = {
     setEffect: { twin: '', palindrome: '揃えると計算手が2倍速', fibonacci: '揃えると長押しが2倍速', mersenne: '揃えると pt がすべて2倍', fermat: '揃えると篩が2倍速' },
     forms: { mersenne: '2ⁿ − 1', fermat: '2^(2ⁿ) + 1', fibonacci: '前の2つの和', palindrome: '逆から読んでも同じ', twin: 'p と p + 2' },
     recent: '最近：{0}',
-    gallery: '図鑑', feedback: '感想・不具合の報告', stripHead: '素数図鑑　{0} 種類', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
+    gallery: '図鑑', feedback: '感想・不具合の報告',
+    hardMode: '上級モード', hardWhat: '道具なしで、素数を順に何個見つけられるか', backMain: '本編に戻る', retry: 'もう一度',
+    hardRules: '2 から順に、次の素数のマスを押していきます。合成数を押すか、素数を飛ばすと終わりです。割り算の道具も目印もありません。',
+    hardBest: '自己ベスト　π({0}) = {1}（{2}）', hardComp: '{0} は合成数：{0} = {1} × {2}', hardSkip: '{0} を飛ばした', hardDue: '次の素数は {0} だった',
+    hardShare: 'π(32,452,843) 上級モード：素数を 2 から {0} 個連続で見つけた（π({1}) = {0}）', copyFail: 'コピーできませんでした。下の文を選んでコピーしてください', hardNew: '自己ベスト更新', stripHead: '素数図鑑　{0} 種類', complete: '{0} コンプリート', chain: '連鎖 {0}　×{1}',
     cards: {
       primes: ["素数と試し割り", "<p>素数は、1 とその数自身でしか割り切れない数（2, 3, 5, 7, 11, …）。ほかの数でも割り切れる数は合成数という。1 はどちらでもない。</p><p>ある数が素数かどうかを確かめるいちばん素朴な方法が試し割り。2, 3, 4, … と小さい数から順に割ってみて、どれかで割り切れたら合成数、最後まで割り切れなければ素数。</p><p class=\"g\">このゲームでは：マスを叩くたびに1回割る。見つけた素数は、その数だけ pt になる。</p>"],
       rules: ["合成数の見分け方", "<p>割ってみなくても、合成数と分かる数は多い。2・3・5 のどれかで割り切れる数だけで、全体の約73%になる。</p><div class=\"demo\">2 … 一の位が 0, 2, 4, 6, 8<br>5 … 一の位が 0 か 5<br>3 … 各桁の和が 3 の倍数（<b>111</b> → 1+1+1 = 3）<br>11 … 桁を交互に足し引きして 0 か 11 の倍数（<b>209</b> → 2−0+9 = 11）<br>7 … 一の位の2倍を残りから引いて 7 の倍数（<b>91</b> → 9−2 = 7）</div><p>2つの平方数の差になっている数も合成数：a² − b² = (a − b)(a + b)。<b>221</b> = 15² − 2² = 13 × 17。</p><p class=\"g\">このゲームでは：素数だけを続けて見つけると、連鎖で pt が増える。見分けた合成数に目印をつけておけば、うっかり叩いて連鎖を切らずに済む。</p>"],
@@ -361,7 +389,11 @@ const STR = {
     setEffect: { twin: '', palindrome: 'Complete: computers 2× faster', fibonacci: 'Complete: holding 2× faster', mersenne: 'Complete: all pt ×2', fermat: 'Complete: sieve 2× faster' },
     forms: { mersenne: '2ⁿ − 1', fermat: '2^(2ⁿ) + 1', fibonacci: 'sum of the previous two', palindrome: 'same backwards', twin: 'p and p + 2' },
     recent: 'latest: {0}',
-    gallery: 'Collection', feedback: 'Feedback and bugs', stripHead: 'Collection: {0} kinds', complete: '{0} complete', chain: 'chain {0}  ×{1}',
+    gallery: 'Collection', feedback: 'Feedback and bugs',
+    hardMode: 'Hard mode', hardWhat: 'No tools: how many primes can you find in a row?', backMain: 'Back to the game', retry: 'Again',
+    hardRules: 'Starting from 2, press the next prime each time. Pressing a composite, or skipping a prime, ends the run. There are no tools for dividing and no marks.',
+    hardBest: 'Best  π({0}) = {1} ({2})', hardComp: '{0} is composite: {0} = {1} × {2}', hardSkip: '{0} was skipped', hardDue: 'The next prime was {0}',
+    hardShare: 'π(32,452,843) hard mode: {0} primes in a row from 2 (π({1}) = {0})', copyFail: 'Could not copy. Select the text below and copy it', hardNew: 'A new best', stripHead: 'Collection: {0} kinds', complete: '{0} complete', chain: 'chain {0}  ×{1}',
     cards: {
       primes: ["Primes and trial division", "<p>A prime is a number that only 1 and itself divide (2, 3, 5, 7, 11, …). A number that something else divides is composite. 1 is neither.</p><p>The plainest way to find out which a number is: trial division. Divide it by 2, 3, 4, … in turn. If one of them divides it, it is composite; if none does, it is prime.</p><p class=\"g\">In this game: each hit on a cell is one division. A prime is worth its own value in pt.</p>"],
       rules: ["Spotting composites", "<p>Many composites can be told without dividing. Those that 2, 3 or 5 divide are already about 73% of all numbers.</p><div class=\"demo\">2 … last digit 0, 2, 4, 6, 8<br>5 … last digit 0 or 5<br>3 … the digits add up to a multiple of 3 (<b>111</b> → 1+1+1 = 3)<br>11 … the digits, added and subtracted in turn, give 0 or a multiple of 11 (<b>209</b> → 2−0+9 = 11)<br>7 … the rest minus twice the last digit is a multiple of 7 (<b>91</b> → 9−2 = 7)</div><p>A difference of two squares is composite too: a² − b² = (a − b)(a + b). <b>221</b> = 15² − 2² = 13 × 17.</p><p class=\"g\">In this game: finding primes one after another builds a chain that pays more. Mark the composites you spot, and a stray hit cannot break the chain on them.</p>"],
@@ -422,6 +454,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-i18n-tip]')) el.dataset.tip = t(el.dataset.i18nTip);
   for (const el of document.querySelectorAll('[data-i18n-html]')) el.innerHTML = t(el.dataset.i18nHtml);
   $('lgJa').classList.toggle('on', lang === 'ja'); $('lgEn').classList.toggle('on', lang === 'en');
+  $('modeWhat').textContent = HARD ? '' : t('hardWhat'); $('bMode').textContent = t(HARD ? 'backMain' : 'hardMode');
   if (typeof catEls !== 'undefined') for (const [cid] of game.CATEGORIES) catEls[cid].querySelector('.cn').textContent = t('cats.' + cid);
   if (typeof catEls !== 'undefined') catEls.sieve.querySelector('.info').dataset.tip = t('sieveTip');
   chipKey = '';
@@ -627,19 +660,19 @@ function initGL() {
   tex = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8UI, P.TEX_W, P.TEX_H, 0, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, game.state);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8UI, P.TEX_W, P.TEX_H, 0, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE, board.state);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-  game.dirtyMin = Infinity; game.dirtyMax = -1;
+  board.dirtyMin = Infinity; board.dirtyMax = -1;
 }
 function upload() {
-  if (!gl || glLost || game.dirtyMax < 0) return; // while lost, what changes stays marked and initGL sends the whole state again
+  if (!gl || glLost || board.dirtyMax < 0) return; // while lost, what changes stays marked and initGL sends the whole state again
   const row = P.TEX_W * P.TEX_C; // numbers in a row of the texture
-  const r0 = Math.floor(game.dirtyMin / row), r1 = Math.floor(game.dirtyMax / row);
+  const r0 = Math.floor(board.dirtyMin / row), r1 = Math.floor(board.dirtyMax / row);
   gl.bindTexture(gl.TEXTURE_2D, tex);
   gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, r0, P.TEX_W, r1 - r0 + 1, gl.RGBA_INTEGER, gl.UNSIGNED_BYTE,
-    game.state.subarray(r0 * row, (r1 + 1) * row));
-  game.dirtyMin = Infinity; game.dirtyMax = -1;
+    board.state.subarray(r0 * row, (r1 + 1) * row));
+  board.dirtyMin = Infinity; board.dirtyMax = -1;
 }
 function render() {
   if (!gl || glLost) return;
@@ -652,7 +685,7 @@ function render() {
   gl.uniform1f(U.uScale, cam.scale);
   gl.uniform1i(U.uN, P.N);
   gl.uniform1i(U.uTexW, P.TEX_W);
-  gl.uniform1i(U.uLimit, game.limit);
+  gl.uniform1i(U.uLimit, board.limit);
   gl.uniform3fv(U.uBG, THEME.bg); gl.uniform3fv(U.uLock, THEME.lock); gl.uniform3fv(U.uLine, THEME.line);
   gl.uniform3fv(U.uPal, THEME.pal.flat());
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -677,9 +710,12 @@ function onScreen(n, pad) {
   return sx > -pad && sy > -pad && sx < ov.width + pad && sy < ov.height + pad;
 }
 function fitStage() {
-  const L = game.limit;
+  const L = board.limit;
   const side = Math.ceil(Math.sqrt(L)) + 3; cam.x = 0.5; cam.y = 0.5;
   cam.scale = Math.min(Math.min(ov.width, ov.height) / side, 90);
+  // the hard mode is played by reading the numbers, and its board soon grows past the size where they can be read:
+  // from then on the view goes to the last prime found, close enough to read six digits (at 36 px, four were already small)
+  if (HARD && cam.scale < 48 * dpr) { const [x, y] = P.nToCell(hard.last); cam.x = x + 0.5; cam.y = y + 0.5; cam.scale = 48 * dpr; }
 }
 function fitAll() { cam.x = 0.5; cam.y = 0.5; cam.scale = Math.min(ov.width, ov.height) / (P.SIDE + 30); }
 
@@ -700,6 +736,11 @@ function addFlash(n, p) {
 }
 
 // ---------- overlay ----------
+function ringAt(n, color) {
+  const [x, y] = P.nToCell(n), [sx, sy] = worldToScreen(x + 0.5, y + 0.5), rad = Math.max(9 * dpr, cam.scale * 0.62);
+  ctx.strokeStyle = color; ctx.lineWidth = 2.5 * dpr;
+  ctx.beginPath(); ctx.arc(sx, sy, rad, 0, Math.PI * 2); ctx.stroke();
+}
 function cellRect(n) {
   const [x, y] = P.nToCell(n);
   const [sx, sy] = worldToScreen(x, y);
@@ -770,21 +811,23 @@ function drawOverlay(dt) {
       break;
     }
   }
+  // the end of a hard run: a ring on the wrong pick, and one on the prime that was due
+  if (HARD && hard.over) { ringAt(hard.over.n, `rgb(${THEME.flash})`); ringAt(hard.over.due, `rgb(${THEME.prime})`); }
   // numbers
   if (s >= 18) {
     const [x0, y0] = screenToWorld(0, 0), [x1, y1] = screenToWorld(ov.width, ov.height);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let y = Math.floor(y0); y <= Math.floor(y1); y++) for (let x = Math.floor(x0); x <= Math.floor(x1); x++) {
       const n = P.cellToN(x, y); if (n < 0) continue;
-      const locked = n > game.limit;
-      const d = P.digits(n);
-      const fs = Math.min(s * 0.42, (s * 0.88) / (d * 0.62));
+      const locked = n > board.limit;
+      const label = fmt(n); // sized by what is drawn: the commas take a place each in a monospace font, and from 1,000 on overflowed the cell
+      const fs = Math.min(s * 0.42, (s * 0.88) / (label.length * 0.62));
       if (fs < 7 * dpr) continue;
-      const st = game.state[n - 1];
+      const st = board.state[n - 1];
       ctx.font = `${Math.floor(fs)}px "IBM Plex Mono", ui-monospace, Menlo, monospace`;
       ctx.fillStyle = locked ? THEME.lLock : (st === ST.PRIME || st === ST.SIEVE || st === ST.PROBABLE) ? THEME.lPrime : (st === ST.COMPOSITE || st === ST.ONE || st === ST.FAKE || game.marks.has(n)) ? THEME.lComp : THEME.lUnk;
       const [sx, sy] = worldToScreen(x + 0.5, y + 0.5);
-      ctx.fillText(fmt(n), sx, sy);
+      ctx.fillText(label, sx, sy);
     }
   }
   // popups: the divisor that was just tried
@@ -835,7 +878,7 @@ ov.addEventListener('pointerdown', (e) => {
     }
   }
   const n = cellAt(e.clientX, e.clientY);
-  if (isOpen(n) && e.button === 0 && !markMode) {
+  if (!HARD && isOpen(n) && e.button === 0 && !markMode) {
     // by hand: every press is one division; holding keeps hitting, moving across cells mines along
     drag = null; holdCell = n;
     const r = game.clickCell(n); if (r) toast(msgText(r));
@@ -867,9 +910,10 @@ ov.addEventListener('pointermove', (e) => {
   const n = cellAt(e.clientX, e.clientY);
   const tip = $('tip');
   if (n > 0) {
-    const st = game.state[n - 1];
+    const st = board.state[n - 1];
     let extra = '';
-    if (n <= game.limit) {
+    if (HARD) { if (n <= hard.last) extra = '  ' + STR[lang].st[st]; } // what is settled, and nothing about what is not
+    else if (n <= game.limit) {
       if (st === ST.UNKNOWN && game.marks.has(n)) extra = '  ' + t('marked');
       else if (st === ST.UNKNOWN) {
         const miss = game.sieveOn() ? game.missingFor(n) : [];
@@ -877,7 +921,7 @@ ov.addEventListener('pointermove', (e) => {
         extra += '  ' + t('tipDiv', game.remainingFor(n));
       } else if (st === ST.PRIME && game.sieveOn() && n <= P.SQRT_LIMIT && !game.used(n) && n * n <= game.limit) extra = '  ' + (game.isReady(n) ? t('tipReady', fmtPt(game.sieveCost())) : t('tipWait', fmt(n * n)));
     }
-    tip.textContent = `${fmt(n)}  ${n > game.limit ? t('locked') : STR[lang].st[st] || ''}${extra}`;
+    tip.textContent = HARD ? fmt(n) + (n > board.limit ? '  ' + t('locked') : extra) : `${fmt(n)}  ${n > game.limit ? t('locked') : STR[lang].st[st] || ''}${extra}`;
     const r = $('view').getBoundingClientRect();
     tip.style.display = 'block';
     let tx = e.clientX - r.left + 14, ty = e.clientY - r.top + 14;
@@ -894,6 +938,8 @@ ov.addEventListener('pointerup', (e) => {
   if (holdTimer) { stopHold(); return; }
   if (drag && !drag.moved) {
     const n = cellAt(e.clientX, e.clientY);
+    // in the hard mode a pick is made on release, and only when the board was not moved, so that moving it never picks
+    if (HARD) { if (e.button === 0) hardPick(n); drag = null; return; }
     // the right button marks an open cell as composite, or takes the mark off; dragging with it still moves the board
     if (isOpen(n) && (e.button === 2 || markMode)) game.setMark(n, !game.marks.has(n));
     else if (e.button !== 2) { const res = game.clickCell(n); if (res) toast(msgText(res)); }
@@ -1037,7 +1083,54 @@ applyTheme();
 const sndIcon = () => { $('sndWave').style.display = SFX.on ? '' : 'none'; };
 $('bSound').onclick = () => { SFX.toggle(); sndIcon(); };
 sndIcon();
-$('bShare').onclick = async () => { try { await navigator.clipboard.writeText(t('shareText', fmtTime(game.wonAt))); toast(t('copied')); } catch (e) {} };
+// The text ends with the address, so that a post of it leads back to the game. Copying can fail (no permission, an old
+// browser, a page not served over HTTPS); it used to fail silently, and now the text is offered to be copied by hand.
+const SITE = document.querySelector('link[rel=canonical]').href;
+async function share(text) {
+  text += '\n' + SITE;
+  try { await navigator.clipboard.writeText(text); toast(t('copied')); }
+  catch (e) { window.prompt(t('copyFail'), text.replace('\n', ' ')); } // a prompt holds one line
+}
+$('bShare').onclick = () => share(t('shareText', fmtTime(game.wonAt)));
+
+// ---------- the hard mode (HARD.md) ----------
+// Its best run is kept like the best time, apart from any save: the most primes, and of two runs as long, the quicker.
+let hBest = null;
+try { const b = JSON.parse(localStorage.getItem('pi-hard-best')); if (b && b.count > 0) hBest = b; } catch (e) {}
+const goMode = (h) => { location.href = location.pathname + (h ? '?mode=hard' : '') + location.hash; };
+$('bMode').onclick = async () => { if (!HARD) await save(false); goMode(!HARD); };
+$('bMain').onclick = () => goMode(false);
+$('bRetry').onclick = () => location.reload();
+$('fHard').onclick = () => goMode(true);
+$('bShareHard').onclick = () => share(t('hardShare', fmt(hard.count), fmt(hard.last)));
+function hardPick(n) {
+  const r = hard.pick(n);
+  if (r === 'prime') {
+    SFX.handPrime(hard.count);
+    spawnBudget++; addPop(n, String(hard.count), `rgb(${THEME.prime})`, true);
+    // the view follows when the numbers to come leave it, quickly: the player is waiting to read them
+    if (!onScreen(hard.last + 1, -2 * cam.scale)) { const [x, y] = P.nToCell(hard.last + 1); camTo = { x: x + 0.5, y: y + 0.5, scale: cam.scale, rate: 6 }; }
+    if (hard.won) hardEnd();
+    refresh();
+  } else if (r === 'over') hardEnd();
+}
+function hardEnd() {
+  const o = hard.over;
+  const record = hard.count > 0 && (!hBest || hard.count > hBest.count || (hard.count === hBest.count && hard.elapsed < hBest.time));
+  if (record) { hBest = { count: hard.count, last: hard.last, time: hard.elapsed }; try { localStorage.setItem('pi-hard-best', JSON.stringify(hBest)); } catch (e) {} }
+  const why = !o ? t('clear') : o.factor ? t('hardComp', fmt(o.n), fmt(o.factor), fmt(o.n / o.factor)) : t('hardSkip', fmt(o.due));
+  $('hWhy').textContent = why; $('hDue').textContent = o && o.factor ? t('hardDue', fmt(o.due)) : '';
+  $('hOver').hidden = false; $('bShareHard').hidden = !hard.count; $('bRetry').hidden = false;
+  if (o) { SFX.chainBreak(); if (o.factor) SFX.tom(); } else SFX.fanfare();
+  banner(`π(${fmt(hard.last)}) = ${fmt(hard.count)}`, why + '\n' + fmtTime(hard.elapsed) + (record ? '　' + t('hardNew') : ''), 6000);
+  if (o && !onScreen(o.due, -cam.scale)) { const [x, y] = P.nToCell(o.due); camTo = { x: x + 0.5, y: y + 0.5, scale: cam.scale, rate: 6 }; }
+  refresh();
+}
+function refreshHard() {
+  $('eqL').textContent = `π(${fmt(hard.last)})`; $('eqR').textContent = fmt(hard.count); fitEq();
+  $('pts').textContent = fmtTime(hard.elapsed);
+  $('hBest').textContent = hBest ? t('hardBest', fmt(hBest.last), fmt(hBest.count), fmtTime(hBest.time)) : '';
+}
 
 // ---------- tooltips ----------
 const LEGEND = () => [['var(--unk)', STR[lang].st[0]], ['var(--comp)', STR[lang].st[1]], ['var(--prime)', STR[lang].st[3]], ['var(--sieve)', STR[lang].st[6]], ['var(--lock)', STR[lang].locked]];
@@ -1074,14 +1167,14 @@ function showWon(now) {
   camTo = { x: 0.5, y: 0.5, scale: 2 * dpr };
   setTimeout(() => { firstCard('ulam'); firstCard('pix'); }, 6000);
 }
-// a slow move of the view to camTo; any drag or scroll takes the view back
+// a slow move of the view to camTo (rate: how quickly, 1.2 unless said); any press, drag or scroll takes the view back
 let camTo = null;
 function stepCam(dt) {
   if (!camTo) return;
-  const k = 1 - Math.exp(-dt * 1.2);
+  const k = 1 - Math.exp(-dt * (camTo.rate || 1.2));
   cam.x += (camTo.x - cam.x) * k; cam.y += (camTo.y - cam.y) * k;
   cam.scale *= Math.pow(camTo.scale / cam.scale, k);
-  if (Math.abs(Math.log(camTo.scale / cam.scale)) < 0.002) { Object.assign(cam, camTo); camTo = null; }
+  if (Math.abs(Math.log(camTo.scale / cam.scale)) < 0.002 && Math.hypot(camTo.x - cam.x, camTo.y - cam.y) * cam.scale < 1) { Object.assign(cam, camTo); camTo = null; }
 }
 function log(msg, cls) {
   const t = $('ticker'), d = document.createElement('div');
@@ -1199,6 +1292,7 @@ function fitEq() {
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { eqKey = ''; }); // the web font is wider or narrower than the fallback
 function refresh(dt) {
+  if (HARD) { refreshHard(); return; }
   const L = game.limit, sp = game.stagePrimes();
   $('eqL').textContent = `π(${fmt(L)})`;
   $('eqR').textContent = fmt(game.found);
@@ -1254,6 +1348,7 @@ function idb() {
   });
 }
 async function save(manual) {
+  if (HARD) return; // the game is not loaded in the hard mode: saving it would wipe the real save
   try {
     const db = await idb();
     await new Promise((res, rej) => { const tx = db.transaction('s', 'readwrite'); tx.objectStore('s').put(game.serialize(), 'save'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
@@ -1281,7 +1376,7 @@ $('bReset').onclick = async () => {
 setInterval(() => save(false), 30000);
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = game.won ? 0 : performance.now(); save(false); return; }
+  if (document.hidden) { hiddenAt = game.won || HARD ? 0 : performance.now(); save(false); return; }
   if (hiddenAt && performance.now() - hiddenAt > 10000) toast(t('back', fmtTime((performance.now() - hiddenAt) / 1000)), 4000);
   hiddenAt = 0;
   if (wonHidden) { wonHidden = false; showWon(true); }
@@ -1305,10 +1400,12 @@ function advance(now, ms) {
   if (game.won) owed = 0;
   return real;
 }
-setInterval(() => { if (document.hidden) advance(performance.now(), 50); }, 1000);
+setInterval(() => { if (document.hidden && !HARD) advance(performance.now(), 50); }, 1000);
 if (location.hash === '#debug') window.__pi3mAway = (sec) => { last -= sec * 1000; }; // for testing only: as if hidden for this long
+// the hard mode's clock is wall time, the time away included, as in the game
+function hardAdvance(now) { const real = Math.max(0, (now - last) / 1000); last = Math.max(last, now); hard.tick(real); return real; }
 function frame(t) {
-  const dt = Math.min(0.25, advance(t, 10));
+  const dt = Math.min(0.25, HARD ? hardAdvance(t) : advance(t, 10));
   spawnBudget = 10; flashBudget = 160;
   stepCam(dt);
   upload(); render(); drawOverlay(dt);
@@ -1318,7 +1415,7 @@ function frame(t) {
 window.addEventListener('resize', resize);
 resize();
 (async () => {
-  await load();
+  if (HARD) { document.body.classList.add('hard'); $('hardBox').hidden = false; } else await load();
   initGL();
   applyLang();
   for (const u of game.UPGRADES) if (u.unlock(game)) unlockedSeen.add(u.id); // already there when the game opens
@@ -1327,7 +1424,7 @@ resize();
   if (game.sieved && !seenCards.includes('eratos')) seenCards.push('eratos');
   showBest();
   showUnread();
-  firstRun();
+  if (!HARD) firstRun();
   fitStage();
   refresh();
   if (game.won) showWon(false);

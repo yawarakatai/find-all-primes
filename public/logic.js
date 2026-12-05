@@ -567,6 +567,38 @@ const Pi3M = (function () {
     return g;
   }
 
-  return { createGame, ST, N, TEX_W, TEX_C, TEX_H, SIDE, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, digits, truth };
+  // ---- the hard mode (HARD.md): pick the primes in order, by eye, with nothing to help; the first wrong pick ends the run ----
+  function createHard() {
+    const T = truth();
+    const h = {
+      state: new Uint8Array(TEX_W * TEX_C * TEX_H), limit: 0, dirtyMin: 0, dirtyMax: 0,
+      last: 1, count: 0, elapsed: 0, won: false,
+      over: null, // { n: the pick, due: the prime that was next, factor: a factor of n, 0 when n is prime }
+    };
+    h.state[0] = ST.ONE;
+    const set = (n, s) => { h.state[n - 1] = s; if (n - 1 < h.dirtyMin) h.dirtyMin = n - 1; if (n - 1 > h.dirtyMax) h.dirtyMax = n - 1; };
+    const nextPrime = (n) => { let m = n + 1; while (m <= N && !T.isPrime(m)) m++; return m; };
+    // The board is open to one ring of the spiral beyond the ring of the last prime found. That is always far enough for the
+    // next prime (a ring has 8k cells, the gaps between primes below N are a few hundred at most), and the edge, which
+    // follows the last prime found and not the next one, gives nothing away.
+    const open = () => { const s = Math.ceil(Math.sqrt(h.last)) | 1; h.limit = Math.min(N, (s + 2) * (s + 2)); };
+    open();
+    h.due = () => nextPrime(h.last);
+    // 'prime', 'over', or null when the pick means nothing (a number already passed, one beyond the board, or the run is done)
+    h.pick = (n) => {
+      if (h.over || h.won || !(n > h.last && n <= h.limit)) return null;
+      const due = nextPrime(h.last);
+      if (n !== due) { h.over = { n, due, factor: T.isPrime(n) ? 0 : T.factor(n) }; return 'over'; }
+      for (let m = h.last + 1; m < n; m++) set(m, ST.COMPOSITE); // passing over them was the player's call that they are composite
+      set(n, ST.PRIME); h.count++; h.last = n; open();
+      if (h.count === T.total) h.won = true;
+      return 'prime';
+    };
+    // the clock runs from the first prime found to the end of the run
+    h.tick = (dt) => { if (h.count && !h.over && !h.won) h.elapsed += dt; };
+    return h;
+  }
+
+  return { createGame, createHard, ST, N, TEX_W, TEX_C, TEX_H, SIDE, SQRT_LIMIT, STAGES, UPGRADES, RATES, cellToN, nToCell, truth };
 })();
 if (typeof module !== 'undefined' && module && module.exports) module.exports = Pi3M;
